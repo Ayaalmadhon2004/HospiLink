@@ -37,7 +37,7 @@ export const listNotes = async (req: Request, res: Response) => {
 export const noteHistory = async (req: Request, res: Response) => {
   try {
     const hospitalId = hospitalIdOf(req);
-    const chain = [];
+    const chain: Prisma.ClinicalNoteGetPayload<{ select: typeof NOTE_SELECT }>[] = [];
     let nextId: string | null = req.params.id as string;
     for (let i = 0; nextId && i < 100; i++) {
       const row: (typeof chain)[number] | null = await prisma.clinicalNote.findFirst({ where: { id: nextId, hospitalId, patient: { deletedAt: null } }, select: NOTE_SELECT });

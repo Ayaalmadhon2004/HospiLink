@@ -24,7 +24,7 @@ describe('authTokens service', () => {
 
   describe('consumeAuthToken', () => {
     const row = (over = {}) => ({
-      id: 't1', userId: 'u1', type: 'PASSWORD_RESET', usedAt: null, expiresAt: new Date(Date.now() + 60_000), ...over,
+      id: 't1', userId: 'u1', type: 'PASSWORD_RESET', usedAt: null as Date | null, expiresAt: new Date(Date.now() + 60_000), ...over,
     });
 
     it('returns the userId for a valid token and marks it used', async () => {

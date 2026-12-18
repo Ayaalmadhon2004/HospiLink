@@ -2,7 +2,7 @@ import { prismaMock } from '../mocks/prisma';
 import logger from '../../src/config/logger';
 import { DEFAULT_THRESHOLDS, VITAL_TYPES, evaluateReading, loadEffectiveThresholds, type EffectiveThreshold } from '../../src/services/vitalThresholds';
 
-const defaults = (): EffectiveThreshold[] => DEFAULT_THRESHOLDS.map((d) => ({ ...d, source: 'default' as const, id: null }));
+const defaults = (): EffectiveThreshold[] => DEFAULT_THRESHOLDS.map((d) => ({ ...d, source: 'default' as const, id: null as string | null }));
 
 describe('vitalThresholds service', () => {
   it('has a default for every vital type', () => {
