@@ -16,7 +16,7 @@ export const makeUser = (hospitalId: string, role: Role = 'DOCTOR', over: Partia
   const i = n();
   return prisma.user.create({
     data: {
-      email: `user${i}@int.test`, password: 'not-a-real-hash', name: over.name ?? `User ${i}`, role, department: over.department ?? 'ICU', shift: 'DAY',
+      email: `user${i}@int.test`, password: 'not-a-real-hash', name: over.name ?? `User ${i}`, role, department: over.department ?? 'ICU', shift: 'DAY', // muraqib-ignore-secret: placeholder, not a real hash
       accountStatus: over.accountStatus ?? 'ACTIVE', hospitalId, emailVerifiedAt: new Date(), passwordChangedAt: over.passwordChangedAt,
     },
   });
