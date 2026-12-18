@@ -8,12 +8,12 @@ const BCRYPT_ROUNDS = 12;
 const AGE_FIRST_PATIENT = 45;
 const AGE_SECOND_PATIENT = 32;
 
-export const E2E_ADMIN = { email: 'e2e.admin@hospilink.test', password: 'E2e-Password-123!' };
+export const E2E_ADMIN = { email: 'e2e.admin@hospilink.test', password: 'E2e-Password-123!' }; // muraqib-ignore-secret: e2e fixture, not a real credential
 
 // Role accounts for the RBAC flows. Their department matches the seeded patients' "General" so department-scoped
 // notifications (critical lab results) reach them.
-export const E2E_DOCTOR = { email: 'e2e.doctor@hospilink.test', password: 'E2e-Password-123!', name: 'E2E Doctor', role: 'DOCTOR' as const };
-export const E2E_NURSE = { email: 'e2e.nurse@hospilink.test', password: 'E2e-Password-123!', name: 'E2E Nurse', role: 'NURSE' as const };
+export const E2E_DOCTOR = { email: 'e2e.doctor@hospilink.test', password: 'E2e-Password-123!', name: 'E2E Doctor', role: 'DOCTOR' as const }; // muraqib-ignore-secret: e2e fixture, not a real credential
+export const E2E_NURSE = { email: 'e2e.nurse@hospilink.test', password: 'E2e-Password-123!', name: 'E2E Nurse', role: 'NURSE' as const }; // muraqib-ignore-secret: e2e fixture, not a real credential
 
 // Codes deliberately sit outside the PT-20xx range that POST /patients/admit generates
 // (see "Known issues" in CLAUDE.md about the count-based patientCode).
