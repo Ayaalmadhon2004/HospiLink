@@ -31,9 +31,9 @@ const baseUser = (over: object = {}) => ({
   emailVerifiedAt: new Date(),
   twoFactorEnabledAt: new Date(),
   twoFactorSecretEnc: encryptSecret(SECRET),
-  twoFactorLastStep: null,
+  twoFactorLastStep: null as number | null,
   twoFactorFailures: 0,
-  twoFactorLockedUntil: null,
+  twoFactorLockedUntil: null as Date | null,
   hospital: { id: 'h1', name: 'H', location: 'L' },
   ...over,
 });
@@ -128,7 +128,7 @@ describe('two-factor authentication', () => {
     });
 
     it('401 when the account is no longer active or 2FA was turned off', async () => {
-      for (const over of [{ accountStatus: 'DISABLED' }, { twoFactorEnabledAt: null }, { emailVerifiedAt: null }]) {
+      for (const over of [{ accountStatus: 'DISABLED' }, { twoFactorEnabledAt: null as Date | null }, { emailVerifiedAt: null as Date | null }]) {
         prismaMock.user.findUnique.mockResolvedValue(baseUser(over));
         const res = mockResponse();
         await twoFactorLogin(mockRequest({ body: body() }), res);
@@ -229,7 +229,7 @@ describe('two-factor authentication', () => {
 
   describe('twoFactorEnable', () => {
     const pending = (over = {}) => ({
-      id: 'user-1', email: 'a@a.com', twoFactorSecretEnc: encryptSecret(SECRET), twoFactorLastStep: null, twoFactorEnabledAt: null, ...over,
+      id: 'user-1', email: 'a@a.com', twoFactorSecretEnc: encryptSecret(SECRET), twoFactorLastStep: null as number | null, twoFactorEnabledAt: null as Date | null, ...over,
     });
 
     it('400 for a malformed code', async () => {

@@ -31,7 +31,7 @@ describe('export datasets are tenant-scoped, soft-delete aware and capped', () =
     await LOADERS.vitals('hosp-1', range, 5);
     expect(JSON.stringify((prismaMock.patientVitals.findMany.mock.calls[0][0] as any).select)).not.toContain('recordedBy');
 
-    const base = { currency: 'USD', createdAt: new Date(), issuedAt: null, patient: { name: 'Ali', patientCode: 'PT-1' }, discountMinor: 0 };
+    const base = { currency: 'USD', createdAt: new Date(), issuedAt: null as Date | null, patient: { name: 'Ali', patientCode: 'PT-1' }, discountMinor: 0 };
     prismaMock.invoice.findMany.mockResolvedValue([
       { ...base, number: 'INV-1', status: 'ISSUED', totalMinor: 1000, paidMinor: 400 },
       { ...base, number: 'INV-2', status: 'VOID', totalMinor: 500, paidMinor: 0 },

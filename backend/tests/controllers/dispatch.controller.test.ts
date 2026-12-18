@@ -80,7 +80,7 @@ describe('dispatch.controller', () => {
 
   describe('updateUnitStatus', () => {
     const asTx = () => (prismaMock.$transaction as unknown as jest.Mock).mockImplementation((fn: (tx: unknown) => unknown) => fn(prismaMock));
-    const unitRow = (over = {}) => ({ id: 'u1', department: 'ER', unitCode: 'AMB-01', currentCallId: null, ...over });
+    const unitRow = (over = {}) => ({ id: 'u1', department: 'ER', unitCode: 'AMB-01', currentCallId: null as string | null, ...over });
 
     it('يحدث حالة الوحدة ويبث لغرفة dispatch-room وغرفة القسم', async () => {
       asTx();

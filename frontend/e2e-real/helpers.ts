@@ -1,9 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 
 // Created by backend/prisma/seed.e2e.ts (throwaway database only).
-export const SEED_ADMIN = { email: 'e2e.admin@hospilink.test', password: 'E2e-Password-123!' };
-export const SEED_DOCTOR = { email: 'e2e.doctor@hospilink.test', password: 'E2e-Password-123!' };
-export const SEED_NURSE = { email: 'e2e.nurse@hospilink.test', password: 'E2e-Password-123!' };
+export const SEED_ADMIN = { email: 'e2e.admin@hospilink.test', password: 'E2e-Password-123!' }; // muraqib-ignore-secret: e2e test fixture
+export const SEED_DOCTOR = { email: 'e2e.doctor@hospilink.test', password: 'E2e-Password-123!' }; // muraqib-ignore-secret: e2e test fixture
+export const SEED_NURSE = { email: 'e2e.nurse@hospilink.test', password: 'E2e-Password-123!' }; // muraqib-ignore-secret: e2e test fixture
 
 export type Role = 'admin' | 'doctor' | 'nurse';
 const ACCOUNTS: Record<Role, { email: string; password: string }> = { admin: SEED_ADMIN, doctor: SEED_DOCTOR, nurse: SEED_NURSE };

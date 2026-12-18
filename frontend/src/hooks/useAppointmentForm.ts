@@ -90,7 +90,7 @@ export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: A
   useEffect(() => {
     const timer = setTimeout(() => {
       if (patientSearch && !selectedPatient) {
-        fetchPatients(patientSearch);
+        void fetchPatients(patientSearch);
       }
     }, 300);
     return () => clearTimeout(timer);
@@ -106,7 +106,7 @@ export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: A
         // Doctor list stays empty on failure
       }
     };
-    fetchDoctors();
+    void fetchDoctors();
   }, []);
 
   // ─── Handle Patient Selection ──────────────────────
