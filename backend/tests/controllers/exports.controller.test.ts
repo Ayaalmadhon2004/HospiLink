@@ -11,7 +11,7 @@ import { writeXlsx } from '../../src/services/exports/xlsxWriter';
 import { writePdf } from '../../src/services/exports/pdfWriter';
 
 const loader = (t: keyof typeof LOADERS) => LOADERS[t] as unknown as jest.Mock;
-const dataset = (n = 2) => ({ title: 'T', columns: [], rows: Array.from({ length: n }, () => ({})) });
+const dataset = (n = 2) => ({ title: 'T', columns: [] as unknown[], rows: Array.from({ length: n }, () => ({})) });
 
 const res = () => {
   const r: any = new PassThrough();

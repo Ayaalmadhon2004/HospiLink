@@ -1,7 +1,7 @@
 import { loadEnv, parseOrigins } from '../../src/config/env';
 
 const base = {
-  DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
+  DATABASE_URL: 'postgresql://u:p@localhost:5432/db', // muraqib-ignore-secret: fake URL used only to test env validation
   JWT_SECRET: 'secret',
   CORS_ORIGINS: 'http://localhost:5173',
 };

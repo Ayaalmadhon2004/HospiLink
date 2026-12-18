@@ -53,7 +53,7 @@ export const useBedForm = (bed: BedWithDetails | null, onClose: () => void, onSu
         // Ward list stays empty on failure
       }
     };
-    fetchWards();
+    void fetchWards();
   }, []);
 
   // Close dropdowns on Escape

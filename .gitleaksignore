@@ -1,0 +1,4 @@
+# Known finding in git history (cannot be rewritten): backend/.env.example in the initial commit
+# contained a JWT_SECRET until it was removed in c0c4d97. Ignored so the history scan stays usable;
+# rotate the production JWT_SECRET if it was ever the same value.
+52ba5af1fe4f2e4b01302cb1848253e1aaed6e1b:backend/.env.example:generic-api-key:2

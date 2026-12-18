@@ -58,7 +58,7 @@ describe('handshake (socketAuth)', () => {
 
   it('a role change signs the user out of sockets too: a token issued before it can no longer connect', async () => {
     const old = tokenFor(A.nurse.id, 30); // issued 30 s ago
-    await expect(connectAs(server, old)).resolves.toBeDefined().then(() => undefined);
+    await expect(connectAs(server, old)).resolves.toBeDefined().then((): void => undefined);
     const res = await http(server, 'PUT', `/api/users/${A.nurse.id}/role`, A.admin.id, { role: 'DOCTOR' });
     expect(res.status).toBe(200);
     await expect(connectAs(server, old)).rejects.toThrow(/Unauthorized/);

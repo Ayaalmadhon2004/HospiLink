@@ -504,7 +504,7 @@ describe('patient.controller', () => {
   });
 
   describe('updatePatient bed rules (OCCUPIED <=> has a patient)', () => {
-    const patientRow = (over = {}) => ({ id: 'p1', bedId: null, status: 'OBSERVATION', ...over });
+    const patientRow = (over = {}) => ({ id: 'p1', bedId: null as string | null, status: 'OBSERVATION', ...over });
     const run = async (body: object, existing = patientRow()) => {
       prismaMock.patient.findFirst.mockResolvedValue(existing as any);
       prismaMock.bed.updateMany.mockResolvedValue({ count: 1 } as any);
