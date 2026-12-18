@@ -78,7 +78,7 @@ test.describe('user management and audit log (real backend + database)', () => {
 
   test('a public sign-up waits as PENDING until an admin approves it with a role', async ({ page, request }) => {
     const signup = await request.post(`${API_URL}/auth/signup`, {
-      data: { name: NAME, email: `newcomer.${RUN}@hospilink.test`, password: 'E2e-Password-123!', department: 'General', shift: 'DAY', hospitalCode: 'E2E-TEST' },
+      data: { name: NAME, email: `newcomer.${RUN}@hospilink.test`, password: 'E2e-Password-123!', department: 'General', shift: 'DAY', hospitalCode: 'E2E-TEST' }, // muraqib-ignore-secret: e2e test fixture
     });
     expect(signup.status()).toBe(201);
 
