@@ -32,7 +32,7 @@ export const DEFAULT_THRESHOLDS: ThresholdRule[] = [
   { vitalType: 'RESPIRATORY_RATE', minNormal: 12, maxNormal: 20, minCritical: 8, maxCritical: 30, alertEnabled: true, autoNotify: false },
 ];
 
-const defaults = (): EffectiveThreshold[] => DEFAULT_THRESHOLDS.map((d) => ({ ...d, source: 'default', id: null }));
+const defaults = (): EffectiveThreshold[] => DEFAULT_THRESHOLDS.map((d) => ({ ...d, source: 'default', id: null as string | null }));
 
 /**
  * The thresholds that apply to a department of a hospital: its own rows, completed with the defaults for the vital

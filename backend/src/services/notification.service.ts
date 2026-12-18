@@ -127,7 +127,7 @@ export const notify = async (input: NotifyInput) => {
  */
 export const notifyBatch = async (inputs: NotifyInput[]) => {
   type Created = Awaited<ReturnType<typeof prisma.notification.createManyAndReturn>>;
-  const results: Created[] = inputs.map(() => []);
+  const results: Created[] = inputs.map((): Created => []);
   try {
     const allIds = [...new Set(inputs.flatMap((i) => (i.recipients.userIds ?? []).filter(Boolean)))];
     if (!allIds.length) return results;
