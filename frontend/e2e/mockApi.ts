@@ -53,7 +53,7 @@ const json = (route: Route, status: number, body: unknown) =>
  */
 export const mockApi = async (page: Page, options: MockOptions = {}) => {
   let loggedIn = options.loggedIn ?? false;
-  const validLogin = options.validLogin ?? { email: doctor.email, password: 'correct-horse' };
+  const validLogin = options.validLogin ?? { email: doctor.email, password: 'correct-horse' }; // muraqib-ignore-secret: test fixture
 
   // Real-time sockets are out of scope here.
   await page.route('**/socket.io/**', (route) => route.abort());
