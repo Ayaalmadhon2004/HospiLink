@@ -30,7 +30,7 @@ export const usePatientDetail = (id: string | undefined, reportsRefreshKey: bool
         setLoading(false);
       }
     };
-    fetchPatient();
+    void fetchPatient();
   }, [id, t]);
 
   // Fetch reports
@@ -47,7 +47,7 @@ export const usePatientDetail = (id: string | undefined, reportsRefreshKey: bool
         setReportsLoading(false);
       }
     };
-    fetchReports();
+    void fetchReports();
   }, [id, reportsRefreshKey]); // Refresh when upload succeeds
 
   const handleDischarge = async (onDone: () => void) => {
