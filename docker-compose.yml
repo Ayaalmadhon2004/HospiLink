@@ -43,7 +43,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "${FRONTEND_PORT:-8080}:80"
+      - "${FRONTEND_PORT:-8080}:8080"
 
   # One-off tasks (migrate deploy, seed). Not started by `up`; run with `--profile tools`.
   tools:
