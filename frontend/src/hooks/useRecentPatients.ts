@@ -19,7 +19,7 @@ export const useRecentPatients = () => {
         setLoading(false);
       }
     };
-    fetchData();
+    void fetchData();
   }, []);
 
   return { patients, loading, error };
