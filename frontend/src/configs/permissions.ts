@@ -2,7 +2,7 @@ export type Role = 'ADMIN' | 'DOCTOR' | 'NURSE' | 'DISPATCHER';
 
 /** UI actions gated by role. Mirrors the `authorize(...)` calls of the matching backend routes. */
 export type Permission = 'staff:manage' | 'dispatch:operate' | 'wards:manage'
-  | 'clinical:read' | 'notes:write' | 'rx:write' | 'labs:order' | 'labs:result' | 'medications:manage'
+  | 'clinical:read' | 'notes:write' | 'rx:write' | 'labs:order' | 'labs:result' | 'medications:manage' | 'labs:catalog'
   | 'pharmacy:read' | 'pharmacy:manage' | 'pharmacy:dispense' | 'billing:manage' | 'export:clinical' | 'export:billing';
 
 const PERMISSION_ROLES: Readonly<Record<Permission, readonly Role[]>> = {
@@ -16,6 +16,7 @@ const PERMISSION_ROLES: Readonly<Record<Permission, readonly Role[]>> = {
   'labs:order': ['DOCTOR'],
   'labs:result': ['DOCTOR', 'NURSE'],
   'medications:manage': ['ADMIN', 'DOCTOR'],
+  'labs:catalog': ['ADMIN', 'DOCTOR'],
   'pharmacy:read': ['ADMIN', 'DOCTOR', 'NURSE'],
   'pharmacy:manage': ['ADMIN'], // receive / adjust stock
   'pharmacy:dispense': ['ADMIN', 'DOCTOR', 'NURSE'],
