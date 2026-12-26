@@ -1,62 +1,71 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Poppins', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 
-  /* Brand green. blue and teal are remapped so existing utility classes pick it up. */
-  --color-blue-50: #effaf6;
-  --color-blue-100: #d6f2e8;
-  --color-blue-200: #aee4d1;
-  --color-blue-300: #7ccfb6;
-  --color-blue-400: #4ab59a;
-  --color-blue-500: #2a9a80;
-  --color-blue-600: #0f7a64;
-  --color-blue-700: #0f5c4d;
-  --color-blue-800: #0d4a3f;
-  --color-blue-900: #0b3c34;
-  --color-blue-950: #06241f;
-  --color-teal-50: #effaf6;
-  --color-teal-100: #d6f2e8;
-  --color-teal-200: #aee4d1;
-  --color-teal-300: #7ccfb6;
-  --color-teal-400: #4ab59a;
-  --color-teal-500: #2a9a80;
-  --color-teal-600: #0f7a64;
-  --color-teal-700: #0f5c4d;
-  --color-teal-800: #0d4a3f;
-  --color-teal-900: #0b3c34;
-  --color-teal-950: #06241f;
+  /* Brand ink blue. blue and teal are remapped so existing utility classes pick it up. */
+  --color-blue-50: #f1f5fa;
+  --color-blue-100: #e8eff8;
+  --color-blue-200: #c9d9ee;
+  --color-blue-300: #9dbadf;
+  --color-blue-400: #6590c6;
+  --color-blue-500: #3a6aa8;
+  --color-blue-600: #1d4e89;
+  --color-blue-700: #1a4477;
+  --color-blue-800: #163963;
+  --color-blue-900: #122e50;
+  --color-blue-950: #0c1f37;
+  --color-teal-50: #f1f5fa;
+  --color-teal-100: #e8eff8;
+  --color-teal-200: #c9d9ee;
+  --color-teal-300: #9dbadf;
+  --color-teal-400: #6590c6;
+  --color-teal-500: #3a6aa8;
+  --color-teal-600: #1d4e89;
+  --color-teal-700: #1a4477;
+  --color-teal-800: #163963;
+  --color-teal-900: #122e50;
+  --color-teal-950: #0c1f37;
 
-  /* Cool slate neutrals (50-700); 800-950 are green-tinted ink, never black. */
-  --color-gray-50: #f9fafb;
-  --color-gray-100: #f3f4f6;
-  --color-gray-200: #e5e7eb;
-  --color-gray-300: #d1d5db;
-  --color-gray-400: #9ca3af;
-  --color-gray-500: #6b7280;
-  --color-gray-600: #4b5563;
-  --color-gray-700: #374151;
-  --color-gray-800: #24362f;
-  --color-gray-900: #0f291e;
-  --color-gray-950: #0a1f17;
+  /* Cool slate neutrals (50-700); 800-950 are blue-tinted ink, never black. */
+  --color-gray-50: #f6f8fb;
+  --color-gray-100: #eef1f6;
+  --color-gray-200: #d9dee8;
+  --color-gray-300: #c3cad8;
+  --color-gray-400: #8b95aa;
+  --color-gray-500: #616c84;
+  --color-gray-600: #4a566f;
+  --color-gray-700: #343f58;
+  --color-gray-800: #222e48;
+  --color-gray-900: #14213d;
+  --color-gray-950: #0d172c;
 
-  --color-slate-50: #f8fafc;
-  --color-slate-100: #f1f5f9;
-  --color-slate-200: #e2e8f0;
-  --color-slate-300: #cbd5e1;
-  --color-slate-400: #94a3b8;
-  --color-slate-500: #64748b;
-  --color-slate-600: #475569;
-  --color-slate-700: #334155;
-  --color-slate-800: #24362f;
-  --color-slate-900: #0f291e;
-  --color-slate-950: #0a1f17;
+  --color-slate-50: #f6f8fb;
+  --color-slate-100: #eef1f6;
+  --color-slate-200: #d9dee8;
+  --color-slate-300: #c3cad8;
+  --color-slate-400: #8b95aa;
+  --color-slate-500: #616c84;
+  --color-slate-600: #4a566f;
+  --color-slate-700: #343f58;
+  --color-slate-800: #222e48;
+  --color-slate-900: #14213d;
+  --color-slate-950: #0d172c;
 
-  /* Brand: deep clinical green (emerald-900; sidebar is emerald-950). */
-  --color-hospital-navy: #064e3b;
-  --color-medical-teal: #2a9a80;
-  --color-clinic-bg: #f8fafc;
-  --color-clinic-text: #0f291e;
+  /* Brand: ink blue. Status colours (red, amber, green) are reserved for clinical state. */
+  --color-hospital-navy: #1d4e89;
+  --color-medical-teal: #1d4e89;
+  --color-clinic-bg: #ffffff;
+  --color-clinic-text: #14213d;
+
+  /* One tight corner everywhere; panels are flat, only floating layers cast a shadow. */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+  --shadow-sm: 0 0 #0000;
 
   /* Semantic tokens (values come from :root / :root[data-theme="dark"] below). */
   --color-surface: var(--surface);
@@ -67,79 +76,94 @@
   --color-ink-muted: var(--ink-muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-brand: var(--brand);
 }
 
 /* Light (default). */
 :root {
-  --bg: #f8fafc;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-muted: #f1f5f9;
-  --sidebar: #022c22;
-  --sidebar-hover: #064e3b;
-  --ink: #0f291e;
-  --ink-muted: #475569;
-  --line: #e2e8f0;
-  --accent: #2a9a80;
+  --surface-muted: #f4f6f9;
+  --sidebar: #f4f6f9;
+  --sidebar-hover: #e8eff8;
+  --ink: #14213d;
+  --ink-muted: #55617a;
+  --line: #d9dee8;
+  --accent: #1d4e89;
+  --brand: #1d4e89;
+  --chart-second: #9a5b00;
 }
 
-/* Dark: deep green-teal, never black. Applied only when data-theme="dark". */
+/* Dark: deep ink blue, never black. Applied only when data-theme="dark". */
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #0c1f1b;
-    --surface: #12302a;
-    --surface-muted: #174038;
-    --sidebar: #0a2a24;
-    --sidebar-hover: #14463c;
-    --ink: #e6f2ee;
-    --ink-muted: #a9c2bb;
-    --line: #24503f;
-    --accent: #4ab59a;
-    --color-clinic-bg: #0c1f1b;
-    --color-clinic-text: #e6f2ee;
+    --bg: #0f1626;
+    --surface: #172136;
+    --surface-muted: #1e2a43;
+    --sidebar: #131c2f;
+    --sidebar-hover: #1e2a43;
+    --ink: #e7ecf5;
+    --ink-muted: #a9b4ca;
+    --line: #2c3a57;
+    --accent: #8ab4ee;
+    --brand: #8ab4ee;
+    --chart-second: #e0a44a;
+    --color-clinic-bg: #0f1626;
+    --color-clinic-text: #e7ecf5;
   /* Invert the neutral scale so existing gray/slate utilities follow the theme. */
-  --color-gray-50: #12302a; --color-slate-50: #12302a;
-  --color-gray-100: #174038; --color-slate-100: #174038;
-  --color-gray-200: #24503f; --color-slate-200: #24503f;
-  --color-gray-300: #326352; --color-slate-300: #326352;
-  --color-gray-400: #7f9d94; --color-slate-400: #7f9d94;
-  --color-gray-500: #96b0a8; --color-slate-500: #96b0a8;
-  --color-gray-600: #b4cac4; --color-slate-600: #b4cac4;
-  --color-gray-700: #cde0da; --color-slate-700: #cde0da;
-  --color-gray-800: #e0eeea; --color-slate-800: #e0eeea;
-  --color-gray-900: #e6f2ee; --color-slate-900: #e6f2ee;
-  --color-gray-950: #f0f8f5; --color-slate-950: #f0f8f5;
+  --color-gray-50: #172136; --color-slate-50: #172136;
+  --color-gray-100: #1e2a43; --color-slate-100: #1e2a43;
+  --color-gray-200: #2c3a57; --color-slate-200: #2c3a57;
+  --color-gray-300: #40507a; --color-slate-300: #40507a;
+  --color-gray-400: #8b97b0; --color-slate-400: #8b97b0;
+  --color-gray-500: #a0abc2; --color-slate-500: #a0abc2;
+  --color-gray-600: #bac3d6; --color-slate-600: #bac3d6;
+  --color-gray-700: #d0d7e6; --color-slate-700: #d0d7e6;
+  --color-gray-800: #e0e5f0; --color-slate-800: #e0e5f0;
+  --color-gray-900: #e7ecf5; --color-slate-900: #e7ecf5;
+  --color-gray-950: #f3f6fb; --color-slate-950: #f3f6fb;
 }
 :root[data-theme="dark"] .bg-white { background-color: var(--surface); }
+:root[data-theme="dark"] .text-hospital-navy, :root[data-theme="dark"] .text-blue-600, :root[data-theme="dark"] .text-blue-700, :root[data-theme="dark"] .text-teal-600, :root[data-theme="dark"] .text-teal-700 { color: var(--brand); }
+:root[data-theme="dark"] tbody .text-red-600, :root[data-theme="dark"] span.text-red-600:not([class*="bg-"]), :root[data-theme="dark"] tbody .text-red-700, :root[data-theme="dark"] span.text-red-700:not([class*="bg-"]) { color: #f29a92; }
+:root[data-theme="dark"] tbody .text-green-700, :root[data-theme="dark"] span.text-green-700:not([class*="bg-"]), :root[data-theme="dark"] tbody .text-green-800, :root[data-theme="dark"] span.text-green-800:not([class*="bg-"]) { color: #7fd19c; }
+:root[data-theme="dark"] tbody .text-yellow-700, :root[data-theme="dark"] span.text-yellow-700:not([class*="bg-"]), :root[data-theme="dark"] tbody .text-yellow-800, :root[data-theme="dark"] span.text-yellow-800:not([class*="bg-"]) { color: #e5c268; }
 :root[data-theme="dark"] body { background-color: var(--bg); color: var(--ink); }
 
 /* Follow the OS only when data-theme="system" (never overrides light/dark). */
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
     color-scheme: dark;
-    --bg: #0c1f1b;
-    --surface: #12302a;
-    --surface-muted: #174038;
-    --sidebar: #0a2a24;
-    --sidebar-hover: #14463c;
-    --ink: #e6f2ee;
-    --ink-muted: #a9c2bb;
-    --line: #24503f;
-    --accent: #4ab59a;
-    --color-clinic-bg: #0c1f1b;
-    --color-clinic-text: #e6f2ee;
-    --color-gray-50: #12302a; --color-slate-50: #12302a;
-    --color-gray-100: #174038; --color-slate-100: #174038;
-    --color-gray-200: #24503f; --color-slate-200: #24503f;
-    --color-gray-300: #326352; --color-slate-300: #326352;
-    --color-gray-400: #7f9d94; --color-slate-400: #7f9d94;
-    --color-gray-500: #96b0a8; --color-slate-500: #96b0a8;
-    --color-gray-600: #b4cac4; --color-slate-600: #b4cac4;
-    --color-gray-700: #cde0da; --color-slate-700: #cde0da;
-    --color-gray-800: #e0eeea; --color-slate-800: #e0eeea;
-    --color-gray-900: #e6f2ee; --color-slate-900: #e6f2ee;
-    --color-gray-950: #f0f8f5; --color-slate-950: #f0f8f5;
+    --bg: #0f1626;
+    --surface: #172136;
+    --surface-muted: #1e2a43;
+    --sidebar: #131c2f;
+    --sidebar-hover: #1e2a43;
+    --ink: #e7ecf5;
+    --ink-muted: #a9b4ca;
+    --line: #2c3a57;
+    --accent: #8ab4ee;
+    --brand: #8ab4ee;
+    --chart-second: #e0a44a;
+    --color-clinic-bg: #0f1626;
+    --color-clinic-text: #e7ecf5;
+    --color-gray-50: #172136; --color-slate-50: #172136;
+    --color-gray-100: #1e2a43; --color-slate-100: #1e2a43;
+    --color-gray-200: #2c3a57; --color-slate-200: #2c3a57;
+    --color-gray-300: #40507a; --color-slate-300: #40507a;
+    --color-gray-400: #8b97b0; --color-slate-400: #8b97b0;
+    --color-gray-500: #a0abc2; --color-slate-500: #a0abc2;
+    --color-gray-600: #bac3d6; --color-slate-600: #bac3d6;
+    --color-gray-700: #d0d7e6; --color-slate-700: #d0d7e6;
+    --color-gray-800: #e0e5f0; --color-slate-800: #e0e5f0;
+    --color-gray-900: #e7ecf5; --color-slate-900: #e7ecf5;
+    --color-gray-950: #f3f6fb; --color-slate-950: #f3f6fb;
   }
   :root[data-theme="system"] .bg-white { background-color: var(--surface); }
+  :root[data-theme="system"] .text-hospital-navy, :root[data-theme="system"] .text-blue-600, :root[data-theme="system"] .text-blue-700, :root[data-theme="system"] .text-teal-600, :root[data-theme="system"] .text-teal-700 { color: var(--brand); }
+  :root[data-theme="system"] tbody .text-red-600, :root[data-theme="system"] span.text-red-600:not([class*="bg-"]), :root[data-theme="system"] tbody .text-red-700, :root[data-theme="system"] span.text-red-700:not([class*="bg-"]) { color: #f29a92; }
+  :root[data-theme="system"] tbody .text-green-700, :root[data-theme="system"] span.text-green-700:not([class*="bg-"]), :root[data-theme="system"] tbody .text-green-800, :root[data-theme="system"] span.text-green-800:not([class*="bg-"]) { color: #7fd19c; }
+  :root[data-theme="system"] tbody .text-yellow-700, :root[data-theme="system"] span.text-yellow-700:not([class*="bg-"]), :root[data-theme="system"] tbody .text-yellow-800, :root[data-theme="system"] span.text-yellow-800:not([class*="bg-"]) { color: #e5c268; }
   :root[data-theme="system"] body { background-color: var(--bg); color: var(--ink); }
 }
 
