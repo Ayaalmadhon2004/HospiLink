@@ -5,9 +5,12 @@ const RETRY_DELAY_MS = 1500;
 /**
  * socket.io does not retry after the SERVER closes a connection. The server does that when access changes
  * (password change, role change); try again shortly, and the handshake decides whether this session still may.
+ * Returns a function for the effect cleanup, so a pending retry never reopens a socket that was closed.
  */
-export const reconnectAfterServerDisconnect = (socket: Socket): void => {
+export const reconnectAfterServerDisconnect = (socket: Socket): (() => void) => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   socket.on('disconnect', (reason) => {
-    if (reason === 'io server disconnect') setTimeout(() => socket.connect(), RETRY_DELAY_MS);
+    if (reason === 'io server disconnect') timer = setTimeout(() => socket.connect(), RETRY_DELAY_MS);
   });
+  return () => clearTimeout(timer);
 };

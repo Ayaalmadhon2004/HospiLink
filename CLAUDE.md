@@ -90,7 +90,7 @@ Frontend: `VITE_API_URL` required, API base incl. `/api` (validated in `src/conf
 - Live sessions: anything that takes access away (deactivate, role change, 2FA reset, password change/reset, logout) must call `services/liveSessions.ts`; sockets are only authorised at the handshake.
 - Least privilege for DISPATCHER: no patients, staff or rota; beds come without the patient; incidents and dispatch stay readable.
 - Sign-in limits (`config/authRateLimit.ts`): only failed logins count, 10 per account+IP and 50 per IP / 15 min; other auth endpoints 20 requests / 15 min / IP; logout is exempt.
-- No account enumeration: signup answers the same 201 (no user in the body) for a taken email; login compares a dummy hash for unknown emails.
+- Account enumeration: signup answers the same 201 (no user in the body) for a taken email, and login compares a dummy hash for unknown emails. Accepted limit: signing up and then logging in still tells them apart (`ACCOUNT_PENDING` vs 401); it needs the hospital code, leaves a pending account and mails the owner.
 - History: before vitals are changed or deleted, or an incident deleted, the old record goes to `AuditLog` in the same transaction (`services/recordHistory.ts`). `logActivity` writes after the response: `ACTION`, `ACTION_FAILED` or `ACTION_UNCONFIRMED`.
 - Shifts never overlap per staff member (`services/shiftRules.ts`, 409 `SHIFT_OVERLAP`); a patient is discharged once (409 `ALREADY_DISCHARGED`).
 - Uploads: `matchesDeclaredType` checks the file's first bytes against the declared mimetype. Legacy `/uploads` files are served only when a report of a patient in the caller's hospital points at them.

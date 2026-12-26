@@ -16,7 +16,7 @@ export const useIncidentsSocket = () => {
       transports: ['polling', 'websocket'], 
       withCredentials: true,
     });
-    reconnectAfterServerDisconnect(socket);
+    const stopReconnect = reconnectAfterServerDisconnect(socket);
 
     socket.on('connect', () => {
       setIsConnected(true);
@@ -44,6 +44,7 @@ export const useIncidentsSocket = () => {
     });
 
     return () => {
+      stopReconnect();
       socket.disconnect();
     };
   }, []);

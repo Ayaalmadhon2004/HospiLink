@@ -19,18 +19,21 @@ export const useVitalsSocket = (patientId: string) => {
       transports: ['websocket', 'polling'],
       withCredentials: true,
     });
-    reconnectAfterServerDisconnect(socket);
+    const stopReconnect = reconnectAfterServerDisconnect(socket);
 
     socketRef.current = socket;
 
-    socket.on('connect', () => setIsConnected(true));
+    // Rooms are forgotten on every disconnect: join again each time the connection comes back.
+    socket.on('connect', () => {
+      setIsConnected(true);
+      socket.emit('join-room', patientId);
+    });
     socket.on('disconnect', () => setIsConnected(false));
     socket.on('connect_error', () => {
       setIsConnected(false);
     });
 
     socket.connect();
-    socket.emit('join-room', patientId);
 
     const handleNewVital = (data: Vitals) => {
       setLatestVital(data);
@@ -43,6 +46,7 @@ export const useVitalsSocket = (patientId: string) => {
       socket.off('disconnect');
       socket.off('connect_error');
       socket.off('new-vital', handleNewVital);
+      stopReconnect();
       socket.disconnect();
       socketRef.current = null;
     };
