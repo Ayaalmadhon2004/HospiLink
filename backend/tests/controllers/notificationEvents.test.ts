@@ -65,6 +65,7 @@ describe('notification events', () => {
         id: 'v1', isCritical: false, heartRate: 80, patient: { id: 'p1', name: 'Sam', department: 'ICU', doctorId: null, hospitalId: 'hosp-1' },
       } as any);
       prismaMock.patientVitals.update.mockResolvedValue({ id: 'v1' } as any);
+      (prismaMock as any).$transaction.mockImplementation((ops: Promise<unknown>[]) => Promise.all(ops));
       await updateVitals(mockRequest({ user: actor, params: { id: 'v1' }, body: { heartRate: 170 } }), mockResponse());
       expect(prismaMock.notification.createManyAndReturn).toHaveBeenCalledTimes(1);
 

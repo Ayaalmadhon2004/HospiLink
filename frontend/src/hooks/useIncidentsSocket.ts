@@ -1,4 +1,5 @@
 // frontend/src/hooks/useIncidentsSocket.ts
+import { reconnectAfterServerDisconnect } from '../utils/socketReconnect';
 import { logger } from '../utils/logger';
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
@@ -15,6 +16,7 @@ export const useIncidentsSocket = () => {
       transports: ['polling', 'websocket'], 
       withCredentials: true,
     });
+    reconnectAfterServerDisconnect(socket);
 
     socket.on('connect', () => {
       setIsConnected(true);

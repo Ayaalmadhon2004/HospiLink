@@ -125,7 +125,7 @@ router.get(
 router.get(
   '/',
   protect,
-  authorize('DOCTOR', 'NURSE', 'ADMIN', 'DISPATCHER'),
+  authorize('DOCTOR', 'NURSE', 'ADMIN'),
   validate({ query: listPatientsQuerySchema }),
   logActivity('LIST_PATIENTS'),
   getPatients

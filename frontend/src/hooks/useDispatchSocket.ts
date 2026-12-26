@@ -1,4 +1,5 @@
 // frontend/src/hooks/useDispatchSocket.ts
+import { reconnectAfterServerDisconnect } from '../utils/socketReconnect';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { SOCKET_URL } from '../config/env';
@@ -39,6 +40,7 @@ export const useDispatchSocket = () => {
       transports: ['polling', 'websocket'],
       withCredentials: true,
     });
+    reconnectAfterServerDisconnect(newSocket);
 
     newSocket.on('connect', () => {
       setIsConnected(true);

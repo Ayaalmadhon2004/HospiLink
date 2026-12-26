@@ -6,19 +6,17 @@ import { getIO } from '../utils/socket';
 export const userRoom = (userId: string): string => `user-${userId}`;
 export const sessionRoom = (jti: string): string => `session-${jti}`;
 
-const drop = (room: string, exceptRoom?: string): void => {
+const drop = (room: string): void => {
   try {
-    const target = getIO().in(room);
-    (exceptRoom ? target.except(exceptRoom) : target).disconnectSockets(true);
+    getIO().in(room).disconnectSockets(true);
   } catch (err) {
     // The HTTP change is already committed; never turn it into an error.
     logger.error({ err, room }, 'Could not disconnect live sockets');
   }
 };
 
-/** Every socket of the user; `keepJti` spares the session that made the change. */
-export const disconnectUser = (userId: string, keepJti?: string): void =>
-  drop(userRoom(userId), keepJti ? sessionRoom(keepJti) : undefined);
+/** Every socket of the user. A client that is still allowed in reconnects by itself. */
+export const disconnectUser = (userId: string): void => drop(userRoom(userId));
 
 /** Only the sockets opened with one session token (logout). */
 export const disconnectSession = (jti: string): void => drop(sessionRoom(jti));

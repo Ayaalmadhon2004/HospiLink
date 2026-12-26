@@ -6,14 +6,14 @@ import { randomUUID } from 'crypto';
 import jwt from 'jsonwebtoken';
 import { io, Socket } from 'socket.io-client';
 import { prisma, resetDb, closeDb } from './helpers/db';
-import { makeWorld, makeUser, makeStaff, tokenFor, bearer } from './helpers/factories';
+import { makeWorld, makeUser, makeStaff, makeWard, makeBed, tokenFor, bearer } from './helpers/factories';
 import { startServer, connectAs, connectUser, settle, http, RunningServer } from './helpers/server';
 
 type World = Awaited<ReturnType<typeof makeWorld>>;
 const ORIGIN = 'http://localhost:5173';
 const EVIL = 'https://evil.example';
 const PNG = Buffer.from('89504e470d0a1a0a0000', 'hex');
-const STATUS = { OK: 200, CREATED: 201, BAD_REQUEST: 400, FORBIDDEN: 403, NOT_FOUND: 404, TOO_LARGE: 413 } as const;
+const STATUS = { OK: 200, CREATED: 201, BAD_REQUEST: 400, FORBIDDEN: 403, NOT_FOUND: 404, CONFLICT: 409, TOO_LARGE: 413 } as const;
 const SERVER_BOOT_MS = 60_000;
 const HOUR_MS = 3_600_000;
 const HEART_RATE = 80;
@@ -174,5 +174,80 @@ describe('integrity', () => {
     expect((await http(server, 'DELETE', `/api/incidents/${first.body.data.id}`, A.admin.id)).status).toBe(STATUS.OK);
     const after = await Promise.all([create(), create(), create()]);
     expect(after.map((r) => r.status)).toEqual(after.map(() => STATUS.CREATED));
+  });
+});
+
+describe('least privilege for the DISPATCHER', () => {
+  it('sees which beds are taken, but no patient, staff or rota', async () => {
+    const dispatcher = await makeUser(A.hospital.id, 'DISPATCHER');
+    const bed = await makeBed(A.hospital.id, (await makeWard(A.hospital.id)).id);
+    await prisma.patient.update({ where: { id: A.patient.id }, data: { bedId: bed.id } });
+    const forbidden = ['/api/patients', '/api/staff', '/api/staff/shifts', '/api/staff/shifts/timeline'];
+    const statuses = await Promise.all(forbidden.map(async (url) => (await http(server, 'GET', url, dispatcher.id)).status));
+    expect(statuses).toEqual(forbidden.map(() => STATUS.FORBIDDEN));
+    const beds = await http(server, 'GET', '/api/beds', dispatcher.id);
+    const single = await http(server, 'GET', `/api/beds/${bed.id}`, dispatcher.id);
+    expect(JSON.stringify([beds, single])).not.toContain(A.patient.id);
+    expect(JSON.stringify(await http(server, 'GET', '/api/beds', A.nurse.id))).toContain(A.patient.id);
+  });
+});
+
+describe('clinical records keep their history', () => {
+  it('keeps the old reading when vitals are changed and then deleted', async () => {
+    const admin = await makeUser(A.hospital.id, 'ADMIN');
+    const vitals = await prisma.patientVitals.create({ data: { patientId: A.patient.id, heartRate: HEART_RATE, recordedBy: A.nurse.id } });
+    const changed = await http(server, 'PUT', `/api/vitals/${vitals.id}`, A.nurse.id, { heartRate: HEART_RATE + 1 });
+    const removed = await http(server, 'DELETE', `/api/vitals/${vitals.id}`, admin.id);
+    expect([changed.status, removed.status]).toEqual([STATUS.OK, STATUS.OK]);
+    const history = await prisma.auditLog.findMany({ where: { entityId: vitals.id, action: { startsWith: 'VITALS_BEFORE' } }, orderBy: { createdAt: 'asc' } });
+    expect(history.map((row) => [row.action, JSON.parse(row.details ?? '{}').heartRate])).toEqual([
+      ['VITALS_BEFORE_UPDATE', HEART_RATE],
+      ['VITALS_BEFORE_DELETE', HEART_RATE + 1],
+    ]);
+  });
+
+  it('discharges once, and the audit trail marks the refused repeat as failed', async () => {
+    const admin = await makeUser(A.hospital.id, 'ADMIN');
+    const url = `/api/patients/${A.patient.id}/discharge`;
+    const first = await http(server, 'PUT', url, admin.id);
+    const date = (await prisma.patient.findUniqueOrThrow({ where: { id: A.patient.id } })).dischargeDate;
+    const second = await http(server, 'PUT', url, admin.id);
+    expect([first.status, second.status]).toEqual([STATUS.OK, STATUS.CONFLICT]);
+    expect((await prisma.patient.findUniqueOrThrow({ where: { id: A.patient.id } })).dischargeDate).toEqual(date);
+    await settle();
+    const actions = (await prisma.auditLog.findMany({ where: { entityId: A.patient.id } })).map((row) => row.action).sort();
+    expect(actions).toEqual(['DISCHARGE_PATIENT', 'DISCHARGE_PATIENT_FAILED']);
+  });
+});
+
+describe('shifts', () => {
+  it('never double-books a staff member, even with simultaneous requests', async () => {
+    const admin = await makeUser(A.hospital.id, 'ADMIN');
+    const staff = await makeStaff(A.hospital.id);
+    const shift = { staffId: staff.id, type: 'DAY', startTime: '2027-01-01T08:00:00Z', endTime: '2027-01-01T16:00:00Z', department: 'ICU' };
+    const create = () => http(server, 'POST', '/api/staff/shifts', admin.id, shift);
+    const statuses = (await Promise.all([create(), create(), create()])).map((res) => res.status).sort();
+    expect(statuses).toEqual([STATUS.CREATED, STATUS.CONFLICT, STATUS.CONFLICT]);
+    const next = await http(server, 'POST', '/api/staff/shifts', admin.id, { ...shift, startTime: shift.endTime, endTime: '2027-01-01T20:00:00Z' });
+    expect(next.status).toBe(STATUS.CREATED);
+  });
+});
+
+describe('signing up with a taken email', () => {
+  it('gets the same answer as a new one and creates nothing', async () => {
+    const signup = async (email: string) => {
+      const res = await fetch(`${server.url}/api/auth/signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: ORIGIN },
+        body: JSON.stringify({ email, password: 'Str0ng!passw0rd', name: 'New Person', department: 'ICU', shift: 'DAY', hospitalCode: A.hospital.code }),
+      });
+      return { status: res.status, body: await res.json() };
+    };
+    const fresh = await signup('fresh@example.com');
+    const before = await prisma.user.count();
+    const taken = await signup(A.nurse.email);
+    expect(fresh.status).toBe(STATUS.CREATED);
+    expect(taken).toEqual(fresh);
+    expect(await prisma.user.count()).toBe(before);
   });
 });

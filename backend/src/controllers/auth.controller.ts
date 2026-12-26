@@ -27,6 +27,11 @@ import { disconnectSession, disconnectUser } from '../services/liveSessions';
 // route until an ADMIN approves it and assigns the real role (users.controller).
 const PUBLIC_SIGNUP_ROLE = 'NURSE' as const;
 
+const REGISTERED_MESSAGE =
+  'Registration received. Check your email to verify your address; your account is also pending admin approval.';
+// Compared against when the email is unknown, so that both failures take the same time.
+const UNKNOWN_USER_HASH = bcrypt.hashSync(randomUUID(), 12);
+
 const RESET_TTL_MS = 60 * 60 * 1000; // 1h
 const VERIFY_TTL_MS = 24 * 60 * 60 * 1000; // 24h
 const GENERIC_MAIL_MESSAGE = 'If an account exists for this email, we have sent a message.';
@@ -119,19 +124,20 @@ export const register = async (req: Request, res: Response) => {
     }
     const hospitalId = hospital.id;
 
+    // Hash first: a taken and a free email must cost the same time and get the same answer.
+    const hashedPassword = await bcrypt.hash(password, 12);
+
     const existingUser = await prisma.user.findUnique({
       where: { email },
     });
 
     if (existingUser) {
-      res.status(400).json({
-        success: false,
-        message: 'User already exists with this email',
-      });
+      // Only the owner of the mailbox learns that the address is already registered.
+      void sendMail(email, 'HospiLink signup', `Someone tried to sign up with this address, which already has an account.\nTo recover it: ${appLink('/forgot-password', '')}`)
+        .catch((err: unknown) => logger.error({ err }, 'Signup notice failed'));
+      res.status(201).json({ success: true, message: REGISTERED_MESSAGE });
       return;
     }
-
-    const hashedPassword = await bcrypt.hash(password, 12);
 
     const user = await prisma.user.create({
       data: {
@@ -161,12 +167,7 @@ export const register = async (req: Request, res: Response) => {
     sendVerificationMail(user.id, user.email);
 
     // No token/cookie: the user is not signed in until an admin approves the account.
-    res.status(201).json({
-      success: true,
-      message: 'Registration received. Check your email to verify your address; your account is also pending admin approval.',
-      data: { user },
-      user, // deprecated: use data.user
-    });
+    res.status(201).json({ success: true, message: REGISTERED_MESSAGE });
   } catch (error: unknown) {
     logger.error({ err: error }, 'Register error:');
     res.status(500).json({
@@ -203,16 +204,8 @@ export const login = async (req: Request, res: Response) => {
       },
     });
 
-    if (!user) {
-      res.status(401).json({
-        success: false,
-        message: 'Invalid credentials',
-      });
-      return;
-    }
-
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) {
+    const isPasswordValid = await bcrypt.compare(password, user?.password ?? UNKNOWN_USER_HASH);
+    if (!user || !isPasswordValid) {
       res.status(401).json({
         success: false,
         message: 'Invalid credentials',
@@ -348,12 +341,6 @@ export const getMe = async (req: Request, res: Response) => {
 // ============================================
 // UPDATE PASSWORD
 // ============================================
-const presentedJti = (req: Request): string | undefined => {
-  const raw = req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.split(' ')[1] : req.cookies?.token;
-  const decoded = raw ? jwt.decode(raw) : null;
-  return decoded && typeof decoded !== 'string' ? decoded.jti : undefined;
-};
-
 // Whether the caller's current token was issued with "remember me" (so the re-issued one keeps its lifetime).
 const isRememberedSession = (req: Request): boolean => {
   const raw = req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.split(' ')[1] : req.cookies?.token;
@@ -409,7 +396,7 @@ export const updatePassword = async (req: Request, res: Response) => {
       // passwordChangedAt revokes every other session (see protect / socketAuth).
       data: { password: hashedPassword, passwordChangedAt: new Date() },
     });
-    disconnectUser(userId, presentedJti(req));
+    disconnectUser(userId);
 
     // Keep this device signed in with a fresh token.
     const ttl = isRememberedSession(req) ? SESSION_TTL.remember : SESSION_TTL.default;

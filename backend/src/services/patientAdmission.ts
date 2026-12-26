@@ -169,6 +169,8 @@ export const dischargePatientRecord = async (id: string, hospitalId: string) => 
     include: { bed: true },
   });
   if (!patient) return null;
+  // A second discharge would rewrite the date of the real one.
+  if (patient.status === 'DISCHARGED') return 'already-discharged' as const;
 
   return prisma.$transaction(async (tx) => {
     if (patient.bedId) await releaseBed(tx, patient.bedId, hospitalId);

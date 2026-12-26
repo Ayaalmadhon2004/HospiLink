@@ -29,12 +29,12 @@ const EMPTY_OVERVIEW: DashboardOverview = {
   departmentLoads: [],
 };
 
-// Recent patients and appointments are clinical-role endpoints: a dispatcher gets staff and bed numbers only.
+// Patients, appointments and staff are clinical-role endpoints: a dispatcher gets the bed numbers only.
 const fetchOverview = async (clinical: boolean): Promise<DashboardOverview> => {
   const [patientsRes, scheduleRes, staffRes, bedsRes] = await Promise.all([
     clinical ? getRecentPatients() : { data: [] },
     clinical ? getTodaySchedule() : { data: { appointments: [] } },
-    getStaff(),
+    clinical ? getStaff() : { data: [] },
     getBeds(),
   ]);
 
@@ -65,6 +65,7 @@ export const useDashboardData = () => {
 
   return {
     ...(query.data ?? EMPTY_OVERVIEW),
+    clinical,
     loading: query.isPending,
     error: query.isError ? 'dashboard.loadError' : null,
     refetch: query.refetch,

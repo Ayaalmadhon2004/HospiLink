@@ -40,8 +40,9 @@ describe('canSeeBadge', () => {
     expect(canSeeBadge('Incidents', 'DISPATCHER')).toBe(false);
     expect(canSeeBadge('Incidents', 'NURSE')).toBe(true);
   });
-  it('lets dispatchers see the patients badge, but not anonymous users', () => {
-    expect(canSeeBadge('Patients', 'DISPATCHER')).toBe(true);
+  it('shows the patients badge to clinical roles only', () => {
+    expect(canSeeBadge('Patients', 'DISPATCHER')).toBe(false);
+    expect(canSeeBadge('Patients', 'NURSE')).toBe(true);
     expect(canSeeBadge('Patients', undefined)).toBe(false);
   });
 });
@@ -71,7 +72,8 @@ describe('useSidebarBadges', () => {
 
   it('does not call endpoints the role cannot access', async () => {
     const { result } = renderHook(() => useSidebarBadges('DISPATCHER'), { wrapper });
-    await waitFor(() => expect(result.current.Patients).toBe('1.2k'));
+    await waitFor(() => expect(result.current.Patients).toBeNull());
+    expect(patientService.getPatients).not.toHaveBeenCalled();
     expect(appointmentsService.getTodaySchedule).not.toHaveBeenCalled();
     expect(api.apiGet).not.toHaveBeenCalled();
     expect(result.current.Appointments).toBeNull();

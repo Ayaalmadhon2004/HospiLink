@@ -5,17 +5,12 @@ import { disconnectSession, disconnectUser } from '../../src/services/liveSessio
 describe('liveSessions', () => {
   it('drops every socket of a user', () => {
     disconnectUser('u1');
-    expect(mockDisconnect).toHaveBeenCalledWith('user-u1', undefined);
-  });
-
-  it('spares the session that made the change', () => {
-    disconnectUser('u1', 'j1');
-    expect(mockDisconnect).toHaveBeenCalledWith('user-u1', 'session-j1');
+    expect(mockDisconnect).toHaveBeenCalledWith('user-u1');
   });
 
   it('drops one session on logout', () => {
     disconnectSession('j1');
-    expect(mockDisconnect).toHaveBeenCalledWith('session-j1', undefined);
+    expect(mockDisconnect).toHaveBeenCalledWith('session-j1');
   });
 
   it('never fails the HTTP request when sockets cannot be reached', () => {

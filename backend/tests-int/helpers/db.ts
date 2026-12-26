@@ -5,11 +5,18 @@ import prisma from '../../src/config/db';
  * Empties every table (but not the migration history) between tests. TRUNCATE does not fire the row-level
  * "no hard delete" triggers, so the soft-delete / immutability guards stay installed and testable.
  */
+const RETRY_MS = 250;
+
 export const resetDb = async (): Promise<void> => {
   const tables = await prisma.$queryRaw<{ tablename: string }[]>`
     SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
   const list = tables.map((t) => `"${t.tablename}"`).join(', ');
-  await prisma.$executeRawUnsafe(`TRUNCATE ${list} RESTART IDENTITY CASCADE`);
+  const truncate = () => prisma.$executeRawUnsafe(`TRUNCATE ${list} RESTART IDENTITY CASCADE`);
+  // Audit rows are written after the response, so the last request of a test can still be inserting: try once more.
+  await truncate().catch(async () => {
+    await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
+    await truncate();
+  });
 };
 
 export const closeDb = async (): Promise<void> => {

@@ -1,4 +1,5 @@
 // frontend/src/hooks/useVitalsSocket.ts
+import { reconnectAfterServerDisconnect } from '../utils/socketReconnect';
 import { useEffect, useState, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 import type { Vitals } from '../types/vitals';
@@ -18,6 +19,7 @@ export const useVitalsSocket = (patientId: string) => {
       transports: ['websocket', 'polling'],
       withCredentials: true,
     });
+    reconnectAfterServerDisconnect(socket);
 
     socketRef.current = socket;
 
