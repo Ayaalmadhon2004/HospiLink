@@ -85,6 +85,10 @@ Frontend: `VITE_API_URL` required, API base incl. `/api` (validated in `src/conf
 - Layering: route -> middleware(s) -> controller -> Prisma. Keep business logic out of routes.
 - Every route except login/signup/health must use `protect`; restrict with
   `authorize('ADMIN', 'DOCTOR', ...)`. Roles come from the DB (`protect` reloads the user), never from the token body.
+- Patient data (vitals, appointments, report upload/files) is clinical-role only (ADMIN/DOCTOR/NURSE): a new read route needs `authorize(...)`, not just `protect`.
+- Cross-site protection: the production cookie is SameSite=None, and CORS stops neither a form post nor a WebSocket upgrade. `middlewares/csrf.middleware.ts` refuses cookie-authenticated state changes from an untrusted `Origin`, and socket.io `allowRequest` does the same for handshakes (`config/origins.ts`).
+- Live sessions: anything that takes access away (deactivate, role change, 2FA reset, password change/reset, logout) must call `services/liveSessions.ts`; sockets are only authorised at the handshake.
+- Uploads: `matchesDeclaredType` checks the file's first bytes against the declared mimetype. Legacy `/uploads` files are served only when a report of a patient in the caller's hospital points at them.
 - Roles: ADMIN, DOCTOR, NURSE, DISPATCHER (see `Role` enum in schema.prisma).
 - Password reset / email verification: `POST /api/auth/{forgot-password,reset-password,verify-email,resend-verification}`; single-use hashed tokens in `AuthToken`
   (`services/authTokens.ts`), links carry the token in the URL fragment. New signups must verify their email before login (403 `EMAIL_NOT_VERIFIED`); admin-invited
@@ -199,6 +203,8 @@ Frontend: `VITE_API_URL` required, API base incl. `/api` (validated in `src/conf
 ## Known issues / priorities (keep this list current)
 
 Open:
+- Needs a product decision (not changed): DISPATCHER can still list patients (with diagnosis), incidents, beds (with patient names) and staff; the auth limiter (20/15 min per IP, shared by login/logout/forgot) can lock out a hospital behind one NAT; vitals and incidents can be deleted without history; lab reference ranges come from whoever enters the result.
+- Smaller, open: `logActivity` records an action before it runs (failed requests look performed); login timing and signup reveal whether an email exists; discharging a discharged patient rewrites `dischargeDate`; shifts have no overlap check.
 - Security scanning: `.github/workflows/zap-baseline.yml` (ZAP passive baseline, `.zap/rules.tsv`, `docs/SECURITY_SCANNING.md`) has not had a first real run yet (authoring sandbox had no Docker); header fixes came from a manual curl review. A custom API domain must be added to `connect-src` in `frontend/vercel.json`.
 - Migrations are NOT applied automatically on deploy (Dockerfile note); CI applies them only when the `MIGRATE_DATABASE_URL` secret is set. The latest, `20261103000000_revoked_token`, must be applied before logout revocation works (logout still answers 200 and clears the cookie if the write fails).
 - Dependency audit: `npm audit --omit=dev` is clean in the frontend; the backend keeps 11 moderate transitive findings (uuid via exceljs, glob/minimatch via archiver, Sentry bundler) whose only npm fix is a downgrade; wait for upstream releases.

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useAuthPermissions } from './useAuthPermissions';
 import { getRecentPatients } from '../services/patientService';
 import { getTodaySchedule, type Appointment } from '../services/appointmentsService';
 import { getStaff } from '../services/staffService';
@@ -28,10 +29,11 @@ const EMPTY_OVERVIEW: DashboardOverview = {
   departmentLoads: [],
 };
 
-const fetchOverview = async (): Promise<DashboardOverview> => {
+// Recent patients and appointments are clinical-role endpoints: a dispatcher gets staff and bed numbers only.
+const fetchOverview = async (clinical: boolean): Promise<DashboardOverview> => {
   const [patientsRes, scheduleRes, staffRes, bedsRes] = await Promise.all([
-    getRecentPatients(),
-    getTodaySchedule(),
+    clinical ? getRecentPatients() : { data: [] },
+    clinical ? getTodaySchedule() : { data: { appointments: [] } },
     getStaff(),
     getBeds(),
   ]);
@@ -53,9 +55,11 @@ const fetchOverview = async (): Promise<DashboardOverview> => {
 
 /** Numbers of the overview page, refreshed every 30 s while the page is open. */
 export const useDashboardData = () => {
+  const { can } = useAuthPermissions();
+  const clinical = can('clinical:read');
   const query = useQuery({
-    queryKey: ['dashboard', 'overview'],
-    queryFn: fetchOverview,
+    queryKey: ['dashboard', 'overview', clinical],
+    queryFn: () => fetchOverview(clinical),
     refetchInterval: POLLING_INTERVAL,
   });
 

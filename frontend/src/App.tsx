@@ -62,8 +62,8 @@ function App() {
           <Route path="/patients" element={<PatientsPage />} />
           <Route path="/beds" element={<Beds />} />
           <Route path="/staff" element={<PrivateRoute allowedRoles={ROUTE_ROLES['/staff']}><StaffDirectoryPage /></PrivateRoute>} />
-          <Route path="/appointments" element={<AppointmentsPage />} />
-          <Route path="/vitals" element={<VitalsMonitorPage />} />
+          <Route path="/appointments" element={<PrivateRoute allowedRoles={ROUTE_ROLES['/appointments']}><AppointmentsPage /></PrivateRoute>} />
+          <Route path="/vitals" element={<PrivateRoute allowedRoles={ROUTE_ROLES['/vitals']}><VitalsMonitorPage /></PrivateRoute>} />
           <Route path="/incidents" element={<IncidentsPage />} />
           <Route path="/dispatch" element={<PrivateRoute allowedRoles={ROUTE_ROLES['/dispatch']}><DispatchDashboard /></PrivateRoute>} />
           <Route path="/pharmacy/movements" element={<PrivateRoute allowedRoles={ROUTE_ROLES['/pharmacy/movements']}><StockMovementsPage /></PrivateRoute>} />

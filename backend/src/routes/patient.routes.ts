@@ -44,11 +44,12 @@ router.post(
 
 // ============================================
 // POST /api/patients/upload-report
-// رفع تقرير - أي مسجل دخول
+// رفع تقرير - DOCTOR, NURSE, ADMIN
 // ============================================
 router.post(
   '/:id/reports', 
   protect,
+  authorize('DOCTOR', 'NURSE', 'ADMIN'),
   validate({ params: idParams }), // params only: body is multipart
   upload.single('reportFile'), 
   logActivity('UPLOAD_REPORT'),
