@@ -63,48 +63,48 @@ const PatientFlowChart = memo(({ data, title }: PatientFlowChartProps) => {
     });
   }, [data]);
 
-  const colors = ['#0ea5e9', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
+  const colors = ['var(--brand)', 'var(--chart-second)', '#1b6b3a', '#b42318', '#6d4aa8'];
 
   return (
     <figure
       ref={containerRef}
-      className="bg-white rounded-xl shadow-sm border p-4"
+      className="bg-white rounded-lg border p-4"
       aria-label={t('patients.flow.chartLabel', { title: chartTitle })}
     >
       {isVisible ? (
         <>
           {chartTitle && (
-            <figcaption className="text-base font-bold text-gray-700 mb-4 text-center">
+            <figcaption className="text-sm font-semibold text-gray-900 mb-4">
               {chartTitle}
             </figcaption>
           )}
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 11, fill: '#94a3b8' }}
+                  tick={{ fontSize: 11, fill: 'var(--ink-muted)' }}
                   tickLine={false}
-                  axisLine={{ stroke: '#e2e8f0' }}
+                  axisLine={{ stroke: 'var(--line)' }}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#94a3b8' }}
+                  tick={{ fontSize: 11, fill: 'var(--ink-muted)' }}
                   tickLine={false}
-                  axisLine={{ stroke: '#e2e8f0' }}
+                  axisLine={{ stroke: 'var(--line)' }}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#fff',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '12px',
+                    backgroundColor: 'var(--surface)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '4px',
                     fontSize: '12px',
                   }}
                 />
                 <Legend
                   verticalAlign="bottom"
                   height={36}
-                  iconType="circle"
+                  iconType="plainline"
                   wrapperStyle={{ fontSize: 12, paddingTop: 8 }}
                 />
                 {data.datasets.map((dataset, idx) => (
@@ -114,6 +114,7 @@ const PatientFlowChart = memo(({ data, title }: PatientFlowChartProps) => {
                     dataKey={dataset.label}
                     stroke={dataset.borderColor || colors[idx % colors.length]}
                     strokeWidth={2}
+                    strokeDasharray={idx === 1 ? '6 4' : undefined}
                     dot={{ r: 3, fill: dataset.borderColor || colors[idx % colors.length], strokeWidth: 0 }}
                     activeDot={{ r: 5, stroke: dataset.borderColor || colors[idx % colors.length], strokeWidth: 2, fill: '#fff' }}
                     animationDuration={800}

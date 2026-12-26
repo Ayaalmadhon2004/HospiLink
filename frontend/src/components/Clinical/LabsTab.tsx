@@ -49,8 +49,8 @@ export const LabsTab = ({ patientId }: { patientId: string }) => {
             <li key={o.id} className="border border-slate-200 rounded-lg p-3">
               <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
                 <span className="font-semibold text-sm text-gray-900">{o.testName}</span>
-                <span className="px-2 py-0.5 rounded-full bg-slate-100">{t(`clinical.labs.status.${o.status}`)}</span>
-                {o.priority !== 'ROUTINE' && <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-800">{t(`clinical.priority.${o.priority}`)}</span>}
+                <span className="px-2 py-0.5 rounded-md bg-slate-100">{t(`clinical.labs.status.${o.status}`)}</span>
+                {o.priority !== 'ROUTINE' && <span className="px-2 py-0.5 rounded-md bg-red-50 text-red-800">{t(`clinical.priority.${o.priority}`)}</span>}
                 <span>{o.orderedByName}</span>
                 <time dateTime={o.orderedAt}>{formatDateTime(o.orderedAt)}</time>
               </div>

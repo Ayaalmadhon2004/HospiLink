@@ -94,7 +94,7 @@ export const TwoFactorPanel = ({ enabled, onChanged }: { enabled: boolean; onCha
           <h3 className="font-medium text-gray-800 flex flex-wrap items-center gap-2">
             {t('settings.security.twoFactorAuth.title')}
             <span
-              className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+              className={`text-xs font-medium px-2 py-0.5 rounded-md ${
                 enabled ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700'
               }`}
             >

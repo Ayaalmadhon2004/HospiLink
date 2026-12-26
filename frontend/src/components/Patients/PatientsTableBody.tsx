@@ -6,10 +6,10 @@ import { formatDate } from '../../utils/datetime';
 import { enumLabel } from '../../utils/enumLabel';
 
 const STATUS_COLORS: Record<string, string> = {
-  STABLE: 'bg-green-100 text-green-700',
-  OBSERVATION: 'bg-yellow-100 text-yellow-700',
-  CRITICAL: 'bg-red-100 text-red-700',
-  DISCHARGED: 'bg-gray-100 text-gray-500',
+  STABLE: 'text-green-800',
+  OBSERVATION: 'text-yellow-800',
+  CRITICAL: 'text-red-700',
+  DISCHARGED: 'text-gray-500',
 };
 
 export interface PatientRow {
@@ -49,11 +49,11 @@ const StatusBadge = memo(({ status }: { status: string }) => {
   const colorClass = STATUS_COLORS[status] || STATUS_COLORS.STABLE;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${colorClass}`}
+      className={`inline-flex items-center gap-2 text-sm font-semibold ${colorClass}`}
       role="status"
       aria-label={t('patients.listStatusAria', { status: enumLabel(t, 'patientStatus', status) })}
     >
-      <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
+      <span className="w-2 h-2 bg-current" aria-hidden="true" />
       {enumLabel(t, 'patientStatus', status)}
     </span>
   );
@@ -106,10 +106,10 @@ export const PatientsTableBody = ({ patients, loading, error, search }: Props) =
               }
             }}
           >
-            <td className="px-6 py-4 font-mono text-sm text-slate-500">
+            <td className={`px-6 py-3 text-sm text-slate-600 ${patient.status === 'CRITICAL' ? 'border-s-[3px] border-s-red-700' : 'border-s-[3px] border-s-transparent'}`}>
               {patient.patientCode}
             </td>
-            <td className="px-6 py-4 font-medium text-clinic-text">
+            <td className="px-6 py-3 font-semibold text-clinic-text">
               {patient.name}
             </td>
             <td className="px-6 py-4 text-clinic-text/70">{patient.age}</td>

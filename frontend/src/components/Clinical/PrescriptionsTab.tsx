@@ -52,7 +52,7 @@ export const PrescriptionsTab = ({ patientId }: { patientId: string }) => {
           {list.map((rx) => (
             <li key={rx.id} className="border border-slate-200 rounded-lg p-3">
               <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
-                <span className={`px-2 py-0.5 rounded-full font-medium ${STATUS_STYLE[rx.status]}`}>{t(`clinical.rx.status.${rx.status}`)}</span>
+                <span className={`px-2 py-0.5 rounded-md font-medium ${STATUS_STYLE[rx.status]}`}>{t(`clinical.rx.status.${rx.status}`)}</span>
                 <span className="font-medium">{rx.prescriberName}</span>
                 <time dateTime={rx.createdAt}>{formatDateTime(rx.createdAt)}</time>
               </div>

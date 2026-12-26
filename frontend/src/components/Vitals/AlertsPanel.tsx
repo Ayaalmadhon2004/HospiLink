@@ -44,7 +44,7 @@ export const AlertsPanel = ({ alerts }: AlertsPanelProps) => {
         <AlertTriangle size={20} className="text-red-600" aria-hidden="true" />
         {t('vitals.criticalAlerts')}
         <span
-          className="bg-red-100 text-red-600 px-2 py-0.5 rounded-full text-sm"
+          className="bg-red-100 text-red-600 px-2 py-0.5 rounded-md text-sm"
           aria-label={t('vitals.criticalAlertsCount', { count: alerts.length })}
         >
           {alerts.length}

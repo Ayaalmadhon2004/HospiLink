@@ -16,11 +16,11 @@ export const BedsTable = ({ beds: filteredBeds, onEdit, onDelete }: Props) => {
       <table className="w-full">
         <thead className="bg-gray-50 border-b">
           <tr>
-            <th className="text-start text-xs font-semibold text-gray-500 uppercase px-6 py-4">{t('beds.columns.bed')}</th>
-            <th className="text-start text-xs font-semibold text-gray-500 uppercase px-6 py-4">{t('beds.columns.ward')}</th>
-            <th className="text-start text-xs font-semibold text-gray-500 uppercase px-6 py-4">{t('beds.columns.status')}</th>
-            <th className="text-start text-xs font-semibold text-gray-500 uppercase px-6 py-4">{t('beds.columns.patient')}</th>
-            <th className="text-end text-xs font-semibold text-gray-500 uppercase px-6 py-4">{t('beds.columns.actions')}</th>
+            <th className="text-start text-xs font-semibold text-gray-500 px-6 py-4">{t('beds.columns.bed')}</th>
+            <th className="text-start text-xs font-semibold text-gray-500 px-6 py-4">{t('beds.columns.ward')}</th>
+            <th className="text-start text-xs font-semibold text-gray-500 px-6 py-4">{t('beds.columns.status')}</th>
+            <th className="text-start text-xs font-semibold text-gray-500 px-6 py-4">{t('beds.columns.patient')}</th>
+            <th className="text-end text-xs font-semibold text-gray-500 px-6 py-4">{t('beds.columns.actions')}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
@@ -41,7 +41,7 @@ export const BedsTable = ({ beds: filteredBeds, onEdit, onDelete }: Props) => {
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-700">{bed.ward.name}</td>
                 <td className="px-6 py-4">
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${config.badge}`}>
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium ${config.badge}`}>
                     <span className={`w-1.5 h-1.5 rounded-full ${config.dot}`}></span>
                     {config.label}
                   </span>
