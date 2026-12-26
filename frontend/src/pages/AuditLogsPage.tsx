@@ -11,9 +11,9 @@ export const AuditLogsPage = () => {
   const pagination = logs.data?.pagination;
 
   return (
-    <div className="space-y-6 p-4 md:p-8">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <h1 className="lg:sr-only text-2xl font-bold text-gray-900 flex items-center gap-2">
           <ScrollText className="w-6 h-6 text-blue-600" aria-hidden="true" />
           {t('audit.title')}
         </h1>

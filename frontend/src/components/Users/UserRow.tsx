@@ -53,7 +53,7 @@ export const UserRow = ({ user, isSelf, busy, onAction, onRequestRoleChange }: U
         </select>
       </td>
       <td className="px-4 py-3">
-        <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ring-1 ring-inset ${BADGE[user.accountStatus]}`}>
+        <span className={`inline-flex px-2 py-0.5 rounded-md text-xs font-medium ring-1 ring-inset ${BADGE[user.accountStatus]}`}>
           {t(`users.status.${user.accountStatus}`)}
         </span>
       </td>

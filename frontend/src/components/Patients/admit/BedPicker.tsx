@@ -45,7 +45,7 @@ export const BedPicker = ({ state, onSelect, onClear }: BedPickerProps) => {
         >
           {Object.entries(bedsByWard).map(([wardName, beds]) => (
             <div key={wardName}>
-              <div className="bg-slate-50 px-4 py-2 text-xs font-semibold text-clinic-text/70 uppercase tracking-wide">{wardName}</div>
+              <div className="bg-slate-50 px-4 py-2 text-xs font-semibold text-clinic-text/70">{wardName}</div>
               <div className="divide-y divide-slate-100">
                 {beds.map((bed) => (
                   <label
@@ -66,7 +66,7 @@ export const BedPicker = ({ state, onSelect, onClear }: BedPickerProps) => {
                     />
                     <div className="flex-1">
                       <span className="text-sm font-medium text-clinic-text">{t('patients.admitModal.bed', { bed: bed.bedNumber })}</span>
-                      <span className="text-xs text-green-600 ms-2 bg-green-50 px-2 py-0.5 rounded-full">
+                      <span className="text-xs text-green-600 ms-2 bg-green-50 px-2 py-0.5 rounded-md">
                         {t('patients.admitModal.available')}
                       </span>
                     </div>

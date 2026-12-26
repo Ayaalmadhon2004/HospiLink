@@ -45,7 +45,7 @@ const StatusBadge = memo(({ status }: { status: string }) => {
 
   return (
     <span 
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${config.bg} ${config.text}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium ${config.bg} ${config.text}`}
       role="status"
       aria-label={t('patients.statusAria', { status: label })}
     >
@@ -86,7 +86,7 @@ const RecentPatientsTable = memo(() => {
         <div className="overflow-x-auto">
           <table className="w-full text-start">
             <thead>
-              <tr className="text-xs uppercase text-slate-500 tracking-wider">
+              <tr className="text-xs text-slate-500 tracking-wider">
                 <th scope="col" className="pb-4 font-semibold px-4 text-start">{t('patients.recent.patient')}</th>
                 <th scope="col" className="pb-4 font-semibold px-4 text-start">{t('patients.recent.dept')}</th>
                 <th scope="col" className="pb-4 font-semibold px-4 text-start">{t('patients.recent.room')}</th>
@@ -127,7 +127,7 @@ const RecentPatientsTable = memo(() => {
       <div className="overflow-x-auto">
         <table className="w-full text-start">
           <thead>
-            <tr className="text-xs uppercase text-slate-500 tracking-wider">
+            <tr className="text-xs text-slate-500 tracking-wider">
               <th scope="col" className="pb-4 font-semibold px-4 text-start">{t('patients.recent.patient')}</th>
               <th scope="col" className="pb-4 font-semibold px-4 text-start">{t('patients.recent.dept')}</th>
               <th scope="col" className="pb-4 font-semibold px-4 text-start">{t('patients.recent.room')}</th>

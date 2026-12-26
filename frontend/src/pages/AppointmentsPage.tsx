@@ -55,7 +55,7 @@ export const AppointmentsPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
+    <div>
       <ConfirmDeleteDialog
         isOpen={!!confirmDelete}
         name={confirmDelete?.name || ''}
@@ -68,7 +68,7 @@ export const AppointmentsPage = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <h1 className="lg:sr-only text-2xl font-bold text-gray-900 flex items-center gap-2">
             <Calendar size={28} className="text-teal-500" />
             {t('appointments.title')}
           </h1>

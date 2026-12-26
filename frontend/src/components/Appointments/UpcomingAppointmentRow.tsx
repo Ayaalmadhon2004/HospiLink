@@ -43,7 +43,7 @@ export const UpcomingAppointmentRow = ({ apt, onEdit, onDelete }: Props) => {
           {enumLabel(t, 'appointmentType', apt.type)} &middot; {apt.doctor?.name ? apt.doctor.name.replace(/^Dr\.\s*/i, '') : t('appointments.noDoctor')} &middot; {t(`departments.${apt.department}`, { defaultValue: apt.department })}
         </div>
       </div>
-      <span className={`hidden sm:inline-block px-2 py-1 rounded-full text-xs font-medium ${typeColors[apt.type] || ''}`}>
+      <span className={`hidden sm:inline-block px-2 py-1 rounded-md text-xs font-medium ${typeColors[apt.type] || ''}`}>
         {enumLabel(t, 'appointmentType', apt.type)}
       </span>
       <div className="flex gap-1 md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100 transition">

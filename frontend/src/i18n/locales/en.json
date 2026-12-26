@@ -28,6 +28,7 @@
     "listSeparator": ", "
   },
   "auth": {
+    "tagline": "Beds, patients and shifts for the whole hospital, in one place.",
     "welcomeBack": "Welcome Back",
     "signInSubtitle": "Sign in to your account",
     "email": "Email",

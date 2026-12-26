@@ -52,10 +52,10 @@ export const NotesTab = ({ patientId }: { patientId: string }) => {
           {notes.map((n) => (
             <li key={n.id} className="border border-slate-200 rounded-lg p-3">
               <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
-                <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 font-medium">{t(`clinical.noteTypes.${n.type}`)}</span>
+                <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 font-medium">{t(`clinical.noteTypes.${n.type}`)}</span>
                 <span className="font-medium">{n.authorName}</span>
                 <time dateTime={n.createdAt}>{formatDateTime(n.createdAt)}</time>
-                {n.supersedesId && <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">{t('clinical.notes.amended')}</span>}
+                {n.supersedesId && <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800">{t('clinical.notes.amended')}</span>}
               </div>
               <p className="mt-2 text-sm text-gray-900 whitespace-pre-wrap">{n.content}</p>
               <div className="mt-2 flex gap-3 text-sm">

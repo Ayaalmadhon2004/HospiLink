@@ -20,7 +20,7 @@ export const buildPatientFlow = (
     new Date(`${d.date}T00:00:00Z`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', timeZone: 'UTC' }),
   ),
   datasets: [
-    { label: labels.admissions, data: days.map((d) => d.admissions), borderColor: '#0ea5e9' },
-    { label: labels.discharges, data: days.map((d) => d.discharges), borderColor: '#10b981' },
+    { label: labels.admissions, data: days.map((d) => d.admissions), borderColor: 'var(--brand)' },
+    { label: labels.discharges, data: days.map((d) => d.discharges), borderColor: 'var(--chart-second)' },
   ],
 });
