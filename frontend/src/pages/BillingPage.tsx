@@ -23,10 +23,10 @@ export const BillingPage = () => {
   const invoices = useQuery({ queryKey: [...billingKeys.list, filter], queryFn: () => getInvoices(filter === 'ALL' ? undefined : filter) });
 
   return (
-    <div className="space-y-6 p-4 md:p-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Receipt className="w-6 h-6 text-blue-600" aria-hidden="true" />{t('billing.title')}</h1>
+          <h1 className="lg:sr-only text-2xl font-bold text-gray-900 flex items-center gap-2"><Receipt className="w-6 h-6 text-blue-600" aria-hidden="true" />{t('billing.title')}</h1>
           <p className="text-gray-500 text-sm mt-1">{t('billing.subtitle')}</p>
         </div>
         <div className="flex items-center gap-2">

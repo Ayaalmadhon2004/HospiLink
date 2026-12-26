@@ -65,8 +65,8 @@ const SettingsPage: React.FC = () => {
   ) => void updateFn({ [key]: !current });
 
   return (
-    <div className="p-4 md:p-6 max-w-4xl mx-auto">
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">{t('settings.title')}</h1>
+    <div className="max-w-4xl mx-auto">
+      <h1 className="lg:sr-only text-2xl font-bold text-gray-800 mb-6">{t('settings.title')}</h1>
 
       <section className="bg-white rounded-xl shadow-sm p-4 sm:p-6 mb-6">
         <SectionHeader icon={<User className="w-5 h-5 text-teal-600" aria-hidden="true" />} title={t('settings.profile.title')} />
