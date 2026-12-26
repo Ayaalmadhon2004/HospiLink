@@ -164,7 +164,7 @@ const FormModalBody = <T extends object>({
 
   return (
     <div
-      className="fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4"
+      className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget && !submitting) onClose();
@@ -173,7 +173,7 @@ const FormModalBody = <T extends object>({
       <div
         ref={modalRef}
         role="dialog" aria-modal="true" aria-labelledby="form-modal-title"
-        className="bg-white rounded-2xl w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto"
+        className="motion-panel bg-white rounded-2xl w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto"
       >
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-slate-100 sticky top-0 bg-white rounded-t-2xl z-10">

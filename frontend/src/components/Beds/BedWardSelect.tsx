@@ -43,7 +43,7 @@ export const BedWardSelect = ({ wards, wardId, open: showWardDropdown, onToggle,
 
       {showWardDropdown && (
         <div
-          className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto"
+          className="motion-pop absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto"
           role="listbox"
           aria-labelledby="ward-label"
         >

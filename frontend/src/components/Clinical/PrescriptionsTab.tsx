@@ -1,4 +1,5 @@
 // components/Clinical/PrescriptionsTab.tsx
+import { ListSkeleton } from '../Skeleton';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -45,7 +46,7 @@ export const PrescriptionsTab = ({ patientId }: { patientId: string }) => {
         {can('rx:write') && <button onClick={() => setCreating(true)} className="bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-medium">{t('clinical.rx.add')}</button>}
         {can('medications:manage') && <button onClick={() => setCatalog(true)} className="bg-gray-100 text-gray-800 px-3 py-2 rounded-lg text-sm font-medium">{t('clinical.medications.manage')}</button>}
       </div>
-      {isPending ? <p className="text-sm text-gray-500">{t('common.loading')}</p> : list.length === 0 ? (
+      {isPending ? <ListSkeleton label={t('common.loading')} /> : list.length === 0 ? (
         <p className="text-sm text-gray-500">{t('clinical.rx.empty')}</p>
       ) : (
         <ul className="space-y-3">

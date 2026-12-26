@@ -28,8 +28,8 @@ export const MedicationCatalogModal = ({ onClose }: { onClose: () => void }) => 
   };
 
   return (
-    <div className="fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="med-catalog-title">
-      <div className="bg-white rounded-xl p-6 w-full max-w-xl max-h-[85vh] overflow-y-auto">
+    <div className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="med-catalog-title">
+      <div className="motion-panel bg-white rounded-xl p-6 w-full max-w-xl max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h3 id="med-catalog-title" className="text-lg font-bold">{t('clinical.medications.title')}</h3>
           <button onClick={onClose} aria-label={t('common.close')}><X className="w-5 h-5" aria-hidden="true" /></button>

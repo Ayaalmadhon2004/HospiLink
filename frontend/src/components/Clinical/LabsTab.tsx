@@ -1,4 +1,5 @@
 // components/Clinical/LabsTab.tsx
+import { ListSkeleton } from '../Skeleton';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +42,7 @@ export const LabsTab = ({ patientId }: { patientId: string }) => {
   return (
     <div className="space-y-3">
       {can('labs:order') && <button onClick={() => setOrdering(true)} className="bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-medium">{t('clinical.labs.order')}</button>}
-      {isPending ? <p className="text-sm text-gray-500">{t('common.loading')}</p> : orders.length === 0 ? (
+      {isPending ? <ListSkeleton label={t('common.loading')} /> : orders.length === 0 ? (
         <p className="text-sm text-gray-500">{t('clinical.labs.empty')}</p>
       ) : (
         <ul className="space-y-3">

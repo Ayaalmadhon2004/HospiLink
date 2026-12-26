@@ -1,6 +1,7 @@
+import { BarsSkeleton } from '../../Skeleton';
 import { useTranslation } from 'react-i18next';
 import { DepartmentBar } from '../DepartmentBar';
-import { EmptyState, LoadingSpinner } from './StatusBlocks';
+import { EmptyState } from './StatusBlocks';
 import type { DepartmentLoad } from '../../../utils/dashboardStats';
 
 interface DepartmentLoadSectionProps {
@@ -17,7 +18,7 @@ export const DepartmentLoadSection = ({ loading, loads }: DepartmentLoadSectionP
       </div>
       <div className="space-y-4">
         {loading ? (
-          <LoadingSpinner />
+          <BarsSkeleton label={t('common.loading')} />
         ) : loads.length > 0 ? (
           loads.map((dept) => (
             <DepartmentBar

@@ -85,7 +85,7 @@ export const NotificationBell = () => {
       </button>
 
       {open && (
-        <div className="absolute end-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] text-gray-800 bg-white border border-gray-200 rounded-xl shadow-lg z-50 max-h-96 overflow-y-auto">
+        <div className="motion-pop absolute end-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] text-gray-800 bg-white border border-gray-200 rounded-xl shadow-lg z-50 max-h-96 overflow-y-auto">
           <div className="flex items-center justify-between p-3 border-b border-gray-100">
             <h3 className="font-semibold text-sm text-gray-800">{t('common.notifications')}</h3>
             <div className="flex gap-1">

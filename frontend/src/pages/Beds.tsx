@@ -1,3 +1,4 @@
+import { PageSkeleton } from '../components/Skeleton';
 import { useAuthPermissions } from '../hooks/useAuthPermissions';
 // pages/Beds.tsx
 // pages/Beds.tsx
@@ -61,11 +62,7 @@ const Beds = () => {
   });
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label={t('beds.loading')}></div>
-      </div>
-    );
+    return <PageSkeleton label={t('beds.loading')} />;
   }
 
   return (

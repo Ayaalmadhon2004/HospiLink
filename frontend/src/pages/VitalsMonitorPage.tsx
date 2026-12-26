@@ -1,3 +1,4 @@
+import { PageSkeleton } from '../components/Skeleton';
 import { ExportMenu } from '../components/Export/ExportMenu';
 // pages/VitalsMonitorPage.tsx
 import { useState } from 'react';
@@ -39,11 +40,7 @@ export const VitalsMonitorPage = () => {
   };
 
   if (patientsLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-clinic-bg">
-        <div className="animate-pulse text-clinic-text/70">{t('vitals.page.loading')}</div>
-      </div>
-    );
+    return <PageSkeleton label={t('vitals.page.loading')} />;
   }
 
   return (
