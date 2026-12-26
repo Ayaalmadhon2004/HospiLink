@@ -1,6 +1,22 @@
 import { prismaMock } from '../mocks/prisma';
-import { mockRequest, mockResponse, mockNext } from '../mocks/http';
+import { mockRequest, mockResponse as baseResponse, mockNext } from '../mocks/http';
+import { EventEmitter } from 'events';
 import { logActivity } from '../../src/middlewares/audit.middleware';
+
+// The row is written when the response closes.
+const mockResponse = (status = 200, finished = true) => {
+  const emitter = new EventEmitter();
+  const res = Object.assign(baseResponse(), { statusCode: status, writableFinished: finished });
+  return Object.assign(res, {
+    once: (event: string, cb: () => void) => emitter.once(event, cb),
+    close: () => emitter.emit('close'),
+  });
+};
+const run = async (action: string, req: Parameters<ReturnType<typeof logActivity>>[0], res = mockResponse(), next = mockNext()) => {
+  logActivity(action)(req, res, next);
+  res.close();
+  await new Promise(setImmediate);
+};
 
 describe('audit.middleware - logActivity', () => {
   beforeEach(() => {
@@ -22,7 +38,7 @@ describe('audit.middleware - logActivity', () => {
 
     prismaMock.auditLog.create.mockResolvedValue({} as any);
 
-    await logActivity('UPDATE_PATIENT')(req, res, next);
+    await run('UPDATE_PATIENT', req, res, next);
 
     expect(prismaMock.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
@@ -46,7 +62,7 @@ describe('audit.middleware - logActivity', () => {
 
     prismaMock.auditLog.create.mockResolvedValue({} as any);
 
-    await logActivity('CREATE_PATIENT')(req, res, next);
+    await run('CREATE_PATIENT', req, res, next);
 
     expect(prismaMock.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ entityId: 'patient-from-body' }),
@@ -58,7 +74,7 @@ describe('audit.middleware - logActivity', () => {
     const res = mockResponse();
     const next = mockNext();
 
-    await logActivity('SOME_ACTION')(req, res, next);
+    await run('SOME_ACTION', req, res, next);
 
     expect(prismaMock.auditLog.create).not.toHaveBeenCalled();
     expect(next).toHaveBeenCalledTimes(1);
@@ -75,9 +91,21 @@ describe('audit.middleware - logActivity', () => {
 
     prismaMock.auditLog.create.mockRejectedValue(new Error('DB is down'));
 
-    await logActivity('ACTION')(req, res, next);
+    await run('ACTION', req, res, next);
 
     expect(next).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('audit.middleware - outcome', () => {
+  it.each([
+    ['a success', 201, true, 'CREATE_WARD'],
+    ['a refusal', 409, true, 'CREATE_WARD_FAILED'],
+    ['a dropped connection', 200, false, 'CREATE_WARD_UNCONFIRMED'],
+  ])('records %s as such', async (_name, status, finished, action) => {
+    prismaMock.auditLog.create.mockResolvedValue({} as never);
+    await run('CREATE_WARD', mockRequest({ originalUrl: '/api/wards' }), mockResponse(status, finished));
+    expect(prismaMock.auditLog.create).toHaveBeenCalledWith({ data: expect.objectContaining({ action }) });
   });
 });
 
@@ -93,7 +121,7 @@ describe('audit.middleware - logActivity on read requests', () => {
     prismaMock.auditLog.create.mockResolvedValue({} as any);
     const next = mockNext();
 
-    await logActivity('VIEW_PATIENT')(req, mockResponse(), next);
+    await run('VIEW_PATIENT', req, mockResponse(), next);
 
     expect(prismaMock.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ action: 'VIEW_PATIENT', entityId: 'patient-9' }),
@@ -104,7 +132,7 @@ describe('audit.middleware - logActivity on read requests', () => {
   it('stores the actor\'s hospital so the trail can be scoped per tenant', async () => {
     const req = mockRequest({ originalUrl: '/api/wards' } as any);
     prismaMock.auditLog.create.mockResolvedValue({} as any);
-    await logActivity('CREATE_WARD')(req, mockResponse(), mockNext());
+    await run('CREATE_WARD', req);
     expect(prismaMock.auditLog.create).toHaveBeenCalledWith({ data: expect.objectContaining({ hospitalId: 'hosp-1' }) });
   });
 });

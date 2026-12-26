@@ -11,10 +11,15 @@ import {
   buildShiftWhere, buildStaffUpdate, createStaffRecord, groupShiftTimeline, isForeignKeyViolation, isUniqueViolation,
   linkStaffLogin, toStaffDto, type CreateStaffInput,
 } from '../services/staffManagement';
+import { ShiftRuleError, withFreeSlot } from '../services/shiftRules';
 
 // ─── Helpers ───────────────────────────────────────────────────────────
 
 const handleError = (res: Response, error: unknown, message: string) => {
+  if (error instanceof ShiftRuleError) {
+    res.status(error.status).json({ success: false, code: error.code, message: error.message });
+    return;
+  }
   logger.error({ err: error }, message);
   res.status(500).json({ success: false, message });
 };
@@ -189,17 +194,13 @@ export const createShift = async (req: Request, res: Response) => {
     const owner = await prisma.staff.findFirst({ where: { id: staffId, hospitalId }, select: { id: true } });
     if (!owner) return res.status(404).json({ success: false, code: 'STAFF_NOT_FOUND', message: 'Staff not found' });
 
-    const shift = await prisma.shift.create({
-      data: {
-        staffId,
-        type,
-        startTime: new Date(startTime),
-        endTime: new Date(endTime),
-        department,
-        notes,
-      },
-      include: { staff: { select: { name: true, role: true, avatar: true } } },
-    });
+    const times = { staffId, startTime: new Date(startTime), endTime: new Date(endTime) };
+    const shift = await withFreeSlot(times, (tx) =>
+      tx.shift.create({
+        data: { ...times, type, department, notes },
+        include: { staff: { select: { name: true, role: true, avatar: true } } },
+      }),
+    );
 
     // Emit real-time update
     getIO().to(departmentRoom(hospitalId, department)).emit('shift-update', shift);
@@ -217,20 +218,28 @@ export const updateShift = async (req: Request, res: Response) => {
     const { type, startTime, endTime, department, notes } = req.body;
     const hospitalId = hospitalIdOf(req);
 
-    const existing = await prisma.shift.findFirst({ where: { id, staff: { hospitalId } }, select: { id: true } });
+    const existing = await prisma.shift.findFirst({
+      where: { id, staff: { hospitalId } },
+      select: { id: true, staffId: true, startTime: true, endTime: true },
+    });
     if (!existing) return res.status(404).json({ success: false, code: 'SHIFT_NOT_FOUND', message: 'Shift not found' });
 
-    const shift = await prisma.shift.update({
-      where: { id },
-      data: {
-        type,
-        startTime: startTime ? new Date(startTime) : undefined,
-        endTime: endTime ? new Date(endTime) : undefined,
-        department,
-        notes,
-      },
-      include: { staff: { select: { name: true, role: true, avatar: true } } },
-    });
+    const data = {
+      type,
+      startTime: startTime ? new Date(startTime) : undefined,
+      endTime: endTime ? new Date(endTime) : undefined,
+      department,
+      notes,
+    };
+    const include = { staff: { select: { name: true, role: true, avatar: true } } };
+    // Only a change of time can create a clash (old overlapping rows stay editable otherwise).
+    const shift =
+      data.startTime || data.endTime
+        ? await withFreeSlot(
+            { staffId: existing.staffId, startTime: data.startTime ?? existing.startTime, endTime: data.endTime ?? existing.endTime, exceptId: id },
+            (tx) => tx.shift.update({ where: { id }, data, include }),
+          )
+        : await prisma.shift.update({ where: { id }, data, include });
 
     getIO().to(departmentRoom(hospitalId, shift.department)).emit('shift-update', shift);
 

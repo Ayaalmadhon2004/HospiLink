@@ -21,10 +21,13 @@ import { createStaffSchema, updateStaffSchema, staffLoginSchema, createShiftSche
 
 const router = Router();
 
+// The staff directory and the rota are not needed to run dispatch.
+const READ = ['ADMIN', 'DOCTOR', 'NURSE'];
+
 // ─── Staff Routes ──────────────────────────────────────────────────────
 
 // GET /api/staff - List all staff
-router.get('/', protect, validate({ query: staffListQuerySchema }), getStaff);
+router.get('/', protect, authorize(...READ), validate({ query: staffListQuerySchema }), getStaff);
 
 // POST /api/staff - Create staff (ADMIN only)
 router.post('/', protect, authorize('ADMIN'), validate({ body: createStaffSchema }), logActivity('CREATE_STAFF'), createStaff);
@@ -42,10 +45,10 @@ router.delete('/:id', protect, authorize('ADMIN'), validate({ params: idParams }
 
 // NOTE: /shifts routes must be declared BEFORE '/:id' so they are not swallowed by it
 // GET /api/staff/shifts - List shifts
-router.get('/shifts', protect, validate({ query: shiftQuerySchema }), getShifts);
+router.get('/shifts', protect, authorize(...READ), validate({ query: shiftQuerySchema }), getShifts);
 
 // GET /api/staff/shifts/timeline - 24h timeline
-router.get('/shifts/timeline', protect, validate({ query: shiftTimelineQuerySchema }), getShiftTimeline);
+router.get('/shifts/timeline', protect, authorize(...READ), validate({ query: shiftTimelineQuerySchema }), getShiftTimeline);
 
 // POST /api/staff/shifts - Create shift
 router.post('/shifts', protect, authorize('ADMIN', 'DOCTOR'), validate({ body: createShiftSchema }), logActivity('CREATE_SHIFT'), createShift);
@@ -57,6 +60,6 @@ router.put('/shifts/:id', protect, authorize('ADMIN', 'DOCTOR'), validate({ para
 router.delete('/shifts/:id', protect, authorize('ADMIN'), validate({ params: idParams }), logActivity('DELETE_SHIFT'), deleteShift);
 
 // GET /api/staff/:id - Get single staff (keep after /shifts routes)
-router.get('/:id', protect, validate({ params: idParams }), getStaffById);
+router.get('/:id', protect, authorize(...READ), validate({ params: idParams }), getStaffById);
 
 export default router;

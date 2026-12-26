@@ -308,6 +308,9 @@ export const dischargePatient = async (req: Request, res: Response) => {
     if (!result) {
       return res.status(404).json({ success: false, code: 'PATIENT_NOT_FOUND', message: 'Patient not found' });
     }
+    if (result === 'already-discharged') {
+      return res.status(409).json({ success: false, code: 'ALREADY_DISCHARGED', message: 'Patient is already discharged' });
+    }
     res.status(200).json({ success: true, data: result });
   } catch (error: unknown) {
     logger.error({ err: error }, 'Discharge patient error:');

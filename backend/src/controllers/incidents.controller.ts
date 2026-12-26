@@ -6,6 +6,7 @@ import { hospitalIdOf, clinicalRoom } from '../utils/tenant';
 import { notify } from '../services/notification.service';
 import logger from '../config/logger';
 import type { Prisma, IncidentStatus, IncidentSeverity, IncidentType } from '@prisma/client';
+import { keepPrevious } from '../services/recordHistory';
 
 const handleError = (res: Response, error: unknown, message: string) => {
   logger.error({ err: error }, message);
@@ -241,10 +242,13 @@ export const deleteIncident = async (req: Request, res: Response) => {
 
     const hospitalId = hospitalIdOf(req);
 
-    const existing = await prisma.incident.findFirst({ where: { id, hospitalId }, select: { id: true } });
+    const existing = await prisma.incident.findFirst({ where: { id, hospitalId } });
     if (!existing) return res.status(404).json({ success: false, code: 'INCIDENT_NOT_FOUND', message: 'Incident not found' });
 
-    await prisma.incident.delete({ where: { id } });
+    await prisma.$transaction([
+      keepPrevious('INCIDENT_BEFORE_DELETE', { id: req.user?.id, hospitalId }, existing),
+      prisma.incident.delete({ where: { id } }),
+    ]);
 
     getIO().to(clinicalRoom(hospitalId)).emit('incident-deleted', { id });
     res.status(200).json({ success: true, message: 'Incident deleted successfully' });

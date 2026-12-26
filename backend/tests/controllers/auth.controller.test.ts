@@ -105,7 +105,7 @@ describe('auth.controller', () => {
       expect(JSON.stringify((res.json as jest.Mock).mock.calls[0][0])).not.toContain('secret db detail');
     });
 
-    it('يرفض التسجيل لو الإيميل مستخدم من قبل', async () => {
+    it('إيميل مستخدم من قبل بيعطي نفس الرد وما بينشئ حساب', async () => {
       const req = mockRequest({
         body: { ...validBody, email: 'exists@hospilink.com' },
       });
@@ -116,9 +116,9 @@ describe('auth.controller', () => {
 
       await register(req, res);
 
-      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith(
-        expect.objectContaining({ success: false, message: expect.stringContaining('already exists') })
+        expect.objectContaining({ success: true, message: expect.stringContaining('Registration received') })
       );
       expect(prismaMock.user.create).not.toHaveBeenCalled();
     });

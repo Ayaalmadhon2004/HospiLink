@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import compression from 'compression';
 import rateLimit from 'express-rate-limit';
-import { createAuthLimiter, createMeLimiter, limitFromEnv } from './config/authRateLimit';
+import { createAuthLimiter, createSignInLimiters, createMeLimiter, limitFromEnv } from './config/authRateLimit';
 import { errorEnvelope, fail } from './utils/apiResponse';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
@@ -180,7 +180,8 @@ app.use(csrfGuard(allowedOrigins));
 // API responses are never cacheable (patient data); health/uploads/reports set their own headers.
 app.use('/api', noStore);
 app.use('/api/auth', meLimiter); // counts only GET /me
-app.use('/api/auth', authLimiter); // skips GET /me
+app.use('/api/auth', authLimiter); // skips GET /me, sign-in and logout
+app.use('/api/auth', createSignInLimiters()); // failed sign-ins only
 app.use('/api', apiLimiter);
 
 // ✅ Cache headers for static uploads (1 hour)

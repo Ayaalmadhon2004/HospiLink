@@ -1,3 +1,4 @@
+import { useAuthPermissions } from '../hooks/useAuthPermissions';
 // pages/Beds.tsx
 // pages/Beds.tsx
 import { useState } from 'react';
@@ -27,6 +28,7 @@ const Beds = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   // ✅ Shared CRUD hooks
+  const { can } = useAuthPermissions();
   const { confirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } = useOptimisticDelete<BedWithDetails>({
     queryKey: ['beds'],
     deleteFn: (id: string) => apiDelete(`/beds/${id}`),
@@ -44,6 +46,7 @@ const Beds = () => {
   // Patients that can still be given a bed
   const { data: patients = [] } = useQuery({
     queryKey: UNASSIGNED_PATIENTS_KEY,
+    enabled: can('clinical:read'),
     queryFn: async (): Promise<PatientOption[]> => {
       const res = await apiGet<ApiResponse<Patient[]>>('/patients?status=OBSERVATION');
       return res.data.filter((p) => !p.bedId).map((p) => ({ id: p.id, name: p.name, patientCode: p.patientCode }));
