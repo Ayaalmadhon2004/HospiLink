@@ -11,12 +11,12 @@ interface BedOccupancyCardProps {
 export const BedOccupancyCard = ({ loading, percent, occupied, total }: BedOccupancyCardProps) => {
   const { t } = useTranslation();
   return (
-    <div className="sm:col-span-3 lg:col-span-1 bg-blue-800 text-white rounded-lg p-6">
-      <h3 className="text-xs font-medium uppercase tracking-wider text-blue-200">{t('dashboard.bedOccupancy')}</h3>
-      <p className="text-5xl font-semibold mt-3">{loading ? '...' : `${percent}%`}</p>
-      <p className="text-sm text-blue-100 mt-2">{loading ? '' : t('dashboard.bedsInUse', { occupied, total })}</p>
-      <div className="mt-4 h-1.5 w-full rounded-full bg-white/20">
-        <div className="h-1.5 rounded-full bg-white transition-all duration-500" style={{ width: `${percent}%` }} />
+    <div className="sm:col-span-3 lg:col-span-1 bg-white p-5">
+      <h3 className="text-sm font-medium text-gray-500">{t('dashboard.bedOccupancy')}</h3>
+      <p className="text-3xl font-semibold mt-3 text-gray-900">{loading ? '...' : `${percent}%`}</p>
+      <p className="text-sm text-gray-500 mt-1">{loading ? '' : t('dashboard.bedsInUse', { occupied, total })}</p>
+      <div className="mt-3 h-2 w-full bg-blue-100">
+        <div className="h-2 bg-blue-600 transition-all duration-500" style={{ width: `${percent}%` }} />
       </div>
     </div>
   );

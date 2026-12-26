@@ -10,5 +10,5 @@ const STYLE: Record<InvoiceStatus, string> = {
 
 export const InvoiceStatusBadge = ({ status }: { status: InvoiceStatus }) => {
   const { t } = useTranslation();
-  return <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ring-1 ring-inset ${STYLE[status]}`}>{t(`billing.status.${status}`)}</span>;
+  return <span className={`inline-flex px-2 py-0.5 rounded-md text-xs font-medium ring-1 ring-inset ${STYLE[status]}`}>{t(`billing.status.${status}`)}</span>;
 };
