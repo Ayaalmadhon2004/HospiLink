@@ -1,4 +1,5 @@
 // pages/IncidentsPage.tsx
+import { PageSkeleton } from '../components/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Plus, Search, Activity } from 'lucide-react';
 import { IncidentModal } from '../components/IncidentModal';
@@ -16,11 +17,7 @@ export const IncidentsPage = () => {
 
 
   if (loading && incidents.length === 0) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-pulse text-gray-500">{t('incidents.loading')}</div>
-      </div>
-    );
+    return <PageSkeleton label={t('incidents.loading')} />;
   }
 
   return (

@@ -148,7 +148,7 @@ const DispatchDashboard: React.FC = () => {
                       {alarm && (
                         <span
                           role="status"
-                          className="px-2 py-1 rounded-md bg-red-100 text-red-700 text-xs font-semibold ring-2 ring-red-300 animate-pulse"
+                          className="px-2 py-1 rounded-md bg-red-100 text-red-700 text-xs font-semibold ring-2 ring-red-300 motion-alarm"
                         >
                           {t(`dispatch.alarms.${alarm}`)}
                         </span>
@@ -172,7 +172,7 @@ const DispatchDashboard: React.FC = () => {
 };
 
 const StatCard: React.FC<{ title: string; value: number; alarm?: boolean }> = ({ title, value, alarm }) => (
-  <div className={`rounded-xl shadow-sm p-6 ${alarm ? 'bg-red-50 ring-2 ring-red-300 animate-pulse' : 'bg-white'}`}>
+  <div className={`rounded-xl shadow-sm p-6 ${alarm ? 'bg-red-50 ring-2 ring-red-300 motion-alarm' : 'bg-white'}`}>
     <p className="text-sm text-gray-500 mb-2">{title}</p>
     <p className={`text-3xl font-bold ${alarm ? 'text-red-700' : 'text-gray-800'}`}>{value}</p>
   </div>

@@ -1,3 +1,4 @@
+import { DetailSkeleton } from '../components/Skeleton';
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -31,11 +32,7 @@ export const PatientDetailPage = () => {
     usePatientDetail(id, upload.uploadSuccess);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-clinic-bg">
-        <div className="text-clinic-text/70">{t('common.loading')}</div>
-      </div>
-    );
+    return <DetailSkeleton label={t('common.loading')} />;
   }
 
   if (error || !patient) {

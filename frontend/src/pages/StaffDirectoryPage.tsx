@@ -1,4 +1,5 @@
 // pages/StaffDirectoryPage.tsx
+import { PageSkeleton } from '../components/Skeleton';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
@@ -72,11 +73,7 @@ export const StaffDirectoryPage = () => {
   });
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-pulse text-gray-500">{t('staff.loading')}</div>
-      </div>
-    );
+    return <PageSkeleton label={t('staff.loading')} />;
   }
 
   return (

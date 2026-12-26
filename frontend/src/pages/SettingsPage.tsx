@@ -1,8 +1,9 @@
 // frontend/src/pages/SettingsPage.tsx
+import { DetailSkeleton } from '../components/Skeleton';
 import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSettings, { type DisplaySettings } from '../hooks/useSettings';
-import { Bell, Shield, Monitor, User, Building2, Loader2 } from 'lucide-react';
+import { Bell, Shield, Monitor, User, Building2 } from 'lucide-react';
 import { getTimezoneOptions } from '../utils/datetime';
 import { TwoFactorPanel } from '../components/TwoFactorPanel';
 import { Field, SectionHeader, SettingRow, Toggle } from '../components/Settings/SettingsParts';
@@ -37,14 +38,7 @@ const SettingsPage: React.FC = () => {
   }, [settings?.display.timezone]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="flex items-center gap-3 text-gray-500" role="status">
-          <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-          <span>{t('settings.loading')}</span>
-        </div>
-      </div>
-    );
+    return <DetailSkeleton label={t('settings.loading')} />;
   }
 
   if (!settings) {
