@@ -24,7 +24,7 @@ export const IncidentsPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
+    <div>
       {/* Confirm Delete Dialog */}
       <ConfirmDeleteDialog
         isOpen={!!confirmDelete}
@@ -38,7 +38,7 @@ export const IncidentsPage = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <h1 className="lg:sr-only text-2xl font-bold text-gray-900 flex items-center gap-2">
             <AlertTriangle size={28} className="text-red-600" />
             {t('incidents.title')}
           </h1>

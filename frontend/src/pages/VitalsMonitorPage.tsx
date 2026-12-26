@@ -47,10 +47,10 @@ export const VitalsMonitorPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-clinic-bg p-6 md:p-8">
+    <div>
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-hospital-navy flex items-center gap-2">
+          <h1 className="lg:sr-only text-2xl font-bold text-hospital-navy flex items-center gap-2">
             <Activity size={28} className="text-medical-teal" aria-hidden="true" />
             {t('vitals.page.title')}
           </h1>

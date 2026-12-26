@@ -59,12 +59,12 @@ const DispatchDashboard: React.FC = () => {
   const stats = useMemo(() => computeUnitStats(units, now), [units, now]);
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
+    <div>
 
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">{t('dispatch.title')}</h1>
+        <h1 className="lg:sr-only text-2xl font-bold text-gray-800">{t('dispatch.title')}</h1>
         <div 
-          className={`flex items-center gap-2 px-3 py-1 rounded-full ${isConnected ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}
+          className={`flex items-center gap-2 px-3 py-1 rounded-md ${isConnected ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}
           role="status"
           aria-label={t('dispatch.connectionStatus', { status: isConnected ? t('dispatch.liveFeed') : t('dispatch.disconnected') })}
         >
@@ -141,14 +141,14 @@ const DispatchDashboard: React.FC = () => {
                   </td>
                   <td className="py-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`px-3 py-1 rounded-full border text-xs font-medium ${style.badge}`}>
+                      <span className={`px-3 py-1 rounded-md border text-xs font-medium ${style.badge}`}>
                         <span className="me-1" aria-hidden="true">●</span>
                         {t(`dispatch.status.${unit.status}`, { defaultValue: unit.status.replace('_', ' ') })}
                       </span>
                       {alarm && (
                         <span
                           role="status"
-                          className="px-2 py-1 rounded-full bg-red-100 text-red-700 text-xs font-semibold ring-2 ring-red-300 animate-pulse"
+                          className="px-2 py-1 rounded-md bg-red-100 text-red-700 text-xs font-semibold ring-2 ring-red-300 animate-pulse"
                         >
                           {t(`dispatch.alarms.${alarm}`)}
                         </span>
