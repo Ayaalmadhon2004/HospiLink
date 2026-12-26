@@ -9,7 +9,7 @@ createdb hospilink_loadtest
 cd backend && DATABASE_URL=postgresql://postgres:postgres@localhost:5432/hospilink_loadtest \
   sh -c 'npx prisma migrate deploy && npx tsx prisma/seed.e2e.ts'
 
-# 2. the API, with the per-IP limiters raised (TEST-ONLY env overrides; production keeps 20 auth / 15 min and 200 API / min)
+# 2. the API, with the per-IP limiters raised (TEST-ONLY env overrides; production keeps the sign-in limits of `config/authRateLimit.ts` and 200 API / min)
 DATABASE_URL=... JWT_SECRET=throwaway PORT=5000 CORS_ORIGINS=http://localhost:5173 NODE_ENV=production LOG_LEVEL=error \
   AUTH_RATE_LIMIT_MAX=100000 API_RATE_LIMIT_MAX=1000000 npx tsx src/server.ts
 

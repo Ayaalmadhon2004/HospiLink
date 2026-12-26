@@ -2,13 +2,16 @@ import express from 'express';
 import cors from 'cors';
 import compression from 'compression';
 import rateLimit from 'express-rate-limit';
-import { createAuthLimiter, createMeLimiter, limitFromEnv } from './config/authRateLimit';
+import { createAuthLimiter, createSignInLimiters, createMeLimiter, limitFromEnv } from './config/authRateLimit';
 import { errorEnvelope, fail } from './utils/apiResponse';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
 import prisma from './config/db';
 import { Socket } from 'socket.io';
 import { initIO } from './utils/socket';
+import { isTrustedOrigin } from './config/origins';
+import { csrfGuard } from './middlewares/csrf.middleware';
+import { sessionRoom } from './services/liveSessions';
 import http from 'http';
 import path from 'path';
 
@@ -30,7 +33,8 @@ import dispatchRoutes from './routes/dispatch.routes';
 import incidentRoutes from './routes/incidents.routes';
 import notificationRoutes from './routes/notifications.routes';
 // Middlewares
-import { protect } from './middlewares/auth.middleware';
+import { protect, authorize } from './middlewares/auth.middleware';
+import { ownsLegacyUpload } from './middlewares/legacyUpload.middleware';
 import { errorHandler } from './middlewares/error.middleware';
 import { attachDispatchEvents } from './middlewares/dispatch.socket';
 import { socketAuth, hasRole, joinUserRoom, joinClinicalRoom, socketHospitalId } from './middlewares/socket.auth';
@@ -91,7 +95,9 @@ const io = initIO(server, {
     origin: allowedOrigins,
     credentials: true,
     methods: ["GET", "POST"]
-  }
+  },
+  // `cors` does not apply to WebSocket upgrades: check the origin of every handshake here.
+  allowRequest: (req, callback) => callback(null, isTrustedOrigin(req.headers, allowedOrigins)),
 });
 
 // ✅ Socket auth: JWT from handshake.auth.token or `token` cookie
@@ -105,6 +111,8 @@ io.on('connection', (socket: Socket) => {
 
   // Personal room: target of createNotification() -> 'new-notification'
   joinUserRoom(socket);
+  // Lets logout drop exactly the sockets of the signed-out session.
+  if (socket.data.user?.jti) socket.join(sessionRoom(socket.data.user.jti));
 
   socket.on('join-room', async (patientId: unknown) => {
     if (!hasRole(socket, 'ADMIN', 'DOCTOR', 'NURSE')) return;
@@ -166,12 +174,14 @@ app.use('/api/telemetry/web-vitals', webVitalsRoutes);
 app.use(express.json());
 app.use(cookieParser());
 app.use(errorEnvelope);
+app.use(csrfGuard(allowedOrigins));
 
 // ✅ Apply rate limiting
 // API responses are never cacheable (patient data); health/uploads/reports set their own headers.
 app.use('/api', noStore);
 app.use('/api/auth', meLimiter); // counts only GET /me
-app.use('/api/auth', authLimiter); // skips GET /me
+app.use('/api/auth', authLimiter); // skips GET /me, sign-in and logout
+app.use('/api/auth', createSignInLimiters()); // failed sign-ins only
 app.use('/api', apiLimiter);
 
 // ✅ Cache headers for static uploads (1 hour)
@@ -183,7 +193,7 @@ app.use('/uploads', (req, res, next) => {
   );
   next();
 });
-app.use('/uploads', protect, express.static(path.join(__dirname, '../uploads'), {
+app.use('/uploads', protect, authorize('DOCTOR', 'NURSE', 'ADMIN'), ownsLegacyUpload, express.static(path.join(__dirname, '../uploads'), {
   maxAge: '1h',
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('.pdf')) {

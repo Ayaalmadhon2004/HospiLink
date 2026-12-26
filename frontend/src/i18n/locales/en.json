@@ -214,6 +214,8 @@
     "forbidden": "You do not have permission to perform this action.",
     "server": "Server error. Please try again later.",
     "codes": {
+      "ALREADY_DISCHARGED": "This patient is already discharged.",
+      "SHIFT_OVERLAP": "This staff member already has a shift at that time.",
       "RATE_LIMITED": "Too many requests. Please try again later.",
       "ACCOUNT_PENDING": "Your account is pending admin approval.",
       "ACCOUNT_DISABLED": "Your account is disabled.",

@@ -10,7 +10,7 @@ const STALE_TIME = 60_000;
 
 /** Roles allowed by the backend to call each endpoint behind a badge. */
 export const BADGE_ROLES: Record<BadgeItemId, readonly string[]> = {
-  Patients: ['ADMIN', 'DOCTOR', 'NURSE', 'DISPATCHER'],
+  Patients: ['ADMIN', 'DOCTOR', 'NURSE'],
   Appointments: ['ADMIN', 'DOCTOR', 'NURSE'],
   Vitals: ['ADMIN', 'DOCTOR', 'NURSE'],
   Incidents: ['ADMIN', 'DOCTOR', 'NURSE'],

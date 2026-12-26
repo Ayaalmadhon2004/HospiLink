@@ -8,6 +8,7 @@ import { pageParams, pageInfo } from '../utils/pagination';
 import { loadEffectiveThresholds } from '../services/vitalThresholds';
 import { checkCriticalVitals, escalatePatient, notifyCriticalVitals } from '../services/vitalsIngest';
 import { mergeMetrics, parseMetrics } from '../services/vitalsParsing';
+import { keepPrevious } from '../services/recordHistory';
 import type { Prisma } from '@prisma/client';
 
 // `protect` always sets req.user on routed requests; the fallback only covers a call without an authenticated user.
@@ -182,14 +183,12 @@ export const updateVitals = async (req: Request, res: Response) => {
       newVitalsData
     );
 
-    const updated = await prisma.patientVitals.update({
-      where: { id },
-      data: {
-        ...updateData,
-        isCritical,
-        alertType,
-      },
-    });
+    const { patient: _patient, ...previous } = currentVitals;
+    const actor = { id: req.user?.id, hospitalId: hospitalIdOf(req) };
+    const [, updated] = await prisma.$transaction([
+      keepPrevious('VITALS_BEFORE_UPDATE', actor, previous),
+      prisma.patientVitals.update({ where: { id }, data: { ...updateData, isCritical, alertType } }),
+    ]);
 
     // Only alert when the reading BECOMES critical (not on every edit of an already critical one).
     if (isCritical) await escalatePatient(currentVitals.patient, alertType);
@@ -210,10 +209,12 @@ export const deleteVitals = async (req: Request, res: Response) => {
     const { id } = req.params as { id: string };
     const existing = await prisma.patientVitals.findFirst({
       where: { id, patient: { hospitalId: hospitalIdOf(req), deletedAt: null } },
-      select: { id: true },
     });
     if (!existing) return res.status(404).json({ success: false, code: 'VITALS_NOT_FOUND', message: 'Vitals entry not found' });
-    await prisma.patientVitals.delete({ where: { id } });
+    await prisma.$transaction([
+      keepPrevious('VITALS_BEFORE_DELETE', { id: req.user?.id, hospitalId: hospitalIdOf(req) }, existing),
+      prisma.patientVitals.delete({ where: { id } }),
+    ]);
 
     res.status(200).json({ success: true, message: 'Vitals entry deleted' });
   } catch (error: unknown) {

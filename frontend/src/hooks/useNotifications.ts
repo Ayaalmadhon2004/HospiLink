@@ -1,4 +1,5 @@
 // frontend/src/hooks/useNotifications.ts
+import { reconnectAfterServerDisconnect } from '../utils/socketReconnect';
 import { logger } from '../utils/logger';
 import { useEffect, useCallback, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -85,6 +86,7 @@ export const useNotifications = (onIncoming?: (n: Notification) => void) => {
       transports: ['polling', 'websocket'],
       withCredentials: true,
     });
+    const stopReconnect = reconnectAfterServerDisconnect(socket);
 
     socket.on('new-notification', (n: Notification) => {
       patchCache((cur) =>
@@ -97,6 +99,7 @@ export const useNotifications = (onIncoming?: (n: Notification) => void) => {
 
     return () => {
       socket.off('new-notification');
+      stopReconnect();
       socket.disconnect();
     };
   }, [patchCache]);

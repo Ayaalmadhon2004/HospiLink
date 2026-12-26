@@ -70,8 +70,8 @@ router.post(
   recordVitals
 );
 
-// GET /api/vitals - Get vitals list (any authenticated user)
-router.get('/', protect, validate({ query: vitalsQuerySchema }), getVitals);
+// GET /api/vitals - Get vitals list (DOCTOR, NURSE, ADMIN)
+router.get('/', protect, authorize('DOCTOR', 'NURSE', 'ADMIN'), validate({ query: vitalsQuerySchema }), getVitals);
 
 // GET /api/vitals/alerts - Get critical alerts (DOCTOR, NURSE, ADMIN)
 router.get('/alerts', protect, authorize('DOCTOR', 'NURSE', 'ADMIN'), validate({ query: vitalsAlertsQuerySchema }), getCriticalAlerts);
@@ -82,7 +82,7 @@ router.put('/thresholds', protect, authorize('DOCTOR', 'ADMIN'), validate({ body
 router.delete('/thresholds/:id', protect, authorize('DOCTOR', 'ADMIN'), validate({ params: idParams }), logActivity('DELETE_VITAL_THRESHOLD'), deleteThreshold);
 
 // GET /api/vitals/:id - Get single vitals entry
-router.get('/:id', protect, validate({ params: idParams }), getVitalsById);
+router.get('/:id', protect, authorize('DOCTOR', 'NURSE', 'ADMIN'), validate({ params: idParams }), getVitalsById);
 
 // PUT /api/vitals/:id - Update vitals (DOCTOR, NURSE)
 router.put('/:id', protect, authorize('DOCTOR', 'NURSE'), validate({ params: idParams, body: updateVitalsSchema }), logActivity('UPDATE_VITALS'), updateVitals);

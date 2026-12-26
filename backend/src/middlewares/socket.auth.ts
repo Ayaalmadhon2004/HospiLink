@@ -10,6 +10,8 @@ export interface SocketUser {
   id: string;
   role: string;
   hospitalId: string;
+  /** Id of the session token, when it has one. */
+  jti?: string;
 }
 
 // يقرأ كوكي `token` من هيدر الـ handshake
@@ -64,7 +66,7 @@ export const socketAuth = async (
       return next(new Error('Unauthorized: session expired'));
     }
 
-    socket.data.user = { id: user.id, role: user.role, hospitalId: user.hospitalId } as SocketUser;
+    socket.data.user = { id: user.id, role: user.role, hospitalId: user.hospitalId, jti: decoded.jti } as SocketUser;
     next();
   } catch {
     next(new Error('Unauthorized: invalid or expired token'));

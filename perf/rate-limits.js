@@ -1,7 +1,7 @@
 // perf/rate-limits.js
 //
 // The abuse protections, proven under pressure instead of read in code: wrong-password hammering and request floods must be
-// answered 429 RATE_LIMITED, with the per-IP windows of production (20 auth requests / 15 min, 200 API requests / min).
+// answered 429 RATE_LIMITED, with the windows of production (10 failed sign-ins per account and IP / 15 min, 200 API requests / min).
 //
 //   k6 run perf/rate-limits.js
 //
@@ -20,7 +20,7 @@ export const options = {
 };
 
 export default function () {
-  // 1. brute force: 30 wrong passwords against a real account. The first 20 are plain 401s, the rest 429.
+  // 1. brute force: 30 wrong passwords against a real account. The first 10 are plain 401s, the rest 429.
   const statuses = [];
   for (let i = 0; i < 30; i++) {
     const res = http.post(`${API}/auth/login`, JSON.stringify({ email: ACCOUNTS.admin.email, password: `wrong-${i}` }), { headers: { 'Content-Type': 'application/json' }, tags: { name: 'bruteforce' } });
@@ -33,8 +33,8 @@ export default function () {
   const unauthorized = statuses.filter((s) => s === 401).length;
   const limited = statuses.filter((s) => s === 429).length;
   check(null, {
-    'at most 20 attempts are even evaluated (the rest are 429)': () => unauthorized <= 20,
-    'the 21st+ attempt is refused with 429': () => limited >= 10,
+    'at most 10 attempts are even evaluated (the rest are 429)': () => unauthorized <= 10,
+    'the 11th+ attempt is refused with 429': () => limited >= 20,
     'no attempt ever succeeded': () => statuses.every((s) => s !== 200),
   });
   // even the RIGHT password is refused now: the window protects the account from a guessing run that happens to hit

@@ -14,7 +14,7 @@ export const isTokenRevoked = async (jti: unknown): Promise<boolean> => {
  * Revokes the presented session token (idempotent). Invalid, expired or jti-less tokens are ignored: they are
  * either dead already or cannot be tracked. Expired rows are purged here, so no timer is needed.
  */
-export const revokeSessionToken = async (token: string | undefined): Promise<void> => {
+export const revokeSessionToken = async (token: string | undefined): Promise<string | undefined> => {
   if (!token) return;
   let decoded: jwt.JwtPayload & { userId?: unknown; purpose?: unknown };
   try {
@@ -31,4 +31,5 @@ export const revokeSessionToken = async (token: string | undefined): Promise<voi
     skipDuplicates: true,
   });
   await prisma.revokedToken.deleteMany({ where: { expiresAt: { lt: new Date() } } });
+  return decoded.jti;
 };

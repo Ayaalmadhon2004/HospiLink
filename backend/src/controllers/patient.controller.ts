@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import prisma from '../config/db';
 import logger from '../config/logger';
 import { hospitalIdOf } from '../utils/tenant';
+import { matchesDeclaredType } from '../middlewares/upload.middleware';
 import { BedRuleError } from '../services/bedAssignment';
 import { randomUUID } from 'crypto';
 import type { Bed } from '@prisma/client';
@@ -93,6 +94,9 @@ export const uploadReport = async (req: Request, res: Response) => {
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'No file uploaded' });
+    }
+    if (!matchesDeclaredType(req.file)) {
+      return res.status(400).json({ success: false, message: 'The file content does not match its type' });
     }
 
     const patientId = req.params.id as string;
@@ -303,6 +307,9 @@ export const dischargePatient = async (req: Request, res: Response) => {
     const result = await dischargePatientRecord(id, hospitalIdOf(req));
     if (!result) {
       return res.status(404).json({ success: false, code: 'PATIENT_NOT_FOUND', message: 'Patient not found' });
+    }
+    if (result === 'already-discharged') {
+      return res.status(409).json({ success: false, code: 'ALREADY_DISCHARGED', message: 'Patient is already discharged' });
     }
     res.status(200).json({ success: true, data: result });
   } catch (error: unknown) {
