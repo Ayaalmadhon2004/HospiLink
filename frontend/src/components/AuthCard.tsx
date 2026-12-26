@@ -1,21 +1,14 @@
 import type { ReactNode } from 'react';
-import { Activity } from 'lucide-react';
-import { LanguageSwitcher } from './LanguageSwitcher';
+import { AuthShell } from './AuthShell';
 
 /** Shared shell for the public auth pages (forgot / reset password, verify email). */
 export const AuthCard = ({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) => (
-  <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 relative">
-    <LanguageSwitcher className="absolute top-4 end-4 text-gray-700 hover:bg-gray-100" />
-    <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md">
-      <div className="flex items-center justify-center gap-2 mb-8">
-        <Activity className="text-teal-500" size={32} aria-hidden="true" />
-        <h1 className="text-2xl font-bold text-gray-900">HospiLink</h1>
-      </div>
-      <h2 className="text-xl font-semibold text-gray-800 mb-2 text-center">{title}</h2>
-      {subtitle && <p className="text-gray-500 text-sm text-center mb-6">{subtitle}</p>}
-      {children}
-    </div>
-  </div>
+  <AuthShell>
+    <h1 className="lg:sr-only text-lg font-bold text-gray-900 mb-6">HospiLink</h1>
+    <h2 className="text-2xl font-semibold text-gray-900 mb-1">{title}</h2>
+    {subtitle && <p className="text-gray-500 text-sm mb-6">{subtitle}</p>}
+    {children}
+  </AuthShell>
 );
 
 export const AuthMessage = ({ kind, children }: { kind: 'error' | 'success'; children: ReactNode }) => (
