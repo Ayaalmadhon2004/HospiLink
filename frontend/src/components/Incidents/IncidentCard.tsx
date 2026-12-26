@@ -82,7 +82,7 @@ export const IncidentCard = ({ incident, updating, timeAgo, onStatusChange, onEd
             {incident.code}
           </span>
           <span
-            className={`px-2 py-1 rounded-full text-xs font-medium ${severityColors[incident.severity]}`}
+            className={`px-2 py-1 rounded-md text-xs font-medium ${severityColors[incident.severity]}`}
           >
             <span
               className={`w-1.5 h-1.5 rounded-full ${severityDots[incident.severity]} inline-block me-1`}
