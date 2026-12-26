@@ -5,8 +5,8 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const OUT = path.join(__dirname, '..', 'public', 'icons');
-const BRAND = '#0b3c34';
-const ACCENT = '#14b8a6';
+const BRAND = '#1d4e89';
+const ACCENT = '#8ab4ee';
 
 // The glyph (cross + pulse) in a 512 box, without background.
 const GLYPH = `
