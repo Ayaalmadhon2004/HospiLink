@@ -35,16 +35,24 @@ export const useDispatchSocket = () => {
   const [criticalAlert, setCriticalAlert] = useState<CriticalAlert | null>(null);
   const [isConnected, setIsConnected] = useState(false);
 
+  // Rooms joined on request are forgotten on every disconnect, so they are remembered and joined again.
+  const departments = useRef(new Set<string>());
+  const units = useRef(new Set<string>());
+
   useEffect(() => {
+    const joinedDepartments = departments.current;
+    const trackedUnits = units.current;
     const newSocket = io(SOCKET_URL, {
       transports: ['polling', 'websocket'],
       withCredentials: true,
     });
-    reconnectAfterServerDisconnect(newSocket);
+    const stopReconnect = reconnectAfterServerDisconnect(newSocket);
 
     newSocket.on('connect', () => {
       setIsConnected(true);
       newSocket.emit('join-dispatch');
+      joinedDepartments.forEach((department) => newSocket.emit('join-department', department));
+      trackedUnits.forEach((unitId) => newSocket.emit('track-unit', unitId));
     });
 
     newSocket.on('disconnect', () => {
@@ -79,24 +87,29 @@ export const useDispatchSocket = () => {
 
     return () => {
       newSocket.emit('leave-dispatch');
+      stopReconnect();
       newSocket.disconnect();
       socketRef.current = null;
     };
   }, []);
 
   const joinDepartment = useCallback((department: string) => {
+    departments.current.add(department);
     socketRef.current?.emit('join-department', department);
   }, []);
 
   const leaveDepartment = useCallback((department: string) => {
+    departments.current.delete(department);
     socketRef.current?.emit('leave-department', department);
   }, []);
 
   const trackUnit = useCallback((unitId: string) => {
+    units.current.add(unitId);
     socketRef.current?.emit('track-unit', unitId);
   }, []);
 
   const untrackUnit = useCallback((unitId: string) => {
+    units.current.delete(unitId);
     socketRef.current?.emit('untrack-unit', unitId);
   }, []);
 

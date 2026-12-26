@@ -18,7 +18,7 @@ export const useStaffSocket = (department?: string) => {
       transports: ['polling', 'websocket'],
       withCredentials: true,
     });
-    reconnectAfterServerDisconnect(socket);
+    const stopReconnect = reconnectAfterServerDisconnect(socket);
 
     socket.on('connect', () => {
       setIsConnected(true);
@@ -44,6 +44,7 @@ export const useStaffSocket = (department?: string) => {
 
     return () => {
       socket.emit('leave-department', department);
+      stopReconnect();
       socket.disconnect();
     };
   }, [department]);

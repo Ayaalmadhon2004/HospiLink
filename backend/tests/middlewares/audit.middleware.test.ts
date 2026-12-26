@@ -109,6 +109,16 @@ describe('audit.middleware - outcome', () => {
   });
 });
 
+describe('audit.middleware - client gone before the middleware ran', () => {
+  it('still records the action', async () => {
+    prismaMock.auditLog.create.mockResolvedValue({} as never);
+    const res = Object.assign(mockResponse(200, false), { closed: true });
+    logActivity('CREATE_WARD')(mockRequest({ originalUrl: '/api/wards' }), res, mockNext());
+    await new Promise(setImmediate);
+    expect(prismaMock.auditLog.create).toHaveBeenCalledWith({ data: expect.objectContaining({ action: 'CREATE_WARD_UNCONFIRMED' }) });
+  });
+});
+
 describe('audit.middleware - logActivity on read requests', () => {
   it('يسجل VIEW_PATIENT حتى لو req.body undefined (طلب GET)', async () => {
     const req = mockRequest({

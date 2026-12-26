@@ -86,7 +86,7 @@ export const useNotifications = (onIncoming?: (n: Notification) => void) => {
       transports: ['polling', 'websocket'],
       withCredentials: true,
     });
-    reconnectAfterServerDisconnect(socket);
+    const stopReconnect = reconnectAfterServerDisconnect(socket);
 
     socket.on('new-notification', (n: Notification) => {
       patchCache((cur) =>
@@ -99,6 +99,7 @@ export const useNotifications = (onIncoming?: (n: Notification) => void) => {
 
     return () => {
       socket.off('new-notification');
+      stopReconnect();
       socket.disconnect();
     };
   }, [patchCache]);

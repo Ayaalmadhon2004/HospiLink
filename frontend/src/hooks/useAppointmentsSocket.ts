@@ -21,7 +21,7 @@ export const useAppointmentsSocket = () => {
       transports: ['polling', 'websocket'],
       withCredentials: true,
     });
-    reconnectAfterServerDisconnect(socket);
+    const stopReconnect = reconnectAfterServerDisconnect(socket);
 
     socket.on('connect', () => {
       setIsConnected(true);
@@ -49,6 +49,7 @@ export const useAppointmentsSocket = () => {
     });
 
     return () => {
+      stopReconnect();
       socket.disconnect();
     };
   }, []);

@@ -24,12 +24,15 @@ export const logActivity = (action: string) => {
     if (req.user?.id) {
       // Read now: handlers may rewrite the request.
       const entityId = String(req.body?.patientId || req.params.id || 'N/A');
-      res.once('close', () => {
+      const settle = () => {
         let outcome = action;
         if (!res.writableFinished) outcome = `${action}_UNCONFIRMED`;
         else if (res.statusCode >= 400) outcome = `${action}_FAILED`;
         void record(req, outcome, entityId);
-      });
+      };
+      // A client that already hung up fired 'close' before we could listen; the action below still runs.
+      if (res.closed) settle();
+      else res.once('close', settle);
     }
     next();
   };
