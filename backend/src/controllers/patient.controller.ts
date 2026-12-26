@@ -145,7 +145,8 @@ export const getReportFile = async (req: Request, res: Response) => {
     res.setHeader('Content-Type', report.fileType);
     res.setHeader('Content-Disposition', 'inline');
     res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; object-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'self'");
-    res.setHeader('Cache-Control', 'private, max-age=3600');
+    // Patient files must not linger in the browser cache of a shared workstation.
+    res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.status(200).send(Buffer.from(report.fileData));
   } catch (error) {
