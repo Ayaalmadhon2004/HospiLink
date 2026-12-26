@@ -10,6 +10,7 @@ import { hospitalIdOf } from '../utils/tenant';
 import { linkStaffToUserByEmail } from '../services/staffLink';
 import { isSerializationFailure } from '../utils/dbErrors';
 import { sendSecurityNotice } from '../services/securityNotices';
+import { disconnectUser } from '../services/liveSessions';
 import type { Prisma, Role } from '@prisma/client';
 
 const USER_SELECT = {
@@ -148,13 +149,26 @@ export const deactivateUser = async (req: Request, res: Response) => {
     });
     if (!target) return res.status(404).json({ success: false, code: 'USER_NOT_FOUND', message: 'User not found' });
 
-    const user = await prisma.user.update({
-      where: { id },
-      data: { accountStatus: 'DISABLED' },
-      select: USER_SELECT,
-    });
+    // Same rule as a role change: the hospital keeps at least one active admin, also when two admins act at once.
+    const hospitalId = hospitalIdOf(req);
+    const user = await prisma.$transaction(
+      async (tx) => {
+        const updated = await tx.user.update({ where: { id }, data: { accountStatus: 'DISABLED' }, select: USER_SELECT });
+        const admins = await tx.user.count({ where: { hospitalId, role: 'ADMIN', accountStatus: 'ACTIVE' } });
+        if (admins === 0) throw new LastAdminError();
+        return updated;
+      },
+      { isolationLevel: 'Serializable' },
+    );
+    disconnectUser(id);
     res.status(200).json({ success: true, data: user });
   } catch (error: unknown) {
+    if (error instanceof LastAdminError) {
+      return res.status(409).json({ success: false, code: 'LAST_ADMIN', message: 'The hospital must keep at least one active admin' });
+    }
+    if (isSerializationFailure(error)) {
+      return res.status(409).json({ success: false, code: 'CONFLICT', message: 'Concurrent change, please retry' });
+    }
     handleError(res, error, 'Failed to deactivate user');
   }
 };
@@ -189,6 +203,7 @@ export const changeUserRole = async (req: Request, res: Response) => {
       { isolationLevel: 'Serializable' },
     );
 
+    disconnectUser(id);
     sendSecurityNotice(
       target.email,
       'Your HospiLink role was changed',
@@ -268,6 +283,7 @@ export const resetUserTwoFactor = async (req: Request, res: Response) => {
       prisma.twoFactorRecoveryCode.deleteMany({ where: { userId: id } }),
     ]);
 
+    disconnectUser(id);
     sendSecurityNotice(
       target.email,
       'Two-factor authentication was reset',

@@ -33,9 +33,27 @@ const notifyResolved = (incident: { code: string }, hospitalId: string, actorId?
   });
 
 // Codes are unique per hospital (@@unique([hospitalId, code])).
-const generateIncidentCode = async (hospitalId: string) => {
-  const count = await prisma.incident.count({ where: { hospitalId } });
-  return `INC-${String(count + 91).padStart(4, '0')}`;
+const FIRST_CODE = 91;
+const CODE_ATTEMPTS = 5;
+const formatCode = (n: number) => `INC-${String(n).padStart(4, '0')}`;
+
+const highestCodeNumber = async (hospitalId: string): Promise<number> => {
+  const rows = await prisma.incident.findMany({ where: { hospitalId }, select: { code: true } });
+  return rows.reduce((max, r) => Math.max(max, Number(r.code.replace(/\D/g, '')) || 0), 0);
+};
+
+// The row count is the cheap guess. It collides once an incident was deleted (or two are created at once);
+// then continue from the highest existing number.
+const createWithFreeCode = async (data: Omit<Prisma.IncidentUncheckedCreateInput, 'code'>) => {
+  let next = (await prisma.incident.count({ where: { hospitalId: data.hospitalId } })) + FIRST_CODE;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await prisma.incident.create({ data: { ...data, code: formatCode(next) } });
+    } catch (error) {
+      if ((error as { code?: unknown }).code !== 'P2002' || attempt === CODE_ATTEMPTS) throw error;
+      next = (await highestCodeNumber(data.hospitalId)) + 1;
+    }
+  }
 };
 
 // GET /api/incidents
@@ -113,20 +131,15 @@ export const createIncident = async (req: Request, res: Response) => {
     const { title, type, severity, location, reportedBy, description } = req.body;
 
     const hospitalId = hospitalIdOf(req);
-    const code = await generateIncidentCode(hospitalId);
-
-    const incident = await prisma.incident.create({
-      data: {
-        code,
-        title,
-        description,
-        type,
-        severity,
-        location,
-        reportedBy,
-        progress: 0,
-        hospitalId,
-      },
+    const incident = await createWithFreeCode({
+      title,
+      description,
+      type,
+      severity,
+      location,
+      reportedBy,
+      progress: 0,
+      hospitalId,
     });
 
     getIO().to(clinicalRoom(hospitalId)).emit('incident-created', incident);

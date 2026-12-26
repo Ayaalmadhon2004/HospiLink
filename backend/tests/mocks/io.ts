@@ -8,6 +8,7 @@
 
 export const mockEmit = jest.fn();
 export const mockRoomEmit = jest.fn();
+export const mockDisconnect = jest.fn(); // (room, exceptRoom)
 
 jest.mock('../../src/utils/socket', () => ({
   __esModule: true,
@@ -17,10 +18,15 @@ jest.mock('../../src/utils/socket', () => ({
     to: (room: string) => ({
       emit: (...args: unknown[]) => mockRoomEmit(room, ...args),
     }),
+    in: (room: string) => ({
+      disconnectSockets: () => mockDisconnect(room, undefined),
+      except: (except: string) => ({ disconnectSockets: () => mockDisconnect(room, except) }),
+    }),
   }),
 }));
 
 beforeEach(() => {
   mockEmit.mockClear();
   mockRoomEmit.mockClear();
+  mockDisconnect.mockClear();
 });

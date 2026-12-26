@@ -20,6 +20,7 @@ import { revokeSessionToken } from '../services/revokedTokens';
 import { sendMail, appLink } from '../services/mailer';
 import logger from '../config/logger';
 import { authCookieOptions, clearCookieOptions } from '../config/cookies';
+import { disconnectSession, disconnectUser } from '../services/liveSessions';
 
 // Public signup creates a PENDING account with the lowest-privilege role as a placeholder
 // (the Prisma Role enum has no STAFF value). The account cannot log in or call any protected
@@ -265,7 +266,11 @@ export const logout = async (req: Request, res: Response) => {
   try {
     const raw = req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.split(' ')[1] : req.cookies?.token;
     // Revoke the presented token server-side; a storage failure must not leave the user signed in on this device.
-    await revokeSessionToken(raw).catch((err: unknown) => logger.error({ err }, 'Token revocation failed'));
+    const jti = await revokeSessionToken(raw).catch((err: unknown): string | undefined => {
+      logger.error({ err }, 'Token revocation failed');
+      return undefined;
+    });
+    if (jti) disconnectSession(jti);
     res.clearCookie('token', clearCookieOptions());
 
     res.status(200).json({
@@ -343,6 +348,12 @@ export const getMe = async (req: Request, res: Response) => {
 // ============================================
 // UPDATE PASSWORD
 // ============================================
+const presentedJti = (req: Request): string | undefined => {
+  const raw = req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.split(' ')[1] : req.cookies?.token;
+  const decoded = raw ? jwt.decode(raw) : null;
+  return decoded && typeof decoded !== 'string' ? decoded.jti : undefined;
+};
+
 // Whether the caller's current token was issued with "remember me" (so the re-issued one keeps its lifetime).
 const isRememberedSession = (req: Request): boolean => {
   const raw = req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.split(' ')[1] : req.cookies?.token;
@@ -398,6 +409,7 @@ export const updatePassword = async (req: Request, res: Response) => {
       // passwordChangedAt revokes every other session (see protect / socketAuth).
       data: { password: hashedPassword, passwordChangedAt: new Date() },
     });
+    disconnectUser(userId, presentedJti(req));
 
     // Keep this device signed in with a fresh token.
     const ttl = isRememberedSession(req) ? SESSION_TTL.remember : SESSION_TTL.default;
@@ -470,6 +482,7 @@ export const resetPassword = async (req: Request, res: Response) => {
         emailVerifiedAt: now, // opening the emailed link proves mailbox ownership
       },
     });
+    disconnectUser(userId);
     // No auto-login: the user signs in with the new password.
     res.status(200).json({ success: true, message: 'Password updated. You can sign in now.' });
   } catch (error: unknown) {

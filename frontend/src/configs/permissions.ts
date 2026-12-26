@@ -27,6 +27,8 @@ const PERMISSION_ROLES: Readonly<Record<Permission, readonly Role[]>> = {
 /** Routes that only some roles may open. A route that is not listed is open to every signed-in user. */
 export const ROUTE_ROLES: Readonly<Record<string, readonly Role[]>> = {
   '/staff': ['ADMIN', 'DOCTOR', 'NURSE'],
+  '/appointments': ['ADMIN', 'DOCTOR', 'NURSE'],
+  '/vitals': ['ADMIN', 'DOCTOR', 'NURSE'],
   '/dispatch': ['ADMIN', 'DISPATCHER'],
   '/audit-logs': ['ADMIN'],
   '/users': ['ADMIN'],
