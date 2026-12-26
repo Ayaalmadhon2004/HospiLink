@@ -2,24 +2,37 @@ import { Request, Response, NextFunction } from 'express';
 import prisma from '../config/db';
 import logger from '../config/logger';
 
-export const logActivity = (action: string) => {
-  return async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const userId = req.user?.id;
+// The row is written when the response is known, so a refused or failed request never reads as a change that happened.
+const record = async (req: Request, action: string, entityId: string): Promise<void> => {
+  try {
+    await prisma.auditLog.create({
+      data: {
+        action,
+        userId: req.user?.id,
+        hospitalId: req.user?.hospitalId,
+        entityId,
+        details: `User ${req.user?.id} performed ${action} on ${req.originalUrl}`,
+      },
+    });
+  } catch (error) {
+    logger.error({ err: error }, 'Audit log failed:');
+  }
+};
 
-      if (userId) {
-        await prisma.auditLog.create({
-          data: {
-            action,
-            userId,
-            hospitalId: req.user?.hospitalId,
-            entityId: req.body?.patientId || req.params.id || 'N/A',
-            details: `User ${userId} performed ${action} on ${req.originalUrl}`
-          }
-        });
-      }
-    } catch (error) {
-      logger.error({ err: error }, "Audit log failed:");
+export const logActivity = (action: string) => {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (req.user?.id) {
+      // Read now: handlers may rewrite the request.
+      const entityId = String(req.body?.patientId || req.params.id || 'N/A');
+      const settle = () => {
+        let outcome = action;
+        if (!res.writableFinished) outcome = `${action}_UNCONFIRMED`;
+        else if (res.statusCode >= 400) outcome = `${action}_FAILED`;
+        void record(req, outcome, entityId);
+      };
+      // A client that already hung up fired 'close' before we could listen; the action below still runs.
+      if (res.closed) settle();
+      else res.once('close', settle);
     }
     next();
   };

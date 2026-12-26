@@ -17,10 +17,13 @@ import { createAppointmentSchema, updateAppointmentSchema, appointmentQuerySchem
 
 const router = Router();
 
-router.get('/', protect, validate({ query: appointmentQuerySchema }), getAppointments);
-router.get('/today', protect, getTodaySchedule);
-router.get('/upcoming', protect, getUpcomingAppointments);
-router.get('/:id', protect, validate({ params: idParams }), getAppointmentById);
+// Appointments carry patient data: clinical roles only, like the socket room that broadcasts them.
+const READ = ['ADMIN', 'DOCTOR', 'NURSE'];
+
+router.get('/', protect, authorize(...READ), validate({ query: appointmentQuerySchema }), getAppointments);
+router.get('/today', protect, authorize(...READ), getTodaySchedule);
+router.get('/upcoming', protect, authorize(...READ), getUpcomingAppointments);
+router.get('/:id', protect, authorize(...READ), validate({ params: idParams }), getAppointmentById);
 
 router.post(
   '/',

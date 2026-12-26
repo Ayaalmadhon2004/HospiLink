@@ -255,6 +255,7 @@ describe('vitals.controller', () => {
         { vitalType: 'HEART_RATE', minCritical: 40, maxCritical: 130, department: 'ER', alertEnabled: true },
       ]);
       (prismaMock as any).patientVitals.update.mockResolvedValue({ id: 'v1', isCritical: true });
+      (prismaMock as any).$transaction.mockImplementation((ops: Promise<unknown>[]) => Promise.all(ops));
 
       const req = mockRequest({ params: { id: 'v1' }, body: { heartRate: 180 } });
       const res = mockResponse();

@@ -326,6 +326,7 @@ describe('staff.controller', () => {
         id: 'shift-1',
         department: 'ER',
       });
+      (prismaMock as any).$transaction.mockImplementation((cb: (tx: unknown) => unknown) => cb(prismaMock));
 
       const req = mockRequest({
         body: {

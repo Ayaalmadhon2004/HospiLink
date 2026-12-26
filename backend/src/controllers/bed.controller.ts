@@ -14,6 +14,10 @@ const BED_INCLUDE = {
   patient: { select: { name: true, id: true } },
 } satisfies Prisma.BedInclude;
 
+// A dispatcher needs to know which beds are free, not who is in them.
+const forRole = <T extends { patient?: unknown }>(req: Request, bed: T): T =>
+  req.user?.role === 'DISPATCHER' ? { ...bed, patient: null } : bed;
+
 // جلب كل السراير
 export const getAllBeds = async (req: Request, res: Response) => {
   try {
@@ -29,7 +33,7 @@ export const getAllBeds = async (req: Request, res: Response) => {
       }),
       prisma.bed.count({ where }),
     ]);
-    res.status(200).json({ success: true, count: beds.length, data: beds, pagination: pageInfo(page, totalCount) });
+    res.status(200).json({ success: true, count: beds.length, data: beds.map((bed) => forRole(req, bed)), pagination: pageInfo(page, totalCount) });
   } catch (error: unknown) {
     logger.error({ err: error }, 'Get beds error:');
     res.status(500).json({ success: false, message: 'Internal server error' });
@@ -48,7 +52,7 @@ export const getBedById = async (req: Request, res: Response) => {
       }
     });
     if (!bed) return res.status(404).json({ success: false, code: 'BED_NOT_FOUND', message: 'Bed not found' });
-    res.status(200).json({ success: true, data: bed });
+    res.status(200).json({ success: true, data: forRole(req, bed) });
   } catch (error: unknown) {
     logger.error({ err: error }, 'Get bed error:');
     res.status(500).json({ success: false, message: 'Internal server error' });

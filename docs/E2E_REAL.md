@@ -12,7 +12,7 @@ Notification bell (`notification-bell.e2e.ts`): the seeded unread notification s
 clicking it marks it read (badge gone, stored in the DB) and deleting it removes it for good; creating an incident through the real API
 makes a new notification appear in the bell over socket.io (`new-notification` to the `user-<id>` room) without a reload.
 
-The auth endpoints are rate limited in production (20 requests per 15 minutes, 200 API requests per minute per IP). A browser session calls
+The auth endpoints are rate limited in production (10 failed sign-ins per account and IP or 20 other auth requests per 15 minutes, 200 API requests per minute per IP). A browser session calls
 `/api/auth/me` on every page load, so the Playwright config starts the API with `AUTH_RATE_LIMIT_MAX` / `API_RATE_LIMIT_MAX` raised (test-only env
 overrides, production keeps the defaults). `login(page, role)` in `e2e-real/helpers.ts` signs in through the form once per role and reuses that
 session cookie for the rest of the run; use `loginViaUi()` only where the sign-in itself is under test.

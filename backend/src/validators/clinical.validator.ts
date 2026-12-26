@@ -76,5 +76,13 @@ export const labResultItemSchema = z
     criticalLow: limit,
     criticalHigh: limit,
   })
-  .refine((r) => r.value !== undefined || !!r.textValue, { message: 'a result needs a value or a textValue', path: ['value'] });
+  .refine((r) => r.value !== undefined || !!r.textValue, { message: 'a result needs a value or a textValue', path: ['value'] })
+  // A swapped pair would silently turn an abnormal value into a normal one.
+  .refine(
+    (r) => {
+      const limits = [r.criticalLow, r.refLow, r.refHigh, r.criticalHigh].filter((x): x is number => typeof x === 'number');
+      return limits.every((x, i) => i === 0 || limits[i - 1] <= x);
+    },
+    { message: 'limits must be ordered: criticalLow <= refLow <= refHigh <= criticalHigh', path: ['refLow'] },
+  );
 export const submitResultsSchema = z.object({ results: z.array(labResultItemSchema).min(1).max(50) });

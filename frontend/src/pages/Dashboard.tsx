@@ -40,20 +40,30 @@ const Dashboard = () => {
       {/* Bed occupancy leads, the rest support it */}
       <section className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr] gap-4" aria-label={t('dashboard.keyStats')}>
         <BedOccupancyCard loading={loading} percent={data.bedOccupancy} occupied={data.occupiedBeds} total={data.totalBeds} />
-        <StatCard title={t('dashboard.patients')} value={count(data.patients.length)} hint={t('dashboard.patientsHint')} />
-        <StatCard title={t('dashboard.appointments')} value={count(data.todaySchedule.length)} hint={t('dashboard.appointmentsHint')} />
-        <StatCard title={t('dashboard.staff')} value={count(data.staffCount)} hint={t('dashboard.staffHint')} />
+        {data.clinical && (
+          <>
+            <StatCard title={t('dashboard.patients')} value={count(data.patients.length)} hint={t('dashboard.patientsHint')} />
+            <StatCard title={t('dashboard.appointments')} value={count(data.todaySchedule.length)} hint={t('dashboard.appointmentsHint')} />
+            <StatCard title={t('dashboard.staff')} value={count(data.staffCount)} hint={t('dashboard.staffHint')} />
+          </>
+        )}
       </section>
 
-      <PatientFlowSection />
+      {data.clinical ? (
+        <>
+          <PatientFlowSection />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <DepartmentLoadSection loading={loading} loads={data.departmentLoads} />
-        <div className="space-y-4">
-          <TodayScheduleSection loading={loading} appointments={data.todaySchedule} />
-          <CrisisDispatchCard />
-        </div>
-      </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <DepartmentLoadSection loading={loading} loads={data.departmentLoads} />
+            <div className="space-y-4">
+              <TodayScheduleSection loading={loading} appointments={data.todaySchedule} />
+              <CrisisDispatchCard />
+            </div>
+          </div>
+        </>
+      ) : (
+        <CrisisDispatchCard />
+      )}
     </div>
   );
 };

@@ -43,7 +43,7 @@ describe('upload.middleware', () => {
 
     capturedConfig.fileFilter({}, { mimetype: 'application/x-msdownload' }, cb);
 
-    expect(cb).toHaveBeenCalledWith(expect.any(Error), false);
+    expect(cb).toHaveBeenCalledWith(expect.any(Error));
     expect(cb.mock.calls[0][0].message).toContain('Invalid file type');
   });
 
