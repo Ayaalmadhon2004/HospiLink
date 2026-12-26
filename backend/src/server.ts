@@ -184,7 +184,7 @@ app.use('/api/auth', authLimiter); // skips GET /me, sign-in and logout
 app.use('/api/auth', createSignInLimiters()); // failed sign-ins only
 app.use('/api', apiLimiter);
 
-// ✅ Cache headers for static uploads (1 hour)
+// Uploads are patient files: never cached.
 // Uploaded files (PDFs/images) are viewed directly, so allow their own content under a tight CSP.
 app.use('/uploads', (req, res, next) => {
   res.setHeader(
@@ -194,12 +194,12 @@ app.use('/uploads', (req, res, next) => {
   next();
 });
 app.use('/uploads', protect, authorize('DOCTOR', 'NURSE', 'ADMIN'), ownsLegacyUpload, express.static(path.join(__dirname, '../uploads'), {
-  maxAge: '1h',
+  cacheControl: false,
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('.pdf')) {
       res.setHeader('Content-Type', 'application/pdf');
     }
-    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
   },
 }));
