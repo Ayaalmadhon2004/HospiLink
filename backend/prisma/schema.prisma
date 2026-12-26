@@ -33,6 +33,7 @@ model Hospital {
   invoices Invoice[]
   auditLogs AuditLog[]
   medications Medication[]
+  labTests        LabTest[]
   clinicalNotes ClinicalNote[]
   prescriptions Prescription[]
   labOrders LabOrder[]
@@ -321,6 +322,25 @@ model ClinicalNote {
 }
 
 // Per-hospital drug catalogue. Retired with active=false (prescriptions keep pointing at it).
+// Hospital-managed lab tests: pre-fills result entry. Limits are typed in by clinicians; none are built in.
+model LabTest {
+  id           String   @id @default(uuid())
+  hospitalId   String
+  name         String
+  code         String?
+  unit         String?
+  refLow       Float?
+  refHigh      Float?
+  criticalLow  Float?
+  criticalHigh Float?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  hospital     Hospital @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+
+  @@unique([hospitalId, name])
+}
+
 model Medication {
   id          String             @id @default(uuid())
   hospitalId  String

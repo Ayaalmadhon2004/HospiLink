@@ -1201,6 +1201,13 @@
         "HIGH": "High",
         "CRITICAL_LOW": "Critical low",
         "CRITICAL_HIGH": "Critical high"
+      },
+      "catalog": {
+        "title": "Lab test catalogue",
+        "hint": "Unit and limits saved here pre-fill result entry. Enter only values approved by your clinicians.",
+        "add": "Add test",
+        "edit": "Edit",
+        "updateFailed": "Could not update the test"
       }
     }
   },
@@ -1371,6 +1378,8 @@
       "CREATE_DEVICE_KEY": "Device key created",
       "CREATE_INCIDENT": "Incident created",
       "CREATE_INVOICE": "Invoice created",
+      "CREATE_LAB_TEST": "Lab test added",
+      "UPDATE_LAB_TEST": "Lab test updated",
       "CREATE_LAB_ORDER": "Lab order created",
       "CREATE_MEDICATION": "Medication created",
       "CREATE_PRESCRIPTION": "Prescription created",

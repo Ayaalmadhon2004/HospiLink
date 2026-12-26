@@ -1,18 +1,20 @@
 // components/Clinical/LabResultsModal.tsx
 import { useState } from 'react';
+import { firstResultRow } from '../../utils/labCatalog';
 import { useTranslation } from 'react-i18next';
 import { Plus, X } from 'lucide-react';
 import { submitLabResults } from '../../services/clinicalService';
 import { getErrorMessage } from '../../types/api';
-import type { LabOrder, LabResultDraft } from '../../types/clinical';
+import type { LabOrder, LabResultDraft, LabTest } from '../../types/clinical';
 
 const EMPTY: LabResultDraft = { analyte: '', value: '', unit: '', refLow: '', refHigh: '', criticalLow: '', criticalHigh: '' };
 const INPUT = 'w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm';
 const FIELDS = ['analyte', 'value', 'unit', 'refLow', 'refHigh', 'criticalLow', 'criticalHigh'] as const;
 
-export const LabResultsModal = ({ order, onClose, onSaved }: { order: LabOrder; onClose: () => void; onSaved: () => void }) => {
+/** Mounted once the catalogue has loaded, so the first row starts pre-filled. */
+export const LabResultsModal = ({ order, tests, onClose, onSaved }: { order: LabOrder; tests: LabTest[]; onClose: () => void; onSaved: () => void }) => {
   const { t } = useTranslation();
-  const [rows, setRows] = useState<LabResultDraft[]>([{ ...EMPTY, analyte: order.testName }]);
+  const [rows, setRows] = useState<LabResultDraft[]>(() => [firstResultRow(tests, order)]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const set = (i: number, patch: Partial<LabResultDraft>) => setRows((rs) => rs.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));

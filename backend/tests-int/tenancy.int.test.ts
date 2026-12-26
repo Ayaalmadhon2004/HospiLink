@@ -13,7 +13,7 @@ let A: World;
 let B: World;
 let theirs: {
   note: { id: string }; medication: { id: string }; rx: { id: string }; rxItem: { id: string }; lab: { id: string };
-  invoice: { id: string }; deviceKey: { id: string }; staff: { id: string }; vitals: { id: string }; notification: { id: string }; bed2: { id: string };
+  invoice: { id: string }; deviceKey: { id: string }; staff: { id: string }; vitals: { id: string }; labTest: { id: string }; notification: { id: string }; bed2: { id: string };
 };
 
 beforeAll(async () => {
@@ -30,7 +30,8 @@ beforeAll(async () => {
   const vitals = await prisma.patientVitals.create({ data: { patientId: B.patient.id, heartRate: 80, recordedBy: 'x' } });
   const notification = await prisma.notification.create({ data: { userId: B.doctor.id, type: 'SYSTEM', title: 'B only', message: 'private' } });
   const bed2 = await makeBed(B.hospital.id, B.ward.id);
-  theirs = { note, medication, rx, rxItem, lab, invoice, deviceKey, staff, vitals, notification, bed2 };
+  const labTest = await prisma.labTest.create({ data: { hospitalId: B.hospital.id, name: 'Theirs' } });
+  theirs = { note, medication, rx, rxItem, lab, invoice, deviceKey, staff, vitals, notification, bed2, labTest };
 });
 
 describe("hospital A cannot touch hospital B's records", () => {
@@ -62,6 +63,7 @@ describe("hospital A cannot touch hospital B's records", () => {
     ['write a note on their patient', () => ['post', '/api/clinical-notes', A.doctor.id, { patientId: B.patient.id, type: 'PROGRESS', content: 'x' }, 404]],
     ['amend their note', () => ['post', `/api/clinical-notes/${theirs.note.id}/amend`, A.doctor.id, { content: 'x' }, 404]],
     ['read their note history', () => ['get', `/api/clinical-notes/${theirs.note.id}/history`, A.doctor.id, undefined, 404]],
+    ['edit their lab test', () => ['put', `/api/lab-tests/${theirs.labTest.id}`, A.doctor.id, { active: false }, 404]],
     ['edit their medication', () => ['put', `/api/medications/${theirs.medication.id}`, A.doctor.id, { active: false }, 404]],
     ['prescribe to their patient', () => ['post', '/api/prescriptions', A.doctor.id, { patientId: B.patient.id, items: [{ medicationId: theirs.medication.id, dose: '1', frequency: 'QD' }] }, 404]],
     ['prescribe their medication to my patient', () => ['post', '/api/prescriptions', A.doctor.id, { patientId: A.patient.id, items: [{ medicationId: theirs.medication.id, dose: '1', frequency: 'QD' }] }, 400]],
