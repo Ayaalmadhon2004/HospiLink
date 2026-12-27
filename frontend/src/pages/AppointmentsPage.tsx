@@ -1,3 +1,4 @@
+import { PageSkeleton } from '../components/Skeleton';
 import { ExportMenu } from '../components/Export/ExportMenu';
 // pages/AppointmentsPage.tsx
 import { useState } from 'react';
@@ -47,11 +48,7 @@ export const AppointmentsPage = () => {
   const hasData = todayAppointments.length > 0 || upcoming.length > 0;
 
   if (loading && !hasData) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-pulse text-gray-500">{t('appointments.loading')}</div>
-      </div>
-    );
+    return <PageSkeleton label={t('appointments.loading')} />;
   }
 
   return (

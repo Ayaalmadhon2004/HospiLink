@@ -82,7 +82,7 @@ const UnitActions: React.FC<Props> = ({ unit }) => {
         <MoreVertical size={16} aria-hidden="true" />
       </button>
       {open && (
-        <ul role="menu" className="absolute end-0 z-20 mt-1 w-56 rounded-xl border border-gray-100 bg-white py-1 shadow-lg">
+        <ul role="menu" className="motion-pop absolute end-0 z-20 mt-1 w-56 rounded-xl border border-gray-100 bg-white py-1 shadow-lg">
           {canAssign && (
             <>
               <li role="presentation" className="px-3 py-1 text-xs font-medium text-gray-500">

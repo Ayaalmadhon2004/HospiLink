@@ -1,57 +1,30 @@
-# HospiLink 
+# HospiLink frontend
 
-**HospiLink** is a comprehensive, intelligent Hospital Management System (HMS) designed to streamline clinical operations, manage patient records, and coordinate medical staff efficiently.
+React 19, Vite 8, TypeScript and Tailwind CSS 4. The project overview and backend setup are in the [main README](../README.md).
 
-##  Overview
-HospiLink provides a digital solution for clinical management, enabling medical professionals and administrators to track patient status, bed occupancy, and update medical records in real-time using modern web technologies.
+## Running it
 
-##  Tech Stack
-
-### **Backend:**
-* **Node.js & Express.js:** Robust and scalable API development.
-* **TypeScript:** Ensuring type safety and maintainable code.
-* **Prisma ORM:** Flexible and secure database interaction.
-* **PostgreSQL (Neon):** High-performance cloud-native database.
-* **JWT (JSON Web Tokens):** Secure authentication and protected route management.
-
-### **Frontend:**
-* **React.js:** Dynamic and high-performance user interface.
-* **Vite:** Next-generation frontend tooling for fast builds.
-* **Tailwind CSS:** Modern, responsive, and utility-first design.
-* **Axios:** Seamless API communication and data fetching.
-
----
-
-##  Key Features
-* **Patient Management:** Streamlined admission, updates, and status tracking (Observation, Critical, Stable).
-* **Bed Management:** Intelligent monitoring of bed availability and allocation.
-* **Medical Reporting:** Secure documentation and file upload capabilities.
-* **Operations Dashboard:** Comprehensive overview of clinical operations, including recent admissions and staff status.
-* **Role-Based Access Control (RBAC):** Enhanced security with protected routes and user authentication.
-
----
-
-##Project Structure
-```text
-HospiLink/
-├── backend/          # Express.js server & Prisma ORM
-├── frontend/         # React.js web application
-├── uploads/          # Local storage for medical reports
-└── package.json
- Local Setup
-1. Backend Setup
-Bash
-cd backend
+```bash
 npm install
-# Configure your .env file with DATABASE_URL
-npx prisma generate
-npx prisma db push
-npx ts-node prisma/seed.ts  # Populate database with initial data
-npm run dev
-2. Frontend Setup
-Bash
-cd frontend
-npm install
-npm run dev
-🤝 Contribution
-This project is open for collaboration. We welcome contributions to enhance system efficiency or add new clinical features.
+cp .env.example .env     # VITE_API_URL is required
+npm run dev              # http://localhost:5173
+```
+
+## Checks
+
+```bash
+npm run lint
+npm run build
+npm test
+npm run test:e2e         # browser tests with a mocked API
+```
+
+`npm run test:e2e:real` runs the browser tests against the real backend. It needs a throwaway database, see [docs/E2E_REAL.md](../docs/E2E_REAL.md).
+
+## Where things are
+
+- `src/pages` has one component per route.
+- `src/components` holds the interface pieces, grouped by area.
+- `src/hooks` and `src/services` handle state and API calls.
+- `src/i18n` has the English and Arabic texts.
+- `src/index.css` defines the colours, corners and dark theme.

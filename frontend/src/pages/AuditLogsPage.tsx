@@ -1,4 +1,5 @@
 // pages/AuditLogsPage.tsx
+import { TableSkeleton } from '../components/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { ScrollText } from 'lucide-react';
 import { AuditFilters } from '../components/Audit/AuditFilters';
@@ -28,9 +29,7 @@ export const AuditLogsPage = () => {
           <button onClick={() => logs.refetch()} className="font-medium underline">{t('audit.retry')}</button>
         </div>
       ) : logs.isPending ? (
-        <div className="flex justify-center h-32 items-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label={t('audit.loading')} />
-        </div>
+        <TableSkeleton label={t('audit.loading')} columns={5} />
       ) : (
         <AuditTable items={logs.data.items} />
       )}

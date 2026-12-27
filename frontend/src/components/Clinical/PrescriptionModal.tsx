@@ -45,8 +45,8 @@ export const PrescriptionModal = ({ patientId, onClose, onSaved }: { patientId: 
   };
 
   return (
-    <div className="fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="rx-title">
-      <form onSubmit={submit} className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4">
+    <div className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="rx-title">
+      <form onSubmit={submit} className="motion-panel bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4">
         <div className="flex items-center justify-between">
           <h3 id="rx-title" className="text-lg font-bold">{t('clinical.rx.add')}</h3>
           <button type="button" onClick={onClose} aria-label={t('common.close')}><X className="w-5 h-5" aria-hidden="true" /></button>

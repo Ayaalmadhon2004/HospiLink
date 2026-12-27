@@ -1,3 +1,4 @@
+import { TableSkeleton } from '../components/Skeleton';
 import { ExportMenu } from '../components/Export/ExportMenu';
 // pages/BillingPage.tsx
 import { useState } from 'react';
@@ -49,7 +50,7 @@ export const BillingPage = () => {
           <span>{t('billing.loadFailed')}</span><button className="underline font-medium" onClick={() => invoices.refetch()}>{t('audit.retry')}</button>
         </div>
       ) : invoices.isPending ? (
-        <div className="flex justify-center h-32 items-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label={t('common.loading')} /></div>
+        <TableSkeleton label={t('common.loading')} columns={6} />
       ) : invoices.data.items.length === 0 ? (
         <p className="text-sm text-gray-500 py-8 text-center">{t('billing.empty')}</p>
       ) : (

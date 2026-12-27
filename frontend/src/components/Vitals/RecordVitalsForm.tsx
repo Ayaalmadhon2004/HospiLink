@@ -22,7 +22,7 @@ export const RecordVitalsForm = ({ submitting, onSubmit, onCancel }: RecordVital
   return (
     <div
       id="vitals-form"
-      className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6 animate-in fade-in slide-in-from-top-2 duration-200"
+      className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6 motion-pop"
     >
       <h3 className="text-lg font-bold text-hospital-navy mb-4">{t('vitals.page.recordNew')}</h3>
       <form onSubmit={handleSubmit} className="grid grid-cols-2 md:grid-cols-3 gap-4">

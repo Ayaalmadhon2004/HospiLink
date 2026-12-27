@@ -13,7 +13,7 @@ export const DepartmentBar = ({ title, current, max }: DepartmentBarProps) => (
     </div>
     <div className="w-full bg-blue-100 h-2">
       <div 
-        className="bg-blue-600 h-2 transition-all duration-500" 
+        className="bg-blue-600 h-2 motion-grow transition-all duration-500" 
         style={{ width: `${(current / max) * 100}%` }}
       />
     </div>
