@@ -52,6 +52,6 @@ The workflow has not been executed yet: run it once from the Actions tab and tri
 | Auth cookie `HttpOnly; Secure; SameSite=None` | - | OK (cross-site Vercel/Render, see `docs/AUTH_HARDENING_PLAN.md`) |
 
 Notes on the SPA CSP: `style-src 'unsafe-inline'` stays because charts/Tailwind/React set inline `style` attributes (ZAP flags it as
-a warning, not FAIL); scripts have no `unsafe-inline`/`unsafe-eval`. `connect-src` allows `https://*.onrender.com` and `wss://`; **when
-the API moves to a custom domain, add it to `connect-src` in `frontend/vercel.json`** (and `VITE_VITALS_ENDPOINT`'s origin, if used).
+a warning, not FAIL); scripts have no `unsafe-inline`/`unsafe-eval`. `connect-src` allows only the API host (`hospilink-1bfi.onrender.com`, `https` and `wss`); **when
+the API moves to another host, change `connect-src` in `frontend/vercel.json`** (and `VITE_VITALS_ENDPOINT`'s origin, if used).
 `object-src 'self' blob:` is there because report files are opened as blob URLs in a new tab.

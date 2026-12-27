@@ -6,9 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { FormModal } from '../Form';
 import { LabResultsModal } from './LabResultsModal';
+import { LabCatalogModal } from './LabCatalogModal';
 import { useAuthPermissions } from '../../hooks/useAuthPermissions';
 import { labOrderFields, type LabOrderFormValues } from '../../configs/entityConfigs';
-import { clinicalKeys, getLabOrders, createLabOrder, cancelLabOrder } from '../../services/clinicalService';
+import { clinicalKeys, getLabOrders, createLabOrder, cancelLabOrder, getLabTests } from '../../services/clinicalService';
 import { getErrorMessage } from '../../types/api';
 import { formatDateTime } from '../../utils/datetime';
 import type { LabFlag, LabOrder } from '../../types/clinical';
@@ -28,6 +29,8 @@ export const LabsTab = ({ patientId }: { patientId: string }) => {
   const [ordering, setOrdering] = useState(false);
   const [entering, setEntering] = useState<LabOrder | null>(null);
   const { data: orders = [], isPending } = useQuery({ queryKey: clinicalKeys.labs(patientId), queryFn: () => getLabOrders(patientId) });
+  const [managing, setManaging] = useState(false);
+  const tests = useQuery({ queryKey: [...clinicalKeys.labTests, 'active'], queryFn: () => getLabTests(true), enabled: can('labs:result') });
   const refresh = () => queryClient.invalidateQueries({ queryKey: clinicalKeys.labs(patientId) });
 
   const cancel = async (id: string) => {
@@ -41,7 +44,10 @@ export const LabsTab = ({ patientId }: { patientId: string }) => {
 
   return (
     <div className="space-y-3">
-      {can('labs:order') && <button onClick={() => setOrdering(true)} className="bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-medium">{t('clinical.labs.order')}</button>}
+      <div className="flex flex-wrap gap-2">
+        {can('labs:order') && <button onClick={() => setOrdering(true)} className="bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-medium">{t('clinical.labs.order')}</button>}
+        {can('labs:catalog') && <button onClick={() => setManaging(true)} className="border border-slate-300 px-3 py-2 rounded-lg text-sm font-medium">{t('clinical.labs.catalog.title')}</button>}
+      </div>
       {isPending ? <ListSkeleton label={t('common.loading')} /> : orders.length === 0 ? (
         <p className="text-sm text-gray-500">{t('clinical.labs.empty')}</p>
       ) : (
@@ -97,7 +103,8 @@ export const LabsTab = ({ patientId }: { patientId: string }) => {
           submittingLabel={t('common.saving')}
         />
       )}
-      {entering && <LabResultsModal order={entering} onClose={() => setEntering(null)} onSaved={refresh} />}
+      {managing && <LabCatalogModal onClose={() => setManaging(false)} />}
+      {entering && !tests.isLoading && <LabResultsModal order={entering} tests={tests.data ?? []} onClose={() => setEntering(null)} onSaved={refresh} />}
     </div>
   );
 };

@@ -312,6 +312,26 @@ export const labOrderFields: FieldConfig<LabOrderFormValues>[] = [
   { name: 'notes', label: 'forms.labOrder.notes', type: 'textarea', rows: 3, colSpan: 2 },
 ];
 
+/** Numbers are kept as typed; an empty string clears the limit. */
+export interface LabTestFormValues {
+  name: string;
+  code?: string;
+  unit?: string;
+  refLow?: string;
+  refHigh?: string;
+  criticalLow?: string;
+  criticalHigh?: string;
+}
+export const labTestFields: FieldConfig<LabTestFormValues>[] = [
+  { name: 'name', label: 'forms.labOrder.testName', type: 'text', required: true, colSpan: 2 },
+  { name: 'code', label: 'forms.labOrder.testCode', type: 'text', colSpan: 1 },
+  { name: 'unit', label: 'clinical.labs.fields.unit', type: 'text', colSpan: 1 },
+  { name: 'refLow', label: 'clinical.labs.fields.refLow', type: 'number', step: 0.001, colSpan: 1 },
+  { name: 'refHigh', label: 'clinical.labs.fields.refHigh', type: 'number', step: 0.001, colSpan: 1 },
+  { name: 'criticalLow', label: 'clinical.labs.fields.criticalLow', type: 'number', step: 0.001, colSpan: 1 },
+  { name: 'criticalHigh', label: 'clinical.labs.fields.criticalHigh', type: 'number', step: 0.001, colSpan: 1 },
+];
+
 export interface MedicationFormValues {
   name: string;
   genericName?: string;

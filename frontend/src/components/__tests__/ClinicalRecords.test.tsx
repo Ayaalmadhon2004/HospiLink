@@ -161,7 +161,7 @@ describe('labs tab', () => {
 
   it('LabResultsModal sends numbers as numbers, text as textValue and omits blank limits', async () => {
     const user = userEvent.setup();
-    render(<LabResultsModal order={lab()} onClose={vi.fn()} onSaved={vi.fn()} />);
+    render(<LabResultsModal order={lab()} tests={[]} onClose={vi.fn()} onSaved={vi.fn()} />);
     const dlg = screen.getByRole('dialog');
     await user.type(within(dlg).getByLabelText('Value'), '5.5');
     await user.type(within(dlg).getByLabelText('Normal from'), '12');

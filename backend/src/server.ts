@@ -26,7 +26,7 @@ import devicesRoutes from './routes/devices.routes';
 import auditLogRoutes from './routes/auditLog.routes';
 import exportsRoutes from './routes/exports.routes';
 import { pharmacyRouter, billingRouter } from './routes/pharmacyBilling.routes';
-import { notesRouter, medicationsRouter, prescriptionsRouter, labOrdersRouter } from './routes/clinical.routes';
+import { notesRouter, medicationsRouter, prescriptionsRouter, labOrdersRouter, labTestsRouter } from './routes/clinical.routes';
 import staffRoutes from './routes/staff.routes';
 import appointmentRoutes from './routes/appointments.routes';
 import dispatchRoutes from './routes/dispatch.routes';
@@ -184,7 +184,7 @@ app.use('/api/auth', authLimiter); // skips GET /me, sign-in and logout
 app.use('/api/auth', createSignInLimiters()); // failed sign-ins only
 app.use('/api', apiLimiter);
 
-// ✅ Cache headers for static uploads (1 hour)
+// Uploads are patient files: never cached.
 // Uploaded files (PDFs/images) are viewed directly, so allow their own content under a tight CSP.
 app.use('/uploads', (req, res, next) => {
   res.setHeader(
@@ -194,12 +194,12 @@ app.use('/uploads', (req, res, next) => {
   next();
 });
 app.use('/uploads', protect, authorize('DOCTOR', 'NURSE', 'ADMIN'), ownsLegacyUpload, express.static(path.join(__dirname, '../uploads'), {
-  maxAge: '1h',
+  cacheControl: false,
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('.pdf')) {
       res.setHeader('Content-Type', 'application/pdf');
     }
-    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
   },
 }));
@@ -221,6 +221,7 @@ app.use('/api/audit-logs', auditLogRoutes);
 app.use('/api/exports', exportsRoutes);
 app.use('/api/clinical-notes', notesRouter);
 app.use('/api/medications', medicationsRouter);
+app.use('/api/lab-tests', labTestsRouter);
 app.use('/api/prescriptions', prescriptionsRouter);
 app.use('/api/lab-orders', labOrdersRouter);
 app.use('/api/pharmacy', pharmacyRouter);
