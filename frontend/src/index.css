@@ -204,3 +204,47 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* ── Motion ────────────────────────────────────────────────────────────────
+   Movement only says something: content arriving, a layer opening over the page,
+   a value filling up, or an alarm. Nothing loops for decoration. */
+:root {
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes sweep { to { background-position: -200% 0; } }
+@keyframes alarm-ring {
+  0% { box-shadow: 0 0 0 0 rgb(180 35 24 / 0.45); }
+  70%, 100% { box-shadow: 0 0 0 7px rgb(180 35 24 / 0); }
+}
+
+.motion-page { animation: fade-in 180ms ease-out; }
+.motion-overlay { animation: fade-in 140ms ease-out; }
+.motion-panel { animation: rise-in 200ms var(--ease-out-soft); }
+.motion-pop { animation: drop-in 140ms var(--ease-out-soft); }
+.motion-grow { animation: grow-x 600ms var(--ease-out-soft); transform-origin: left; }
+[dir='rtl'] .motion-grow { transform-origin: right; }
+.motion-alarm { animation: alarm-ring 1.6s ease-out infinite; }
+
+.skeleton {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(100deg, var(--color-gray-100) 40%, var(--color-gray-200) 50%, var(--color-gray-100) 60%) 0 0 / 200% 100%;
+  animation: sweep 1.4s linear infinite;
+}
+/* A fast answer never flashes a placeholder: it only appears after a short wait. */
+.skeleton-group { animation: fade-in 200ms ease-out 120ms backwards; }
+
+button:not(:disabled):active { transform: translateY(1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

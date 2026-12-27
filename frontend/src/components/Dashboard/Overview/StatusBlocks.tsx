@@ -1,15 +1,5 @@
 import { useTranslation } from 'react-i18next';
 
-export const LoadingSpinner = () => {
-  const { t } = useTranslation();
-  return (
-    <div className="flex items-center justify-center py-12" role="status" aria-label={t('common.loading')}>
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
-      <span className="sr-only">{t('dashboard.loadingData')}</span>
-    </div>
-  );
-};
-
 export const ErrorBanner = ({ message, onRetry }: { message: string; onRetry: () => void }) => {
   const { t } = useTranslation();
   return (

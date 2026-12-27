@@ -1,4 +1,5 @@
 // components/Clinical/NotesTab.tsx
+import { ListSkeleton } from '../Skeleton';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -45,7 +46,7 @@ export const NotesTab = ({ patientId }: { patientId: string }) => {
       {can('notes:write') && (
         <button onClick={() => setCreating(true)} className="bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-medium">{t('clinical.notes.add')}</button>
       )}
-      {isPending ? <p className="text-sm text-gray-500">{t('common.loading')}</p> : notes.length === 0 ? (
+      {isPending ? <ListSkeleton label={t('common.loading')} /> : notes.length === 0 ? (
         <p className="text-sm text-gray-500">{t('clinical.notes.empty')}</p>
       ) : (
         <ul className="space-y-3">

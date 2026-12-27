@@ -1,4 +1,5 @@
 // pages/UsersPage.tsx
+import { TableSkeleton } from '../components/Skeleton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UserCog } from 'lucide-react';
@@ -52,9 +53,7 @@ export const UsersPage = () => {
           <button className="underline font-medium" onClick={() => users.refetch()}>{t('audit.retry')}</button>
         </div>
       ) : users.isPending ? (
-        <div className="flex justify-center h-32 items-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label={t('users.loading')} />
-        </div>
+        <TableSkeleton label={t('users.loading')} columns={5} />
       ) : visible.length === 0 ? (
         <p className="text-sm text-gray-500 py-8 text-center">{t('users.empty')}</p>
       ) : (

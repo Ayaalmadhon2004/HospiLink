@@ -21,7 +21,7 @@ export const BedModal = ({ bed, patients, onClose, onSuccess }: {
 
   return (
     <div
-      className="fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4"
+      className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -48,7 +48,7 @@ export const BedModal = ({ bed, patients, onClose, onSuccess }: {
         role="dialog"
         aria-modal="true"
         aria-labelledby="bed-modal-title"
-        className="bg-white rounded-xl p-6 w-full max-w-lg relative outline-none"
+        className="motion-panel bg-white rounded-xl p-6 w-full max-w-lg relative outline-none"
         tabIndex={-1}
       >
         <h2 id="bed-modal-title" className="text-xl font-bold text-gray-900 mb-1">

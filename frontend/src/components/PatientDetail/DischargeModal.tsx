@@ -12,12 +12,12 @@ export const DischargeModal = ({ patientName, error, discharging, onCancel, onCo
   const { t } = useTranslation();
   return (
     <div
-      className="fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50"
+      className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50"
       role="dialog"
       aria-modal="true"
       aria-labelledby="discharge-title"
     >
-      <div className="bg-white p-6 rounded-2xl w-full max-w-md shadow-xl">
+      <div className="motion-panel bg-white p-6 rounded-2xl w-full max-w-md shadow-xl">
         <h2 id="discharge-title" className="text-xl font-bold text-hospital-navy mb-2">{t('patientDetail.confirmDischarge')}</h2>
         <p className="text-clinic-text/70 mb-6">
           <Trans

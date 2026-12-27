@@ -173,6 +173,7 @@ Frontend: `VITE_API_URL` required, API base incl. `/api` (validated in `src/conf
   instead of hand-writing new modal forms.
 - Styling: Tailwind utility classes (v4, `@tailwindcss/vite`); icons from `lucide-react`; toasts via `sonner`;
 - Visual language: ink-blue brand (`blue`/`teal` scales are remapped in `index.css`), 4px corners, flat bordered panels, sentence-case labels. Red/amber/green are reserved for clinical and operational state.
+- Loading and motion: waits use the placeholders in `components/Skeleton.tsx` (shaped like the content, with `role="status"`), not spinners; layers use the `motion-*` classes in `index.css`, which honour reduced motion. Animate only arrival, opening, filling and alarms.
   charts via `recharts` only (chart.js was removed).
 - Keep bundles small: lazy-load pages and heavy libs; `vite.config.ts` uses `advancedChunks` groups for react/charts/query/icons/ui; the `charts` (recharts) chunk must not be preloaded by the entry. Fonts are self-hosted through `@fontsource` (IBM Plex Sans 400-700, IBM Plex Sans Arabic 400/500/600); there are no Google Fonts links and `vercel.json` `font-src` is `'self'`.
 - Accessibility: labels on inputs, aria attributes on icon-only buttons, sufficient colour contrast (AA, >= 4.5:1: use `text-gray-500`/`text-slate-500` or darker for text on white, never `-400`; muted text is `text-clinic-text/70`).

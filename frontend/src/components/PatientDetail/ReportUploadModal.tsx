@@ -20,12 +20,12 @@ export const ReportUploadModal = ({
   const { t } = useTranslation();
   return (
     <div
-      className="fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50"
+      className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upload-title"
     >
-      <div className="bg-white p-6 rounded-2xl w-full max-w-md shadow-xl">
+      <div className="motion-panel bg-white p-6 rounded-2xl w-full max-w-md shadow-xl">
         <div className="flex justify-between items-center mb-4">
           <h2 id="upload-title" className="text-xl font-bold text-hospital-navy">{t('patientDetail.uploadReport')}</h2>
           <button

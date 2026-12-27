@@ -1,3 +1,4 @@
+import { Bone } from '../Skeleton';
 import { memo, useRef, useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -127,15 +128,12 @@ const PatientFlowChart = memo(({ data, title }: PatientFlowChartProps) => {
         </>
       ) : (
         <div
-          className="flex items-center justify-center py-12 text-gray-500"
+          className="skeleton-group"
           role="status"
           aria-live="polite"
           aria-label={t('patients.flow.loadingChart')}
         >
-          <div className="animate-pulse flex flex-col items-center gap-2">
-            <div className="w-48 h-32 bg-gray-200 rounded-lg" aria-hidden="true" />
-            <span className="text-sm">{t('patients.flow.loadingChart')}</span>
-          </div>
+          <Bone className="h-64 w-full" />
         </div>
       )}
     </figure>

@@ -1,4 +1,5 @@
 // pages/PharmacyPage.tsx
+import { TableSkeleton } from '../components/Skeleton';
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -69,7 +70,7 @@ export const PharmacyPage = () => {
           <button className="underline font-medium" onClick={() => stock.refetch()}>{t('audit.retry')}</button>
         </div>
       ) : stock.isPending ? (
-        <div className="flex justify-center h-32 items-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label={t('common.loading')} /></div>
+        <TableSkeleton label={t('common.loading')} columns={5} />
       ) : rows.length === 0 ? (
         <p className="text-sm text-gray-500 py-8 text-center">{t('pharmacy.empty')}</p>
       ) : (

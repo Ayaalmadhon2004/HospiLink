@@ -30,8 +30,8 @@ export const CreateInvoiceModal = ({ onClose, onCreated }: { onClose: () => void
   };
 
   return (
-    <div className="fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="new-inv-title">
-      <form onSubmit={submit} className="bg-white rounded-xl p-6 w-full max-w-md space-y-4">
+    <div className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="new-inv-title">
+      <form onSubmit={submit} className="motion-panel bg-white rounded-xl p-6 w-full max-w-md space-y-4">
         <div className="flex items-center justify-between">
           <h3 id="new-inv-title" className="text-lg font-bold">{t('billing.new')}</h3>
           <button type="button" onClick={onClose} aria-label={t('common.close')}><X className="w-5 h-5" aria-hidden="true" /></button>
