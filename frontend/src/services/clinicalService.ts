@@ -1,7 +1,7 @@
 // services/clinicalService.ts
 import { apiGet, apiPost, apiPut } from './api';
 import type { ApiResponse } from '../types/api';
-import type { ClinicalNote, LabOrder, LabResultDraft, Medication, NoteType, Prescription } from '../types/clinical';
+import type { ClinicalNote, LabOrder, LabTest, LabResultDraft, Medication, NoteType, Prescription } from '../types/clinical';
 
 const list = async <T>(url: string, params: Record<string, string | number | boolean | undefined>): Promise<T[]> =>
   (await apiGet<ApiResponse<T[]>>(url, { ...params, limit: 200 })).data;
@@ -10,6 +10,7 @@ export const clinicalKeys = {
   notes: (patientId: string) => ['clinical', 'notes', patientId],
   prescriptions: (patientId: string) => ['clinical', 'prescriptions', patientId],
   labs: (patientId: string) => ['clinical', 'labs', patientId],
+  labTests: ['clinical', 'labTests'],
   medications: ['clinical', 'medications'],
 };
 
@@ -23,6 +24,12 @@ export const amendNote = (id: string, content: string) => apiPost(`/clinical-not
 export const getMedications = (activeOnly = false) => list<Medication>('/medications', activeOnly ? { active: true } : {});
 export const createMedication = (body: { name: string; genericName?: string; form: string; strength: string; unitPriceMinor?: number; reorderLevel?: number }) => apiPost('/medications', body);
 export const setMedicationActive = (id: string, active: boolean) => apiPut(`/medications/${id}`, { active });
+
+// lab test catalogue
+export type LabTestInput = { name: string; code?: string; unit?: string; refLow?: string; refHigh?: string; criticalLow?: string; criticalHigh?: string };
+export const getLabTests = (activeOnly = false) => list<LabTest>('/lab-tests', activeOnly ? { active: true } : {});
+export const createLabTest = (body: LabTestInput) => apiPost('/lab-tests', body);
+export const updateLabTest = (id: string, body: Partial<LabTestInput> & { active?: boolean }) => apiPut(`/lab-tests/${id}`, body);
 
 // prescriptions
 export interface PrescriptionItemInput {

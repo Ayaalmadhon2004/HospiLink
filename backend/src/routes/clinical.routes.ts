@@ -12,6 +12,8 @@ import { listMedications, createMedication, updateMedication } from '../controll
 import { listPrescriptions, createPrescription, closePrescription } from '../controllers/prescriptions.controller';
 import { listLabOrders, createLabOrder, submitResults, cancelLabOrder } from '../controllers/labOrders.controller';
 
+import { listLabTests, createLabTest, updateLabTest } from '../controllers/labTests.controller';
+
 const READ = ['ADMIN', 'DOCTOR', 'NURSE'] as const;
 
 export const notesRouter = Router();
@@ -40,3 +42,9 @@ labOrdersRouter.get('/', authorize(...READ), validate({ query: v.labListQuery })
 labOrdersRouter.post('/', authorize('DOCTOR'), validate({ body: v.createLabOrderSchema }), logActivity('CREATE_LAB_ORDER'), createLabOrder);
 labOrdersRouter.post('/:id/results', authorize('DOCTOR', 'NURSE'), validate({ params: idParams, body: v.submitResultsSchema }), logActivity('SUBMIT_LAB_RESULTS'), submitResults);
 labOrdersRouter.put('/:id/cancel', authorize('DOCTOR'), validate({ params: idParams }), logActivity('CANCEL_LAB_ORDER'), cancelLabOrder);
+
+export const labTestsRouter = Router();
+labTestsRouter.use(protect);
+labTestsRouter.get('/', authorize(...READ), validate({ query: v.labTestListQuery }), listLabTests);
+labTestsRouter.post('/', authorize('ADMIN', 'DOCTOR'), validate({ body: v.createLabTestSchema }), logActivity('CREATE_LAB_TEST'), createLabTest);
+labTestsRouter.put('/:id', authorize('ADMIN', 'DOCTOR'), validate({ params: idParams, body: v.updateLabTestSchema }), logActivity('UPDATE_LAB_TEST'), updateLabTest);

@@ -12,6 +12,18 @@ export interface ClinicalNote {
   createdAt: string;
 }
 
+export interface LabTest {
+  id: string;
+  name: string;
+  code: string | null;
+  unit: string | null;
+  refLow: number | null;
+  refHigh: number | null;
+  criticalLow: number | null;
+  criticalHigh: number | null;
+  active: boolean;
+}
+
 export interface Medication {
   id: string;
   name: string;

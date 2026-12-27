@@ -65,6 +65,14 @@ export const createLabOrderSchema = z.object({
   notes: optText(1000),
 });
 const limit = looseNumber(-1e9, 1e9);
+
+type Limits = { criticalLow?: number | null; refLow?: number | null; refHigh?: number | null; criticalHigh?: number | null };
+// A swapped pair would silently turn an abnormal value into a normal one.
+export const limitsOrdered = (r: Limits): boolean => {
+  const limits = [r.criticalLow, r.refLow, r.refHigh, r.criticalHigh].filter((x): x is number => typeof x === 'number');
+  return limits.every((x, i) => i === 0 || limits[i - 1] <= x);
+};
+export const LIMIT_ORDER_MESSAGE = 'limits must be ordered: criticalLow <= refLow <= refHigh <= criticalHigh';
 export const labResultItemSchema = z
   .object({
     analyte: text('analyte', 100),
@@ -77,12 +85,20 @@ export const labResultItemSchema = z
     criticalHigh: limit,
   })
   .refine((r) => r.value !== undefined || !!r.textValue, { message: 'a result needs a value or a textValue', path: ['value'] })
-  // A swapped pair would silently turn an abnormal value into a normal one.
-  .refine(
-    (r) => {
-      const limits = [r.criticalLow, r.refLow, r.refHigh, r.criticalHigh].filter((x): x is number => typeof x === 'number');
-      return limits.every((x, i) => i === 0 || limits[i - 1] <= x);
-    },
-    { message: 'limits must be ordered: criticalLow <= refLow <= refHigh <= criticalHigh', path: ['refLow'] },
-  );
+  .refine(limitsOrdered, { message: LIMIT_ORDER_MESSAGE, path: ['refLow'] });
 export const submitResultsSchema = z.object({ results: z.array(labResultItemSchema).min(1).max(50) });
+
+// ---- lab test catalogue ----
+// null clears a limit on update; a missing key leaves it unchanged.
+const clearable = limit.or(z.null());
+const labTestShape = {
+  code: optText(50),
+  unit: optText(30),
+  refLow: clearable,
+  refHigh: clearable,
+  criticalLow: clearable,
+  criticalHigh: clearable,
+};
+export const labTestListQuery = z.object({ active: trueFalse.optional(), ...page });
+export const createLabTestSchema = z.object({ name: text('name', 150), ...labTestShape }).refine(limitsOrdered, { message: LIMIT_ORDER_MESSAGE, path: ['refLow'] });
+export const updateLabTestSchema = z.object({ name: text('name', 150).optional(), active: z.boolean().optional(), ...labTestShape });
