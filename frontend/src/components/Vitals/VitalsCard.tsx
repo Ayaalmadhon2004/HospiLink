@@ -92,7 +92,7 @@ export const VitalsCard = ({
         <div className="flex items-center gap-2">
           {isCritical && (
             <span
-              className="bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-medium animate-pulse"
+              className="bg-red-100 text-red-600 px-3 py-1 rounded-md text-xs font-medium motion-alarm"
               role="alert"
               aria-live="assertive"
             >

@@ -1,3 +1,4 @@
+import { PageSkeleton } from '../Skeleton';
 import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -8,12 +9,7 @@ import { findNavItem } from '../../configs/navigation';
 
 const SectionFallback = () => {
   const { t } = useTranslation();
-  return (
-    <div className="flex items-center justify-center py-24" role="status" aria-label={t('common.loading')}>
-      <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-teal-600" />
-      <span className="sr-only">{t('dashboard.loadingPage')}</span>
-    </div>
-  );
+  return <PageSkeleton label={t('common.loading')} />;
 };
 
 /**
@@ -38,7 +34,9 @@ export const AppLayout = () => {
       renderSidebar={(closeMenu) => <Sidebar onNavigate={closeMenu} />}
     >
       <Suspense fallback={<SectionFallback />}>
-        <Outlet />
+        <div key={pathname} className="motion-page">
+          <Outlet />
+        </div>
       </Suspense>
     </DashboardShell>
   );

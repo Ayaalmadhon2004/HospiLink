@@ -1,7 +1,7 @@
 // frontend/src/components/PrivateRoute.tsx
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/authContext';
-import { Activity } from 'lucide-react';
+import { BrandMark } from './BrandMark';
 import { useTranslation } from 'react-i18next';
 import type { Role } from '../configs/permissions';
 
@@ -21,7 +21,10 @@ export const PrivateRoute = ({ children, allowedRoles }: PrivateRouteProps) => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="flex flex-col items-center gap-3">
-          <Activity className="text-teal-500 animate-pulse" size={40} />
+          <span className="motion-overlay">
+            <BrandMark />
+          </span>
+          <span aria-hidden="true" className="skeleton block h-1 w-24" />
           <p className="text-gray-600 text-sm">{t('auth.loadingSession')}</p>
         </div>
       </div>

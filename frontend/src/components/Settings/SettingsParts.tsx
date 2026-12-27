@@ -35,7 +35,7 @@ export const SettingRow: React.FC<{
       <h3 className="font-medium text-gray-800 flex flex-wrap items-center gap-2">
         {title}
         {badge && (
-          <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">{badge}</span>
+          <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">{badge}</span>
         )}
       </h3>
       <p className="text-sm text-gray-600">{description}</p>

@@ -1,4 +1,5 @@
 // pages/InvoiceDetailPage.tsx
+import { TableSkeleton } from '../components/Skeleton';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +18,7 @@ export const InvoiceDetailPage = () => {
   const { invoice, run, busy } = useInvoice(id);
   const [confirm, setConfirm] = useState<'issue' | 'void' | null>(null);
 
-  if (invoice.isPending) return <div className="flex justify-center h-32 items-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label={t('common.loading')} /></div>;
+  if (invoice.isPending) return <TableSkeleton label={t('common.loading')} columns={4} />;
   if (invoice.isError) return <div role="alert" className="m-8 bg-red-50 border border-red-200 text-red-700 rounded-lg p-4">{t('billing.loadFailed')}</div>;
 
   const inv = invoice.data;

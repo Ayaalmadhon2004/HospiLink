@@ -1,4 +1,5 @@
 // pages/StockMovementsPage.tsx
+import { TableSkeleton } from '../components/Skeleton';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -51,7 +52,7 @@ export const StockMovementsPage = () => {
           <button className="underline font-medium" onClick={() => movements.refetch()}>{t('audit.retry')}</button>
         </div>
       ) : movements.isPending ? (
-        <div className="flex justify-center h-32 items-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label={t('common.loading')} /></div>
+        <TableSkeleton label={t('common.loading')} columns={5} />
       ) : movements.data.rows.length === 0 ? (
         <p className="text-sm text-gray-500 py-8 text-center">{t('pharmacy.movements.empty')}</p>
       ) : (

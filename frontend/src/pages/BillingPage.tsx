@@ -1,3 +1,4 @@
+import { TableSkeleton } from '../components/Skeleton';
 import { ExportMenu } from '../components/Export/ExportMenu';
 // pages/BillingPage.tsx
 import { useState } from 'react';
@@ -23,10 +24,10 @@ export const BillingPage = () => {
   const invoices = useQuery({ queryKey: [...billingKeys.list, filter], queryFn: () => getInvoices(filter === 'ALL' ? undefined : filter) });
 
   return (
-    <div className="space-y-6 p-4 md:p-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Receipt className="w-6 h-6 text-blue-600" aria-hidden="true" />{t('billing.title')}</h1>
+          <h1 className="lg:sr-only text-2xl font-bold text-gray-900 flex items-center gap-2"><Receipt className="w-6 h-6 text-blue-600" aria-hidden="true" />{t('billing.title')}</h1>
           <p className="text-gray-500 text-sm mt-1">{t('billing.subtitle')}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -49,7 +50,7 @@ export const BillingPage = () => {
           <span>{t('billing.loadFailed')}</span><button className="underline font-medium" onClick={() => invoices.refetch()}>{t('audit.retry')}</button>
         </div>
       ) : invoices.isPending ? (
-        <div className="flex justify-center h-32 items-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label={t('common.loading')} /></div>
+        <TableSkeleton label={t('common.loading')} columns={6} />
       ) : invoices.data.items.length === 0 ? (
         <p className="text-sm text-gray-500 py-8 text-center">{t('billing.empty')}</p>
       ) : (

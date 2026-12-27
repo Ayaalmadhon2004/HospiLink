@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { apiPost } from '../services/api';
 import { getErrorMessage } from '../types/api';
+import { AuthShell } from '../components/AuthShell';
 
 export const SignupPage = () => {
   const { t } = useTranslation();
@@ -42,9 +43,8 @@ export const SignupPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-clinic-bg p-4">
-      <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-lg border border-slate-100">
-        <h1 className="text-2xl font-bold text-hospital-navy mb-6">{t('auth.createAccount')}</h1>
+    <AuthShell>
+        <h1 className="text-2xl font-semibold text-gray-900 mb-6">{t('auth.createAccount')}</h1>
 
         {error && (
           <div 
@@ -158,7 +158,6 @@ export const SignupPage = () => {
           {t('auth.haveAccount')}{' '}
           <Link to="/login" className="text-teal-700 font-medium hover:underline">{t('auth.login')}</Link>
         </p>
-      </div>
-    </div>
+    </AuthShell>
   );
 };

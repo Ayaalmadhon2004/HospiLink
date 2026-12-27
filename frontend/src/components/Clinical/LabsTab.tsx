@@ -1,4 +1,5 @@
 // components/Clinical/LabsTab.tsx
+import { ListSkeleton } from '../Skeleton';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -47,7 +48,7 @@ export const LabsTab = ({ patientId }: { patientId: string }) => {
         {can('labs:order') && <button onClick={() => setOrdering(true)} className="bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-medium">{t('clinical.labs.order')}</button>}
         {can('labs:catalog') && <button onClick={() => setManaging(true)} className="border border-slate-300 px-3 py-2 rounded-lg text-sm font-medium">{t('clinical.labs.catalog.title')}</button>}
       </div>
-      {isPending ? <p className="text-sm text-gray-500">{t('common.loading')}</p> : orders.length === 0 ? (
+      {isPending ? <ListSkeleton label={t('common.loading')} /> : orders.length === 0 ? (
         <p className="text-sm text-gray-500">{t('clinical.labs.empty')}</p>
       ) : (
         <ul className="space-y-3">
@@ -55,8 +56,8 @@ export const LabsTab = ({ patientId }: { patientId: string }) => {
             <li key={o.id} className="border border-slate-200 rounded-lg p-3">
               <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
                 <span className="font-semibold text-sm text-gray-900">{o.testName}</span>
-                <span className="px-2 py-0.5 rounded-full bg-slate-100">{t(`clinical.labs.status.${o.status}`)}</span>
-                {o.priority !== 'ROUTINE' && <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-800">{t(`clinical.priority.${o.priority}`)}</span>}
+                <span className="px-2 py-0.5 rounded-md bg-slate-100">{t(`clinical.labs.status.${o.status}`)}</span>
+                {o.priority !== 'ROUTINE' && <span className="px-2 py-0.5 rounded-md bg-red-50 text-red-800">{t(`clinical.priority.${o.priority}`)}</span>}
                 <span>{o.orderedByName}</span>
                 <time dateTime={o.orderedAt}>{formatDateTime(o.orderedAt)}</time>
               </div>
