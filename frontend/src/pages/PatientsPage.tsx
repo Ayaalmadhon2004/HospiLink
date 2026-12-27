@@ -17,11 +17,11 @@ export const PatientsPage = () => {
   } = usePatientsPage();
 
   return (
-    <div className="p-6">
+    <div>
       {/* Header */}
       <header className="flex justify-between items-center mb-6 flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-hospital-navy">{t('patients.title')}</h1>
+          <h1 className="lg:sr-only text-2xl font-bold text-hospital-navy">{t('patients.title')}</h1>
           <p className="text-slate-500">{t('patients.subtitle')}</p>
         </div>
 
@@ -46,14 +46,14 @@ export const PatientsPage = () => {
 
       {/* Filters */}
       <section className="flex flex-wrap gap-3 mb-6" aria-label={t('patients.filtersLabel')}>
-        <div className="flex gap-2 flex-wrap" role="group" aria-label={t('patients.filterByStatus')}>
+        <div className="flex flex-wrap border border-line rounded-lg overflow-hidden" role="group" aria-label={t('patients.filterByStatus')}>
           {['All', 'Stable', 'Observation', 'Critical', 'Discharged'].map((s) => (
             <button
               key={s}
               onClick={() => handleStatusChange(s)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-hospital-navy focus:ring-offset-2 ${
+              className={`px-4 py-2 border-e border-line last:border-e-0 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-inset focus:ring-hospital-navy ${
                 statusFilter === s
-                  ? 'bg-hospital-navy text-white'
+                  ? 'bg-blue-100 text-blue-700 font-semibold'
                   : 'bg-white text-clinic-text hover:bg-slate-100'
               }`}
               aria-pressed={statusFilter === s}
@@ -98,7 +98,7 @@ export const PatientsPage = () => {
 
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-slate-50 text-slate-500 text-sm uppercase">
+              <thead className="text-slate-500 text-xs border-b border-line">
                 <tr>
                   <th scope="col" className="px-6 py-4 text-start font-medium">{t('patients.columns.patientId')}</th>
                   <th scope="col" className="px-6 py-4 text-start font-medium">{t('patients.columns.name')}</th>

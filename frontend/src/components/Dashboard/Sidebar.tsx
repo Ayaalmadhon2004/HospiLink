@@ -1,7 +1,8 @@
 // frontend/src/components/Dashboard/Sidebar.tsx
 import { NavLink } from 'react-router-dom';
-import { Heart, ChevronRight, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BrandMark } from '../BrandMark';
 import { useAuth } from '../../contexts/authContext';
 import { canAccessRoute } from '../../configs/permissions';
 import { useSidebarBadges } from '../../hooks/useSidebarBadges';
@@ -14,10 +15,10 @@ interface SidebarProps {
 }
 
 const linkClass = (isActive: boolean): string =>
-  `w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-sm group ${
+  `w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-sm group ${
     isActive
-      ? 'bg-emerald-400/15 text-emerald-300 font-semibold border-s-2 border-emerald-400'
-      : 'text-white/90 hover:bg-white/15 hover:text-white border-s-2 border-transparent'
+      ? 'bg-blue-600 text-white font-semibold'
+      : 'text-ink hover:bg-sidebar-hover'
   }`;
 
 const Sidebar = ({ onNavigate }: SidebarProps) => {
@@ -39,19 +40,18 @@ const Sidebar = ({ onNavigate }: SidebarProps) => {
           <>
             <item.icon
               aria-hidden="true"
-              className={`w-5 h-5 transition-colors ${isActive ? 'text-teal-400' : 'text-slate-300 group-hover:text-white'}`}
+              className={`w-5 h-5 transition-colors ${isActive ? 'text-white' : 'text-ink-muted'}`}
             />
             <span className="flex-1 text-start font-medium">{t(`sidebar.tabs.${item.id}`)}</span>
             {badge && (
               <span
-                className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
-                  isActive ? 'bg-emerald-500 text-emerald-950' : 'bg-white/20 text-white'
+                className={`text-xs px-2 py-0.5 rounded-md font-semibold ${
+                  isActive ? 'bg-white/20 text-white' : 'bg-gray-200 text-gray-700'
                 }`}
               >
                 {badge}
               </span>
             )}
-            {isActive && <ChevronRight className="w-4 h-4 text-emerald-300 rtl:rotate-180" aria-hidden="true" />}
           </>
         )}
       </NavLink>
@@ -69,58 +69,55 @@ const Sidebar = ({ onNavigate }: SidebarProps) => {
   };
 
   return (
-    <aside className="w-64 shrink-0 h-full lg:h-screen bg-sidebar text-white flex flex-col">
+    <aside className="w-64 shrink-0 h-full lg:h-screen bg-sidebar text-ink border-e border-line flex flex-col">
       {/* Logo */}
-      <div className="p-6">
+      <div className="p-5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
-            <Heart className="w-5 h-5 text-white" />
-          </div>
+          <BrandMark />
           <div>
             <h1 className="text-lg font-bold">HospiLink</h1>
-            <p className="text-xs text-slate-400">{t('sidebar.central')}</p>
+            <p className="text-xs text-ink-muted">{t('sidebar.central')}</p>
           </div>
         </div>
       </div>
 
       {/* Menu */}
-      <nav className="flex-1 px-4 space-y-1">
-        <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-4">
+      <nav className="flex-1 px-3 space-y-0.5 overflow-y-auto">
+        <div className="text-xs font-semibold text-ink-muted mb-2 px-3">
           {t('sidebar.clinicalOperations')}
         </div>
         {NAV_ITEMS.filter((item) => canAccessRoute(user?.role, item.path)).map(renderItem)}
       </nav>
 
       {/* Settings */}
-      <div className="px-4 pb-2 space-y-1">
+      <div className="px-3 pb-2 space-y-0.5">
         {renderItem(SETTINGS_NAV_ITEM)}
       </div>
 
       {/* Bottom - Dynamic Profile */}
-      <div className="p-4 border-t border-white/15">
+      <div className="p-4 border-t border-line">
         {loading ? (
           <div className="flex items-center gap-3 px-4 py-3">
-            <Loader2 className="w-5 h-5 animate-spin text-slate-400" />
-            <span className="text-sm text-slate-400">{t('common.loading')}</span>
+            <Loader2 className="w-5 h-5 animate-spin text-ink-muted" />
+            <span className="text-sm text-ink-muted">{t('common.loading')}</span>
           </div>
         ) : user ? (
           <div className="flex items-center gap-3 px-4 py-3">
-            <div className="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-sm font-bold text-white shrink-0">
+            <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-sm font-bold text-white shrink-0">
               {getInitials(user.name)}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">{user.name}</p>
-              <p className="text-xs text-slate-400 truncate">{enumLabel(t, 'role', user.role)}</p>
+              <p className="text-xs text-ink-muted truncate">{enumLabel(t, 'role', user.role)}</p>
             </div>
-            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse shrink-0" />
           </div>
         ) : (
           <div className="flex items-center gap-3 px-4 py-3">
-            <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-sm font-bold text-slate-400 shrink-0">
+            <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-bold text-ink-muted shrink-0">
               ?
             </div>
             <div className="flex-1">
-              <p className="text-sm text-slate-400">{t('sidebar.notLoggedIn')}</p>
+              <p className="text-sm text-ink-muted">{t('sidebar.notLoggedIn')}</p>
             </div>
           </div>
         )}

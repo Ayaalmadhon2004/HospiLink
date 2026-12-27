@@ -1,4 +1,5 @@
 // pages/StaffDirectoryPage.tsx
+import { PageSkeleton } from '../components/Skeleton';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
@@ -72,15 +73,11 @@ export const StaffDirectoryPage = () => {
   });
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-pulse text-gray-500">{t('staff.loading')}</div>
-      </div>
-    );
+    return <PageSkeleton label={t('staff.loading')} />;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8 relative">
+    <div className="relative">
       {/* ✅ Shared Confirm Delete Dialog */}
       <ConfirmDeleteDialog
         isOpen={!!confirmDelete}
@@ -94,7 +91,7 @@ export const StaffDirectoryPage = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <h1 className="lg:sr-only text-2xl font-bold text-gray-900 flex items-center gap-2">
             <Users size={28} className="text-teal-500" aria-hidden="true" />
             {t('staff.title')}
           </h1>

@@ -1,8 +1,9 @@
 // frontend/src/pages/SettingsPage.tsx
+import { DetailSkeleton } from '../components/Skeleton';
 import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSettings, { type DisplaySettings } from '../hooks/useSettings';
-import { Bell, Shield, Monitor, User, Building2, Loader2 } from 'lucide-react';
+import { Bell, Shield, Monitor, User, Building2 } from 'lucide-react';
 import { getTimezoneOptions } from '../utils/datetime';
 import { TwoFactorPanel } from '../components/TwoFactorPanel';
 import { Field, SectionHeader, SettingRow, Toggle } from '../components/Settings/SettingsParts';
@@ -37,14 +38,7 @@ const SettingsPage: React.FC = () => {
   }, [settings?.display.timezone]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="flex items-center gap-3 text-gray-500" role="status">
-          <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-          <span>{t('settings.loading')}</span>
-        </div>
-      </div>
-    );
+    return <DetailSkeleton label={t('settings.loading')} />;
   }
 
   if (!settings) {
@@ -65,8 +59,8 @@ const SettingsPage: React.FC = () => {
   ) => void updateFn({ [key]: !current });
 
   return (
-    <div className="p-4 md:p-6 max-w-4xl mx-auto">
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">{t('settings.title')}</h1>
+    <div className="max-w-4xl mx-auto">
+      <h1 className="lg:sr-only text-2xl font-bold text-gray-800 mb-6">{t('settings.title')}</h1>
 
       <section className="bg-white rounded-xl shadow-sm p-4 sm:p-6 mb-6">
         <SectionHeader icon={<User className="w-5 h-5 text-teal-600" aria-hidden="true" />} title={t('settings.profile.title')} />

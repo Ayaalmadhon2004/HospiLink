@@ -1,3 +1,4 @@
+import { PageSkeleton } from '../components/Skeleton';
 import { useAuthPermissions } from '../hooks/useAuthPermissions';
 // pages/Beds.tsx
 // pages/Beds.tsx
@@ -61,15 +62,11 @@ const Beds = () => {
   });
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label={t('beds.loading')}></div>
-      </div>
-    );
+    return <PageSkeleton label={t('beds.loading')} />;
   }
 
   return (
-    <div className="space-y-6 relative p-4 md:p-8">
+    <div className="space-y-6 relative">
       {/* ✅ Shared Confirm Delete Dialog */}
       <ConfirmDeleteDialog
         isOpen={!!confirmDelete}
@@ -82,7 +79,7 @@ const Beds = () => {
 
       <div className="flex flex-wrap justify-between items-start gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('beds.title')}</h1>
+          <h1 className="lg:sr-only text-2xl font-bold text-gray-900">{t('beds.title')}</h1>
           <p className="text-gray-500 text-sm mt-1">{t('beds.subtitle')}</p>
         </div>
         <button

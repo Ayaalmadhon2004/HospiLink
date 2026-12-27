@@ -20,7 +20,7 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     lang: 'en',
     dir: 'ltr', // default language is English; the UI itself flips to RTL for Arabic
     categories: ['medical', 'business', 'productivity'],
-    theme_color: '#0b3c34',
+    theme_color: '#1d4e89',
     background_color: '#ffffff',
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

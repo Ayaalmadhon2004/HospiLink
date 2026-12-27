@@ -1,11 +1,10 @@
 // frontend/src/pages/Auth/LoginPage.tsx
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Activity } from 'lucide-react';
 import { login, resendVerification, verifyTwoFactor } from '../services/authService';
 import { getErrorCode, getErrorMessage } from '../types/api';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { AuthShell } from '../components/AuthShell';
 
 export const LoginPage = () => {
   const { t } = useTranslation();
@@ -98,18 +97,13 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 relative">
-      <LanguageSwitcher className="absolute top-4 end-4 text-gray-700 hover:bg-gray-100" />
-      <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md">
-        <div className="flex items-center justify-center gap-2 mb-8">
-          <Activity className="text-teal-500" size={32} />
-          <h1 className="text-2xl font-bold text-gray-900">HospiLink</h1>
-        </div>
+    <AuthShell>
+        <h1 className="lg:sr-only text-lg font-bold text-gray-900 mb-6">HospiLink</h1>
 
         {challenge ? (
           <>
-            <h2 className="text-xl font-semibold text-gray-800 mb-2 text-center">{t('auth.twoFactorTitle')}</h2>
-            <p className="text-gray-500 text-sm text-center mb-6">
+            <h2 className="text-2xl font-semibold text-gray-900 mb-1">{t('auth.twoFactorTitle')}</h2>
+            <p className="text-gray-500 text-sm mb-6">
               {useRecovery ? t('auth.recoveryCodeHint') : t('auth.twoFactorSubtitle')}
             </p>
             {error && (
@@ -162,10 +156,10 @@ export const LoginPage = () => {
           </>
         ) : (
           <>
-            <h2 className="text-xl font-semibold text-gray-800 mb-2 text-center">
+            <h2 className="text-2xl font-semibold text-gray-900 mb-1">
               {t('auth.welcomeBack')}
             </h2>
-            <p className="text-gray-500 text-sm text-center mb-6">
+            <p className="text-gray-500 text-sm mb-6">
               {t('auth.signInSubtitle')}
             </p>
 
@@ -248,7 +242,6 @@ export const LoginPage = () => {
             </form>
           </>
         )}
-      </div>
-    </div>
+    </AuthShell>
   );
 };

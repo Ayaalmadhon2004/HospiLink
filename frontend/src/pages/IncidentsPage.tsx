@@ -1,4 +1,5 @@
 // pages/IncidentsPage.tsx
+import { PageSkeleton } from '../components/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Plus, Search, Activity } from 'lucide-react';
 import { IncidentModal } from '../components/IncidentModal';
@@ -16,15 +17,11 @@ export const IncidentsPage = () => {
 
 
   if (loading && incidents.length === 0) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-pulse text-gray-500">{t('incidents.loading')}</div>
-      </div>
-    );
+    return <PageSkeleton label={t('incidents.loading')} />;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
+    <div>
       {/* Confirm Delete Dialog */}
       <ConfirmDeleteDialog
         isOpen={!!confirmDelete}
@@ -38,7 +35,7 @@ export const IncidentsPage = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <h1 className="lg:sr-only text-2xl font-bold text-gray-900 flex items-center gap-2">
             <AlertTriangle size={28} className="text-red-600" />
             {t('incidents.title')}
           </h1>

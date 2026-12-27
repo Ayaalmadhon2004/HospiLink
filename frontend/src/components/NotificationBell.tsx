@@ -85,7 +85,7 @@ export const NotificationBell = () => {
       </button>
 
       {open && (
-        <div className="absolute end-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] text-gray-800 bg-white border border-gray-200 rounded-xl shadow-lg z-50 max-h-96 overflow-y-auto">
+        <div className="motion-pop absolute end-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] text-gray-800 bg-white border border-gray-200 rounded-xl shadow-lg z-50 max-h-96 overflow-y-auto">
           <div className="flex items-center justify-between p-3 border-b border-gray-100">
             <h3 className="font-semibold text-sm text-gray-800">{t('common.notifications')}</h3>
             <div className="flex gap-1">
@@ -115,7 +115,7 @@ export const NotificationBell = () => {
                 key={f}
                 onClick={() => setFilter(f)}
                 aria-pressed={filter === f}
-                className={`px-2 py-0.5 rounded-full text-xs transition ${
+                className={`px-2 py-0.5 rounded-md text-xs transition ${
                   filter === f ? 'bg-teal-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >

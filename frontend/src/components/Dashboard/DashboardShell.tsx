@@ -48,7 +48,7 @@ export const DashboardShell = ({ title, renderSidebar, mainLabel, actions, child
   return (
     <div className="flex flex-col lg:flex-row w-full h-screen overflow-hidden bg-clinic-bg">
       {/* Top bar, phones only */}
-      <header className="lg:hidden flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-hospital-navy to-teal-700 text-white shrink-0">
+      <header className="lg:hidden flex items-center gap-3 px-4 py-3 bg-blue-600 text-white shrink-0">
         <button
           ref={toggleRef}
           type="button"
@@ -56,7 +56,7 @@ export const DashboardShell = ({ title, renderSidebar, mainLabel, actions, child
           aria-label={menuOpen ? t('sidebar.closeMenu') : t('sidebar.openMenu')}
           aria-expanded={menuOpen}
           aria-controls={menuId}
-          className="p-2 -ms-2 rounded-lg hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-400"
+          className="p-2 -ms-2 rounded-lg hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white"
         >
           {menuOpen ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6" aria-hidden="true" />}
         </button>
@@ -66,7 +66,7 @@ export const DashboardShell = ({ title, renderSidebar, mainLabel, actions, child
       {menuOpen && (
         <div
           data-testid="sidebar-backdrop"
-          className="lg:hidden fixed inset-0 z-30 bg-hospital-navy/50"
+          className="lg:hidden fixed inset-0 z-30 bg-gray-950/50"
           onClick={closeMenu}
           aria-hidden="true"
         />
@@ -82,11 +82,19 @@ export const DashboardShell = ({ title, renderSidebar, mainLabel, actions, child
         {renderSidebar(closeMenu)}
       </div>
 
-      {actions && <div className="fixed top-1.5 end-3 z-20 lg:top-3 lg:end-6 text-white lg:text-gray-600">{actions}</div>}
+      {actions && <div className="fixed top-1.5 end-3 z-20 lg:top-2 lg:end-6 text-white lg:text-gray-600">{actions}</div>}
 
-      <main className="flex-1 overflow-y-auto p-4 lg:p-8 lg:pt-16" role="main" aria-label={mainLabel}>
-        {children}
-      </main>
+      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
+        {/* Desktop top bar. The title is drawn from CSS: the page's own heading already names the section. */}
+        <div
+          className="hidden lg:flex h-14 shrink-0 items-center border-b border-line px-8 text-lg font-semibold before:content-[attr(data-title)]"
+          data-title={title}
+          aria-hidden="true"
+        />
+        <main className="flex-1 overflow-y-auto p-4 lg:p-8" role="main" aria-label={mainLabel}>
+          {children}
+        </main>
+      </div>
     </div>
   );
 };

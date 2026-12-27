@@ -1,6 +1,7 @@
+import { ListSkeleton } from '../../Skeleton';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, LoadingSpinner } from './StatusBlocks';
+import { EmptyState } from './StatusBlocks';
 import { appointmentDot } from '../../../utils/dashboardStats';
 import { formatTime } from '../../../utils/datetime';
 import type { Appointment } from '../../../services/appointmentsService';
@@ -29,7 +30,7 @@ export const TodayScheduleSection = ({ loading, appointments }: TodayScheduleSec
       </div>
 
       {loading ? (
-        <LoadingSpinner />
+        <ListSkeleton label={t('common.loading')} />
       ) : appointments.length > 0 ? (
         <ul className="divide-y divide-gray-100" aria-label={t('dashboard.todaysAppointments')}>
           {appointments.slice(0, VISIBLE_APPOINTMENTS).map((apt) => (

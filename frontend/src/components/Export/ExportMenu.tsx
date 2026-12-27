@@ -49,7 +49,7 @@ export const ExportMenu = ({ type }: { type: ExportType }) => {
         {t('export.button')}
       </button>
       {open && (
-        <div role="dialog" aria-label={t('export.title')} className="absolute end-0 z-30 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-lg p-4 space-y-3">
+        <div role="dialog" aria-label={t('export.title')} className="motion-pop absolute end-0 z-30 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-lg p-4 space-y-3">
           <p className="text-xs text-gray-500">{t('export.hint')}</p>
           <div className="grid grid-cols-2 gap-2">
             <div><label htmlFor={`exp-from-${type}`} className="text-xs font-medium text-gray-600">{t('audit.filters.from')}</label>
@@ -59,7 +59,7 @@ export const ExportMenu = ({ type }: { type: ExportType }) => {
           </div>
           {invalid && <p role="alert" className="text-xs text-red-700">{t('export.badRange')}</p>}
           <div className="flex gap-2">
-            <button type="button" disabled={busy !== null || invalid} onClick={() => void run('xlsx')} className="flex-1 flex items-center justify-center gap-1.5 bg-emerald-600 text-white py-2 rounded-lg text-sm disabled:opacity-50">
+            <button type="button" disabled={busy !== null || invalid} onClick={() => void run('xlsx')} className="flex-1 flex items-center justify-center gap-1.5 bg-blue-600 text-white py-2 rounded-lg text-sm disabled:opacity-50">
               <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />{busy === 'xlsx' ? t('export.preparing') : t('export.excel')}
             </button>
             <button type="button" disabled={busy !== null || invalid} onClick={() => void run('pdf')} className="flex-1 flex items-center justify-center gap-1.5 bg-red-600 text-white py-2 rounded-lg text-sm disabled:opacity-50">

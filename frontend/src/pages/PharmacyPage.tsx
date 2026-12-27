@@ -1,4 +1,5 @@
 // pages/PharmacyPage.tsx
+import { TableSkeleton } from '../components/Skeleton';
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -38,9 +39,9 @@ export const PharmacyPage = () => {
   const unavailable = stock.error instanceof ApiError && stock.error.status === 404;
 
   return (
-    <div className="space-y-6 p-4 md:p-8">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Pill className="w-6 h-6 text-blue-600" aria-hidden="true" />{t('pharmacy.title')}</h1>
+        <h1 className="lg:sr-only text-2xl font-bold text-gray-900 flex items-center gap-2"><Pill className="w-6 h-6 text-blue-600" aria-hidden="true" />{t('pharmacy.title')}</h1>
         <p className="text-gray-500 text-sm mt-1">{t('pharmacy.subtitle')}</p>
         {canManage && <Link to="/pharmacy/movements" className="inline-block mt-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-slate-50">{t('pharmacy.movements.link')}</Link>}
       </div>
@@ -69,7 +70,7 @@ export const PharmacyPage = () => {
           <button className="underline font-medium" onClick={() => stock.refetch()}>{t('audit.retry')}</button>
         </div>
       ) : stock.isPending ? (
-        <div className="flex justify-center h-32 items-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label={t('common.loading')} /></div>
+        <TableSkeleton label={t('common.loading')} columns={5} />
       ) : rows.length === 0 ? (
         <p className="text-sm text-gray-500 py-8 text-center">{t('pharmacy.empty')}</p>
       ) : (
@@ -91,7 +92,7 @@ export const PharmacyPage = () => {
                     <td className="px-4 py-3"><div className="font-medium text-gray-900">{m.name}</div><div className="text-xs text-gray-500">{m.form} · {m.strength}</div></td>
                     <td className="px-4 py-3">
                       <span className={low ? 'text-red-700 font-semibold' : ''}>{qty}</span>
-                      {low && <span className="ms-2 px-2 py-0.5 rounded-full bg-red-50 text-red-800 text-xs">{t(out ? 'pharmacy.out' : 'pharmacy.low')}</span>}
+                      {low && <span className="ms-2 px-2 py-0.5 rounded-md bg-red-50 text-red-800 text-xs">{t(out ? 'pharmacy.out' : 'pharmacy.low')}</span>}
                     </td>
                     <td className="px-4 py-3 text-gray-600">{m.reorderLevel ?? 0}</td>
                     <td className="px-4 py-3 text-gray-600">{formatMoney(m.unitPriceMinor ?? 0)}</td>

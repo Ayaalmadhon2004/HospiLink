@@ -1,3 +1,4 @@
+import { DetailSkeleton } from '../components/Skeleton';
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -13,10 +14,10 @@ import { useReportUpload } from '../hooks/useReportUpload';
 import { enumLabel } from '../utils/enumLabel';
 
 const STATUS_COLORS = {
-  STABLE: 'bg-green-100 text-green-700',
-  OBSERVATION: 'bg-yellow-100 text-yellow-700',
-  CRITICAL: 'bg-red-100 text-red-700',
-  DISCHARGED: 'bg-gray-100 text-gray-500',
+  STABLE: 'text-green-800',
+  OBSERVATION: 'text-yellow-800',
+  CRITICAL: 'text-red-700',
+  DISCHARGED: 'text-gray-500',
 };
 
 export const PatientDetailPage = () => {
@@ -31,11 +32,7 @@ export const PatientDetailPage = () => {
     usePatientDetail(id, upload.uploadSuccess);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-clinic-bg">
-        <div className="text-clinic-text/70">{t('common.loading')}</div>
-      </div>
-    );
+    return <DetailSkeleton label={t('common.loading')} />;
   }
 
   if (error || !patient) {
@@ -69,7 +66,7 @@ export const PatientDetailPage = () => {
           <div className="flex justify-between items-start">
             <div className="flex items-center gap-4">
               <div
-                className="w-16 h-16 bg-hospital-navy/10 rounded-full flex items-center justify-center"
+                className="w-16 h-16 bg-hospital-navy/10 rounded-lg flex items-center justify-center"
                 aria-hidden="true"
               >
                 <User size={32} className="text-hospital-navy" />
@@ -80,7 +77,7 @@ export const PatientDetailPage = () => {
               </div>
             </div>
             <span
-              className={`px-4 py-2 rounded-full text-sm font-medium ${STATUS_COLORS[patient.status as keyof typeof STATUS_COLORS]}`}
+              className={`inline-flex items-center gap-2 text-sm font-semibold before:w-2 before:h-2 before:bg-current ${STATUS_COLORS[patient.status as keyof typeof STATUS_COLORS]}`}
               role="status"
               aria-label={t('patients.statusAria', { status: enumLabel(t, 'patientStatus', patient.status) })}
             >
