@@ -75,7 +75,7 @@ export const VitalsChart = ({ history, vitalType, color, label }: VitalsChartPro
       aria-label={t('vitals.chartPoints', { label, count: data.length })}
     >
       <figcaption className="text-sm font-semibold text-clinic-text/70 mb-4">{label}</figcaption>
-      <div className="h-48">
+      <div className="h-48" dir="ltr">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
