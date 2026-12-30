@@ -95,7 +95,7 @@ export const EditPatientPage = () => {
   if (error && !formData.name) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-clinic-bg">
-        <div className="bg-red-50 text-red-600 px-6 py-4 rounded-xl">
+        <div className="bg-red-50 text-red-700 px-6 py-4 rounded-xl">
           {error}
           <button onClick={() => navigate(-1)} className="block mt-4 text-hospital-navy hover:underline">
             {t('common.back')}
@@ -125,7 +125,7 @@ export const EditPatientPage = () => {
           </div>
 
           {error && (
-            <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl mb-4 text-sm">
+            <div className="bg-red-50 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
               {error}
             </div>
           )}

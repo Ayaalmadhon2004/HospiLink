@@ -115,7 +115,7 @@ export const LoginPage = () => {
               {useRecovery ? t('auth.recoveryCodeHint') : t('auth.twoFactorSubtitle')}
             </p>
             {error && (
-              <div role="alert" className="bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3 rounded-lg mb-4">
+              <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg mb-4">
                 {error}
               </div>
             )}
@@ -172,7 +172,7 @@ export const LoginPage = () => {
             </p>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3 rounded-lg mb-4">
+              <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg mb-4">
                 {error}
                 {needsVerification && (
                   <div className="mt-2">

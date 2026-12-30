@@ -29,7 +29,7 @@ export const DischargeModal = ({ patientName, error, discharging, onCancel, onCo
           />
         </p>
         {error && (
-          <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl mb-4 text-sm" role="alert">{error}</div>
+          <div className="bg-red-50 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm" role="alert">{error}</div>
         )}
         <div className="flex justify-end gap-3">
           <button

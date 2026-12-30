@@ -77,7 +77,7 @@ export const ReportUploadModal = ({
         {/* Error Message */}
         {uploadError && (
           <div
-            className="bg-red-50 text-red-600 px-4 py-3 rounded-xl mb-4 text-sm"
+            className="bg-red-50 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm"
             role="alert"
             aria-live="assertive"
           >
@@ -88,7 +88,7 @@ export const ReportUploadModal = ({
         {/* Success Message */}
         {uploadSuccess && (
           <div
-            className="bg-green-50 text-green-600 px-4 py-3 rounded-xl mb-4 text-sm flex items-center gap-2"
+            className="bg-green-50 text-green-800 px-4 py-3 rounded-xl mb-4 text-sm flex items-center gap-2"
             role="alert"
             aria-live="polite"
           >

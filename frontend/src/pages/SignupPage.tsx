@@ -60,7 +60,7 @@ export const SignupPage = () => {
 
         {error && (
           <div 
-            className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl mb-4 text-sm"
+            className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm"
             role="alert"
             aria-live="assertive"
             id="signup-error"

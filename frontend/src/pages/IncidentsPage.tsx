@@ -49,7 +49,7 @@ export const IncidentsPage = () => {
         {canReport && (
           <button
             onClick={handleAdd}
-            className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition"
+            className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
           >
             <Plus size={16} />
             {t('incidents.report')}

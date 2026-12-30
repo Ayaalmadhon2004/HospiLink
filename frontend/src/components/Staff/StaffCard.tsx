@@ -64,7 +64,7 @@ export const StaffCard = ({ member }: StaffCardProps) => {
 
         {/* Status */}
         <span
-          className={`px-2 py-1 rounded-md text-xs font-medium ${member.isActive ? 'bg-green-100 text-green-600' : 'bg-slate-100 text-slate-500'}`}
+          className={`px-2 py-1 rounded-md text-xs font-medium ${member.isActive ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-600'}`}
           role="status"
           aria-label={t('staff.card.status', { status: statusLabel })}
         >

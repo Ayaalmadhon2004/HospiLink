@@ -15,7 +15,7 @@ interface ShiftTimelineProps {
 const SHIFT_COLORS: Record<string, string> = {
   DAY: 'bg-blue-100 text-blue-600 border-blue-200',
   NIGHT: 'bg-indigo-100 text-indigo-600 border-indigo-200',
-  EVENING: 'bg-orange-100 text-orange-600 border-orange-200',
+  EVENING: 'bg-orange-100 text-orange-800 border-orange-200',
   ON_CALL: 'bg-purple-100 text-purple-600 border-purple-200',
 };
 

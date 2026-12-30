@@ -20,9 +20,9 @@ const severityDots = {
 };
 
 const statusColors = {
-  ACTIVE: 'text-red-600 bg-red-50',
-  RESOLVED: 'text-green-600 bg-green-50',
-  PENDING: 'text-amber-600 bg-amber-50',
+  ACTIVE: 'text-red-700 bg-red-50',
+  RESOLVED: 'text-green-800 bg-green-50',
+  PENDING: 'text-amber-800 bg-amber-50',
 };
 
 interface Props {
