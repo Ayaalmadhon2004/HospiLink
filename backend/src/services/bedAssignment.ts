@@ -14,6 +14,14 @@ export class BedRuleError extends Error {
 }
 
 /**
+ * Serialises every change to the bed <-> patient link of one hospital until the transaction ends. Read the patient
+ * or bed you are about to change AFTER taking it, otherwise a concurrent move/discharge leaves a ghost OCCUPIED bed.
+ */
+export const lockBeds = async (tx: Tx, hospitalId: string): Promise<void> => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`beds:${hospitalId}`}))`;
+};
+
+/**
  * Takes a bed for a patient: only an AVAILABLE bed with nobody in it can be claimed, atomically, so two concurrent
  * requests cannot both get it (the loser gets 409). Marks the bed OCCUPIED.
  */

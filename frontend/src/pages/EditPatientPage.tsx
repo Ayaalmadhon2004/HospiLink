@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { getPatientById, updatePatient } from '../services/patientService';
 import { getResponseData } from '../types/api';
 import { ArrowLeft, Save, User } from 'lucide-react';
+import { useAuthPermissions } from '../hooks/useAuthPermissions';
 
 const DEPARTMENTS = ['Emergency', 'ICU', 'Surgery', 'Pediatrics', 'Cardiology', 'General'];
 const GENDERS = ['MALE', 'FEMALE'];
@@ -13,6 +14,7 @@ export const EditPatientPage = () => {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { can } = useAuthPermissions();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -185,7 +187,9 @@ export const EditPatientPage = () => {
                 <option value="STABLE">{t('status.STABLE')}</option>
                 <option value="OBSERVATION">{t('status.OBSERVATION')}</option>
                 <option value="CRITICAL">{t('status.CRITICAL')}</option>
-                <option value="DISCHARGED">{t('status.DISCHARGED')}</option>
+                {(can('patients:discharge') || formData.status === 'DISCHARGED') && (
+                  <option value="DISCHARGED">{t('status.DISCHARGED')}</option>
+                )}
               </select>
             </div>
 

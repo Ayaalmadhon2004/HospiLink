@@ -109,7 +109,7 @@ export const PatientDetailPage = () => {
             {t('patientDetail.uploadReport')}
           </button>
 
-          {patient.status !== 'DISCHARGED' && (
+          {patient.status !== 'DISCHARGED' && can('patients:discharge') && (
             <button
               onClick={() => setShowDischargeModal(true)}
               className="bg-red-50 text-red-600 border border-red-200 px-6 py-3 rounded-xl hover:bg-red-100 transition flex items-center gap-2"

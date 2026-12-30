@@ -1,8 +1,8 @@
 // backend/src/services/patientAdmission.ts
 // Admit / update / discharge / delete transactions for patients (extracted from patient.controller).
 import prisma from '../config/db';
-import { claimBed, releaseBed } from './bedAssignment';
-import type { PatientStatus, Prisma } from '@prisma/client';
+import { claimBed, lockBeds, releaseBed, type Tx } from './bedAssignment';
+import type { AppointmentStatus, PatientStatus, Prisma } from '@prisma/client';
 
 const PATIENT_CODE_BASE = 2040;
 const MAX_CODE_ATTEMPTS = 10;
@@ -63,6 +63,7 @@ export const admitPatientTx = async (input: AdmitInput, hospitalId: string) => {
 
         if (bedId) {
           // Atomic: only a free AVAILABLE bed can be claimed (404 / 409 otherwise).
+          await lockBeds(tx, hospitalId);
           await claimBed(tx, bedId, hospitalId);
           validBedId = bedId;
         }
@@ -96,29 +97,28 @@ export interface PatientUpdateInput {
   requestedBedId?: string | null;
 }
 
-const runPatientUpdate = (
+const applyPatientUpdate = async (
+  tx: Tx,
   id: string,
   hospitalId: string,
   fields: PatientUpdateInput['fields'],
   existingBedId: string | null,
   targetBedId: string | null,
-  justDischarged: boolean,
+  dischargeDate: Date | null | undefined,
 ) => {
   const bedChanges = targetBedId !== existingBedId;
-  return prisma.$transaction(async (tx) => {
-    if (bedChanges) {
-      if (targetBedId) await claimBed(tx, targetBedId, hospitalId);
-      if (existingBedId) await releaseBed(tx, existingBedId, hospitalId);
-    }
-    return tx.patient.update({
-      where: { id },
-      data: {
-        ...fields,
-        ...(bedChanges ? { bedId: targetBedId } : {}),
-        ...(justDischarged && !fields.dischargeDate ? { dischargeDate: new Date() } : {}),
-      },
-      include: { bed: true },
-    });
+  if (bedChanges) {
+    if (targetBedId) await claimBed(tx, targetBedId, hospitalId);
+    if (existingBedId) await releaseBed(tx, existingBedId, hospitalId);
+  }
+  return tx.patient.update({
+    where: { id },
+    data: {
+      ...fields,
+      ...(bedChanges ? { bedId: targetBedId } : {}),
+      ...(dischargeDate !== undefined && fields.dischargeDate === undefined ? { dischargeDate } : {}),
+    },
+    include: { bed: true },
   });
 };
 
@@ -126,57 +126,74 @@ export type UpdatePatientOutcome =
   | { kind: 'not-found' }
   | { kind: 'doctor-not-found' }
   | { kind: 'discharged-with-bed' }
-  | { kind: 'ok'; patient: Awaited<ReturnType<typeof runPatientUpdate>> };
+  | { kind: 'discharge-forbidden' }
+  | { kind: 'ok'; patient: Awaited<ReturnType<typeof applyPatientUpdate>> };
 
 export const updatePatientRecord = async (
   id: string,
   hospitalId: string,
   { fields, requestedBedId }: PatientUpdateInput,
-): Promise<UpdatePatientOutcome> => {
-  const existing = await prisma.patient.findFirst({ where: { id, hospitalId, deletedAt: null }, select: { id: true, bedId: true, status: true } });
-  if (!existing) return { kind: 'not-found' };
-  if (fields.doctorId && !(await prisma.staff.findFirst({ where: { id: fields.doctorId, hospitalId }, select: { id: true } }))) {
-    return { kind: 'doctor-not-found' };
-  }
+  mayDischarge: boolean,
+): Promise<UpdatePatientOutcome> =>
+  prisma.$transaction(async (tx): Promise<UpdatePatientOutcome> => {
+    await lockBeds(tx, hospitalId);
+    const existing = await tx.patient.findFirst({ where: { id, hospitalId, deletedAt: null }, select: { id: true, bedId: true, status: true } });
+    if (!existing) return { kind: 'not-found' };
+    if (fields.doctorId && !(await tx.staff.findFirst({ where: { id: fields.doctorId, hospitalId }, select: { id: true } }))) {
+      return { kind: 'doctor-not-found' };
+    }
 
-  // Bed rules (OCCUPIED <=> has a patient): a DISCHARGED patient holds no bed and cannot be given one.
-  const discharging = (fields.status ?? existing.status) === 'DISCHARGED';
-  if (discharging && requestedBedId) return { kind: 'discharged-with-bed' };
-  // The bed the patient ends up in: discharge frees it, an explicit bedId (or null) replaces it, otherwise unchanged.
-  const targetBedId = discharging ? null : requestedBedId === undefined ? existing.bedId : requestedBedId;
-  const justDischarged = discharging && existing.status !== 'DISCHARGED';
+    // Bed rules (OCCUPIED <=> has a patient): a DISCHARGED patient holds no bed and cannot be given one.
+    const wasDischarged = existing.status === 'DISCHARGED';
+    const discharging = (fields.status ?? existing.status) === 'DISCHARGED';
+    // Discharging is a doctor/admin decision, whichever route asks for it.
+    if (discharging && !wasDischarged && !mayDischarge) return { kind: 'discharge-forbidden' };
+    if (discharging && requestedBedId) return { kind: 'discharged-with-bed' };
+    // The bed the patient ends up in: discharge frees it, an explicit bedId (or null) replaces it, otherwise unchanged.
+    const targetBedId = discharging ? null : requestedBedId === undefined ? existing.bedId : requestedBedId;
+    // Discharge stamps the date; readmission clears it; otherwise it is left alone.
+    let dischargeDate: Date | null | undefined;
+    if (discharging && !wasDischarged) dischargeDate = new Date();
+    else if (!discharging && wasDischarged) dischargeDate = null;
 
-  const patient = await runPatientUpdate(id, hospitalId, fields, existing.bedId, targetBedId, justDischarged);
-  return { kind: 'ok', patient };
-};
+    const patient = await applyPatientUpdate(tx, id, hospitalId, fields, existing.bedId, targetBedId, dischargeDate);
+    return { kind: 'ok', patient };
+  });
+
+// Appointments that have not happened yet cannot take place for a deleted patient (and would block the doctor's slot).
+const UPCOMING_STATUSES: AppointmentStatus[] = ['SCHEDULED', 'CONFIRMED'];
 
 /** Soft delete; returns false when the patient does not exist in the hospital. */
-export const softDeletePatient = async (id: string, hospitalId: string): Promise<boolean> => {
-  const patient = await prisma.patient.findFirst({ where: { id, hospitalId, deletedAt: null }, select: { id: true, bedId: true } });
-  if (!patient) return false;
+export const softDeletePatient = async (id: string, hospitalId: string): Promise<boolean> =>
+  prisma.$transaction(async (tx) => {
+    await lockBeds(tx, hospitalId);
+    const patient = await tx.patient.findFirst({ where: { id, hospitalId, deletedAt: null }, select: { id: true, bedId: true } });
+    if (!patient) return false;
 
-  await prisma.$transaction(async (tx) => {
     if (patient.bedId) await releaseBed(tx, patient.bedId, hospitalId);
+    await tx.appointment.updateMany({
+      where: { patientId: id, status: { in: UPCOMING_STATUSES }, scheduledAt: { gte: new Date() } },
+      data: { status: 'CANCELLED' },
+    });
     await tx.patient.update({ where: { id }, data: { deletedAt: new Date(), bedId: null } });
+    return true;
   });
-  return true;
-};
 
 /** Returns null when the patient does not exist in the hospital. */
-export const dischargePatientRecord = async (id: string, hospitalId: string) => {
-  const patient = await prisma.patient.findFirst({
-    where: { id, hospitalId, deletedAt: null },
-    include: { bed: true },
-  });
-  if (!patient) return null;
-  // A second discharge would rewrite the date of the real one.
-  if (patient.status === 'DISCHARGED') return 'already-discharged' as const;
+export const dischargePatientRecord = async (id: string, hospitalId: string) =>
+  prisma.$transaction(async (tx) => {
+    await lockBeds(tx, hospitalId);
+    const patient = await tx.patient.findFirst({
+      where: { id, hospitalId, deletedAt: null },
+      select: { id: true, bedId: true, status: true },
+    });
+    if (!patient) return null;
+    // A second discharge would rewrite the date of the real one.
+    if (patient.status === 'DISCHARGED') return 'already-discharged' as const;
 
-  return prisma.$transaction(async (tx) => {
     if (patient.bedId) await releaseBed(tx, patient.bedId, hospitalId);
     return tx.patient.update({
       where: { id },
       data: { status: 'DISCHARGED', dischargeDate: new Date(), bedId: null },
     });
   });
-};
