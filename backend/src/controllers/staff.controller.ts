@@ -3,7 +3,7 @@ import { Request, Response } from 'express';
 import prisma from '../config/db';
 import { getIO } from '../utils/socket';
 import logger from '../config/logger';
-import { hospitalIdOf, departmentRoom } from '../utils/tenant';
+import { hospitalIdOf, shiftRooms } from '../utils/tenant';
 import { pageParams, pageInfo } from '../utils/pagination';
 import { sendSetPasswordMail } from '../services/staffLink';
 import {
@@ -202,7 +202,7 @@ export const createShift = async (req: Request, res: Response) => {
     );
 
     // Emit real-time update
-    getIO().to(departmentRoom(hospitalId, department)).emit('shift-update', shift);
+    getIO().to(shiftRooms(hospitalId, department)).emit('shift-update', shift);
 
     res.status(201).json({ success: true, data: shift });
   } catch (error: unknown) {
@@ -219,7 +219,7 @@ export const updateShift = async (req: Request, res: Response) => {
 
     const existing = await prisma.shift.findFirst({
       where: { id, staff: { hospitalId } },
-      select: { id: true, staffId: true, startTime: true, endTime: true },
+      select: { id: true, staffId: true, startTime: true, endTime: true, department: true },
     });
     if (!existing) return res.status(404).json({ success: false, code: 'SHIFT_NOT_FOUND', message: 'Shift not found' });
 
@@ -240,7 +240,8 @@ export const updateShift = async (req: Request, res: Response) => {
           )
         : await prisma.shift.update({ where: { id }, data, include });
 
-    getIO().to(departmentRoom(hospitalId, shift.department)).emit('shift-update', shift);
+    // The old department hears it too: the shift left its screen.
+    getIO().to(shiftRooms(hospitalId, existing.department, shift.department)).emit('shift-update', shift);
 
     res.status(200).json({ success: true, data: shift });
   } catch (error: unknown) {
@@ -262,7 +263,7 @@ export const deleteShift = async (req: Request, res: Response) => {
       include: { staff: { select: { name: true, role: true } } },
     });
 
-    getIO().to(departmentRoom(hospitalId, shift.department)).emit('shift-delete', { id });
+    getIO().to(shiftRooms(hospitalId, shift.department)).emit('shift-delete', { id });
 
     res.status(200).json({ success: true, message: 'Shift deleted' });
   } catch (error: unknown) {
