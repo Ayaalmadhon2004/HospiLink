@@ -77,7 +77,7 @@ export const PatientsTableBody = ({ patients, loading, error, search }: Props) =
       ) : error ? (
         <tr>
           <td colSpan={6} className="px-6 py-4">
-            <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl" role="alert">
+            <div className="bg-red-50 text-red-700 px-4 py-3 rounded-xl" role="alert">
               {error}
             </div>
           </td>
@@ -109,7 +109,7 @@ export const PatientsTableBody = ({ patients, loading, error, search }: Props) =
             <td className={`px-6 py-3 text-sm text-slate-600 ${patient.status === 'CRITICAL' ? 'border-s-[3px] border-s-red-700' : 'border-s-[3px] border-s-transparent'}`}>
               {patient.patientCode}
             </td>
-            <td className="px-6 py-3 font-semibold text-clinic-text max-w-xs [overflow-wrap:anywhere]">
+            <td className="px-6 py-3 font-semibold text-clinic-text max-w-xs break-words">
               {patient.name}
             </td>
             <td className="px-6 py-4 text-clinic-text/70">{patient.age}</td>
