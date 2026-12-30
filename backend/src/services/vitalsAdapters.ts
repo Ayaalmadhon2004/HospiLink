@@ -45,6 +45,14 @@ const setBloodPressure = (values: MetricValues, raw: unknown): void => {
   setMetric(values, 'diastolicBP', m[2]);
 };
 
+const MAX_READINGS = 100;
+
+// Each reading costs several queries: one message must not be able to queue thousands of them.
+const capped = (readings: IncomingReading[]): IncomingReading[] => {
+  if (readings.length > MAX_READINGS) throw new IngestParseError(`Send at most ${MAX_READINGS} patients per message`);
+  return readings;
+};
+
 // Several observations for the same patient in one message become ONE reading.
 const merge = (readings: IncomingReading[]): IncomingReading[] => {
   const byPatient = new Map<string, IncomingReading>();
@@ -87,7 +95,7 @@ export const parseHl7 = (body: unknown): IncomingReading[] => {
     }
   }
   if (readings.length === 0) throw new IngestParseError('No PID segment found');
-  return merge(readings);
+  return capped(merge(readings));
 };
 
 // ---- FHIR R4: Observation, or Bundle of Observations ----
@@ -127,7 +135,7 @@ export const parseFhir = (body: unknown): IncomingReading[] => {
     const observedAt = o.effectiveDateTime ? new Date(o.effectiveDateTime) : undefined;
     readings.push({ patientCode, values, observedAt: observedAt && !Number.isNaN(observedAt.getTime()) ? observedAt : undefined });
   }
-  return merge(readings);
+  return capped(merge(readings));
 };
 
 // ---- Generic JSON (device gateways, MQTT bridges): { patientCode, heartRate, ..., observedAt? } or { readings: [...] } ----

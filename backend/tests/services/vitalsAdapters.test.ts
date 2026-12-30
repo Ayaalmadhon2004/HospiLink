@@ -1,3 +1,4 @@
+import { ADAPTERS } from '../../src/services/vitalsAdapters';
 import { parseHl7, parseFhir, parseJson, IngestParseError } from '../../src/services/vitalsAdapters';
 
 const HL7 = [
@@ -54,5 +55,17 @@ describe('vitalsAdapters', () => {
     expect(parseJson({ readings: [{ patientCode: 'A', heartRate: 70 }, { patientCode: 'B', heartRate: 71 }] })).toHaveLength(2);
     expect(() => parseJson({ heartRate: 70 })).toThrow(/patientCode/);
     expect(() => parseJson({ readings: [] })).toThrow(IngestParseError);
+  });
+});
+
+describe('batch size cap', () => {
+  it('refuses an HL7 message with more than 100 patients', () => {
+    const pids = Array.from({ length: 101 }, (_, i) => `PID|1||PT-${i}`).join('\r');
+    expect(() => ADAPTERS.hl7(`MSH|^~\\&|a|b|c|d|20260101||ORU^R01|1|P|2.5\r${pids}`)).toThrow('at most 100');
+  });
+
+  it('refuses a FHIR bundle with more than 100 patients', () => {
+    const entry = Array.from({ length: 101 }, (_, i) => ({ resource: { resourceType: 'Observation', subject: { reference: `Patient/PT-${i}` } } }));
+    expect(() => ADAPTERS.fhir({ resourceType: 'Bundle', entry })).toThrow('at most 100');
   });
 });
