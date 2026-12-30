@@ -472,7 +472,6 @@
       "assignBed": "تخصيص سرير (اختياري)",
       "loadingBeds": "جارٍ تحميل الأسرّة المتاحة...",
       "noBeds": "لا توجد أسرّة متاحة",
-      "noBedsForDepartment": "لا توجد أسرّة متاحة في هذا القسم",
       "availableBeds": "الأسرّة المتاحة",
       "bedInWard": "السرير {{bed}} في {{ward}}",
       "bed": "السرير {{bed}}",

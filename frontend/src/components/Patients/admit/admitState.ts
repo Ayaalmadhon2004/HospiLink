@@ -1,6 +1,7 @@
 export const DEPARTMENTS = [
   'Cardiology',
   'Emergency',
+  'ICU',
   'Pediatrics',
   'Surgery',
   'Maternity',
@@ -117,3 +118,11 @@ export const groupBedsByWard = (beds: readonly AvailableBed[], fallbackWard: str
     (groups[ward] ??= []).push(bed);
     return groups;
   }, {});
+
+/** Beds whose ward is named after the chosen department come first; the others stay selectable. */
+export const sortBedsForDepartment = (beds: readonly AvailableBed[], department: string): AvailableBed[] => {
+  if (!department) return [...beds];
+  const wanted = department.toLowerCase();
+  const rank = (bed: AvailableBed): number => ((bed.ward?.name || bed.wardName || '').toLowerCase().includes(wanted) ? 0 : 1);
+  return [...beds].sort((a, b) => rank(a) - rank(b));
+};

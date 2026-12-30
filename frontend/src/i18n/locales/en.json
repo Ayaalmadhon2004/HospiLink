@@ -472,7 +472,6 @@
       "assignBed": "Assign Bed (Optional)",
       "loadingBeds": "Loading available beds...",
       "noBeds": "No available beds found",
-      "noBedsForDepartment": "No available beds found for this department",
       "availableBeds": "Available beds",
       "bedInWard": "Bed {{bed}} in {{ward}}",
       "bed": "Bed {{bed}}",
