@@ -1025,6 +1025,7 @@
       "notesPlaceholder": "Optional notes...",
       "save": "Save Vitals",
       "empty": "No vitals recorded for this patient",
+      "nothingMeasured": "Enter at least one measurement.",
       "recordFirst": "Record first vitals",
       "chartHeartRate": "Heart Rate (bpm)",
       "chartBP": "Blood Pressure (mmHg)",

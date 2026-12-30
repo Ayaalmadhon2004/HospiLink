@@ -72,6 +72,7 @@ describe('vitals', () => {
     expect(recordVitalsSchema.safeParse({ patientId: U1, spO2: 150 }).success).toBe(false);
     expect(recordVitalsSchema.safeParse({ patientId: U1, heartRate: 'abc' }).success).toBe(false);
     expect(recordVitalsSchema.safeParse({ heartRate: 80 }).success).toBe(false);
+    expect(recordVitalsSchema.safeParse({ patientId: U1, notes: 'nothing measured' }).success).toBe(false);
   });
   it('update cannot change patientId', () => {
     expect(updateVitalsSchema.parse({ patientId: U1, heartRate: 70 })).toEqual({ heartRate: 70 });

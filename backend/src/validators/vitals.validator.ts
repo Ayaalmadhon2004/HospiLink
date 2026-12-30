@@ -13,7 +13,12 @@ const metrics = {
   notes: z.string().trim().max(2000).nullable().optional(),
 };
 
-export const recordVitalsSchema = z.object({ patientId: idSchema, ...metrics });
+const MEASURED = ['heartRate', 'systolicBP', 'diastolicBP', 'spO2', 'temperature', 'respiratoryRate'] as const;
+
+export const recordVitalsSchema = z
+  .object({ patientId: idSchema, ...metrics })
+  // An entry with nothing measured would show up as the patient's latest (blank) reading.
+  .refine((v) => MEASURED.some((key) => v[key] !== undefined && v[key] !== null), { message: 'Enter at least one measurement', path: ['vitals'] });
 
 // recordedBy / isCritical / alertType / patientId are server-controlled and stripped.
 export const updateVitalsSchema = z.object(metrics);
