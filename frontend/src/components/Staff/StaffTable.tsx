@@ -13,7 +13,7 @@ interface Props {
 export const StaffTable = ({ staff: filteredStaff, canManage, onEdit, onDelete }: Props) => {
   const { t } = useTranslation();
   return (
-    <div className="bg-white rounded-xl shadow-sm border overflow-hidden hidden md:block" data-testid="staff-table">
+    <div className="relative bg-white rounded-xl shadow-sm border overflow-x-auto hidden md:block" data-testid="staff-table">
       <table className="w-full">
         <thead className="bg-gray-50 border-b">
           <tr>

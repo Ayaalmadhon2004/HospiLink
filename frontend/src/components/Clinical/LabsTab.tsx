@@ -62,7 +62,8 @@ export const LabsTab = ({ patientId }: { patientId: string }) => {
                 <time dateTime={o.orderedAt}>{formatDateTime(o.orderedAt)}</time>
               </div>
               {o.results.length > 0 && (
-                <table className="mt-2 w-full text-sm">
+                <div className="mt-2 overflow-x-auto">
+                <table className="w-full text-sm">
                   <thead><tr className="text-start text-xs text-gray-500">
                     <th scope="col" className="text-start">{t('clinical.labs.fields.analyte')}</th>
                     <th scope="col" className="text-start">{t('clinical.labs.fields.value')}</th>
@@ -80,6 +81,7 @@ export const LabsTab = ({ patientId }: { patientId: string }) => {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
               {o.status === 'ORDERED' && (
                 <div className="mt-2 flex gap-3 text-sm">
