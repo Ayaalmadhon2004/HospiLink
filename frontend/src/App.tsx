@@ -31,6 +31,7 @@ const InvoiceDetailPage = lazy(() => import('./pages/InvoiceDetailPage').then(m 
 const UsersPage = lazy(() => import('./pages/UsersPage').then(m => ({ default: m.UsersPage })));
 const AuditLogsPage = lazy(() => import('./pages/AuditLogsPage').then(m => ({ default: m.AuditLogsPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
 function App() {
   const { t } = useTranslation();
@@ -73,13 +74,12 @@ function App() {
           <Route path="/users" element={<PrivateRoute allowedRoles={ROUTE_ROLES['/users']}><UsersPage /></PrivateRoute>} />
           <Route path="/audit-logs" element={<PrivateRoute allowedRoles={ROUTE_ROLES['/audit-logs']}><AuditLogsPage /></PrivateRoute>} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
 
         {/* Full-page patient screens (own header, no sidebar) */}
         <Route path="/patients/:id" element={<PrivateRoute allowedRoles={ROUTE_ROLES['/patients']}><PatientDetailPage /></PrivateRoute>} />
         <Route path="/patients/:id/edit" element={<PrivateRoute allowedRoles={ROUTE_ROLES['/patients']}><EditPatientPage /></PrivateRoute>} />
-
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </Suspense>
     </ErrorBoundary>
