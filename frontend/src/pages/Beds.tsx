@@ -30,7 +30,7 @@ const Beds = () => {
 
   // ✅ Shared CRUD hooks
   const { can } = useAuthPermissions();
-  const { confirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } = useOptimisticDelete<BedWithDetails>({
+  const { confirmDelete, setConfirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } = useOptimisticDelete<BedWithDetails>({
     queryKey: ['beds'],
     deleteFn: (id: string) => apiDelete(`/beds/${id}`),
     getItemId: (bed) => bed.id,
@@ -72,7 +72,7 @@ const Beds = () => {
         isOpen={!!confirmDelete}
         name={confirmDelete?.name || ''}
         itemType={t('beds.itemType')}
-        onCancel={() => {}}
+        onCancel={() => setConfirmDelete(null)}
         onConfirm={handleConfirmDelete}
         isLoading={isDeleting}
       />

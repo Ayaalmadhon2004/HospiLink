@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { createAppointment, updateAppointment } from '../services/appointmentsService';
 import type { Appointment } from '../services/appointmentsService';
 import { apiGet } from '../services/api';
-import { extractList, getResponseData } from '../types/api';
+import { extractList, getErrorMessage } from '../types/api';
 
 export interface AppointmentPatient {
   id: string;
@@ -43,8 +43,12 @@ interface CreateAppointmentData {
 const SLOT_LENGTH = 16; // "YYYY-MM-DDTHH:mm", the value format of <input type="datetime-local">
 const DEFAULT_LEAD_MINUTES = 30;
 
+/** The input works in the browser's local time; `toISOString()` alone would show (and then save) UTC. */
+export const toLocalInput = (date: Date): string =>
+  new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, SLOT_LENGTH);
+
 /** A new appointment starts half an hour from now unless the user picks another time. */
-const defaultSlot = (): string => new Date(Date.now() + DEFAULT_LEAD_MINUTES * 60_000).toISOString().slice(0, SLOT_LENGTH);
+const defaultSlot = (): string => toLocalInput(new Date(Date.now() + DEFAULT_LEAD_MINUTES * 60_000));
 
 /** State, lookups and submit handler of the new/edit appointment form. */
 export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: AppointmentFormOptions) => {
@@ -61,7 +65,7 @@ export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: A
 
   const [doctorId, setDoctorId] = useState(editingAppointment?.doctorId ?? '');
   const [scheduledAt, setScheduledAt] = useState(() =>
-    editingAppointment?.scheduledAt ? new Date(editingAppointment.scheduledAt).toISOString().slice(0, SLOT_LENGTH) : defaultSlot(),
+    editingAppointment?.scheduledAt ? toLocalInput(new Date(editingAppointment.scheduledAt)) : defaultSlot(),
   );
   const [type, setType] = useState(editingAppointment?.type || 'CONSULTATION');
   const [department, setDepartment] = useState(editingAppointment?.department || 'General');
@@ -178,7 +182,7 @@ export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: A
       onSuccess();
       onClose();
     } catch (err: unknown) {
-      toast.error(getResponseData(err)?.message || t('appointments.modal.saveFailed'));
+      toast.error(getErrorMessage(err, t('appointments.modal.saveFailed')));
     } finally {
       setLoading(false);
     }

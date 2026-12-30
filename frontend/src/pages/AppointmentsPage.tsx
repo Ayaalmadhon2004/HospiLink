@@ -23,7 +23,7 @@ export const AppointmentsPage = () => {
   const [selectedType, setSelectedType] = useState('');
 
   // Shared CRUD hooks
-  const { confirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } = useOptimisticDelete<Appointment>({
+  const { confirmDelete, setConfirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } = useOptimisticDelete<Appointment>({
     queryKey: ['appointments'],
     deleteFn: (id: string) => apiDelete(`/appointments/${id}`),
     getItemId: (apt) => apt.id,
@@ -57,7 +57,7 @@ export const AppointmentsPage = () => {
         isOpen={!!confirmDelete}
         name={confirmDelete?.name || ''}
         itemType={t('appointments.itemType')}
-        onCancel={() => {}}
+        onCancel={() => setConfirmDelete(null)}
         onConfirm={handleConfirmDelete}
         isLoading={isDeleting}
       />
