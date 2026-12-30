@@ -10,9 +10,9 @@ interface AlertsPanelProps {
 
 const ALERT_COLORS: Record<string, string> = {
   HEART_RATE_HIGH: 'text-red-600',
-  HEART_RATE_LOW: 'text-orange-600',
+  HEART_RATE_LOW: 'text-orange-700',
   BP_SYSTOLIC_HIGH: 'text-red-600',
-  BP_SYSTOLIC_LOW: 'text-orange-600',
+  BP_SYSTOLIC_LOW: 'text-orange-700',
   SPO2_LOW: 'text-purple-600',
   TEMPERATURE_HIGH: 'text-red-600',
   TEMPERATURE_LOW: 'text-blue-600',
@@ -30,10 +30,10 @@ export const AlertsPanel = ({ alerts }: AlertsPanelProps) => {
         role="status"
         aria-live="polite"
       >
-        <div className="text-green-600 font-medium flex items-center justify-center gap-2">
+        <div className="text-green-800 font-medium flex items-center justify-center gap-2">
           <span className="text-lg" aria-hidden="true">✅</span> {t('vitals.allNormal')}
         </div>
-        <div className="text-green-500/60 text-sm mt-1">{t('vitals.noAlerts')}</div>
+        <div className="text-green-800 text-sm mt-1">{t('vitals.noAlerts')}</div>
       </div>
     );
   }
@@ -44,7 +44,7 @@ export const AlertsPanel = ({ alerts }: AlertsPanelProps) => {
         <AlertTriangle size={20} className="text-red-600" aria-hidden="true" />
         {t('vitals.criticalAlerts')}
         <span
-          className="bg-red-100 text-red-600 px-2 py-0.5 rounded-md text-sm"
+          className="bg-red-100 text-red-800 px-2 py-0.5 rounded-md text-sm"
           aria-label={t('vitals.criticalAlertsCount', { count: alerts.length })}
         >
           {alerts.length}
@@ -92,7 +92,7 @@ export const AlertsPanel = ({ alerts }: AlertsPanelProps) => {
               </div>
             </div>
 
-            <div className="flex items-center gap-1 text-xs text-red-400 whitespace-nowrap">
+            <div className="flex items-center gap-1 text-xs text-red-700 whitespace-nowrap">
               <Clock size={14} aria-hidden="true" />
               <time dateTime={alert.recordedAt}>
                 {formatTime(alert.recordedAt, { timeStyle: 'medium' })}

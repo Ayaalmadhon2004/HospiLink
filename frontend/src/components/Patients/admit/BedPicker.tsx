@@ -32,7 +32,7 @@ export const BedPicker = ({ state, onSelect, onClear }: BedPickerProps) => {
           {t('patients.admitModal.loadingBeds')}
         </div>
       ) : bedsError ? (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-600 flex items-center gap-2" role="alert">
+        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center gap-2" role="alert">
           <AlertCircle size={16} aria-hidden="true" />
           {bedsError}
         </div>
@@ -69,7 +69,7 @@ export const BedPicker = ({ state, onSelect, onClear }: BedPickerProps) => {
                     />
                     <div className="flex-1">
                       <span className="text-sm font-medium text-clinic-text">{t('patients.admitModal.bed', { bed: bed.bedNumber })}</span>
-                      <span className="text-xs text-green-600 ms-2 bg-green-50 px-2 py-0.5 rounded-md">
+                      <span className="text-xs text-green-800 ms-2 bg-green-50 px-2 py-0.5 rounded-md">
                         {t('patients.admitModal.available')}
                       </span>
                     </div>

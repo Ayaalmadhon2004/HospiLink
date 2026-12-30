@@ -50,7 +50,7 @@ export const StaffTable = ({ staff: filteredStaff, canManage, onEdit, onDelete }
               <td className="px-6 py-4 text-gray-600">{t(`staff.roles.${member.role}`, { defaultValue: member.role })}</td>
               <td className="px-6 py-4 text-gray-600">{t(`departments.${member.department}`, { defaultValue: member.department })}</td>
               <td className="px-6 py-4">
-                <span className={`px-2 py-1 rounded-md text-xs font-medium ${member.isActive ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500'}`}>
+                <span className={`px-2 py-1 rounded-md text-xs font-medium ${member.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'}`}>
                   {member.isActive ? t('staff.status.ACTIVE') : t('staff.status.INACTIVE')}
                 </span>
               </td>

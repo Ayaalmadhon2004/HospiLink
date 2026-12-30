@@ -39,7 +39,7 @@ export const PatientDetailPage = () => {
   if (error || !patient) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-clinic-bg">
-        <div className="bg-red-50 text-red-600 px-6 py-4 rounded-xl">
+        <div className="bg-red-50 text-red-700 px-6 py-4 rounded-xl">
           {error || t('patientDetail.notFound')}
           <button onClick={() => navigate('/dashboard')} className="block mt-4 text-hospital-navy hover:underline">
             {t('patientDetail.backToDashboard')}
@@ -113,7 +113,7 @@ export const PatientDetailPage = () => {
           {patient.status !== 'DISCHARGED' && can('patients:discharge') && (
             <button
               onClick={() => setShowDischargeModal(true)}
-              className="bg-red-50 text-red-600 border border-red-200 px-6 py-3 rounded-xl hover:bg-red-100 transition flex items-center gap-2"
+              className="bg-red-50 text-red-700 border border-red-200 px-6 py-3 rounded-xl hover:bg-red-100 transition flex items-center gap-2"
             >
               <LogOut size={18} aria-hidden="true" />
               {t('patientDetail.discharge')}

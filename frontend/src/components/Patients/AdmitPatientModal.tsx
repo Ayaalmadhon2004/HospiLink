@@ -51,18 +51,18 @@ export const AdmitPatientModal = ({ isOpen, onClose, onAdd }: AdmitPatientModalP
 
         <form onSubmit={submit} className="p-6 space-y-4" noValidate>
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm" role="alert" aria-live="assertive">
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm" role="alert" aria-live="assertive">
               <div className="flex items-center gap-2 mb-1">
                 <AlertCircle size={16} aria-hidden="true" />
                 <span className="font-medium">{error}</span>
               </div>
-              {errorDetails && <p className="text-xs text-red-400 ms-6">{errorDetails}</p>}
+              {errorDetails && <p className="text-xs text-red-700 ms-6">{errorDetails}</p>}
             </div>
           )}
 
           {success && (
             <div
-              className="bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-xl text-sm flex items-center gap-2"
+              className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2"
               role="status"
               aria-live="polite"
             >
