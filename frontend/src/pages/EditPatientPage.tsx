@@ -9,11 +9,13 @@ import { useAuthPermissions } from '../hooks/useAuthPermissions';
 import { getErrorMessage } from '../types/api';
 import { isPhysician } from '../utils/staffRoles';
 import { ArrowLeft, Save, User } from 'lucide-react';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const STATUSES = ['STABLE', 'OBSERVATION', 'CRITICAL', 'DISCHARGED'] as const;
 
 export const EditPatientPage = () => {
   const { t } = useTranslation();
+  useDocumentTitle(t('editPatient.title'));
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { can } = useAuthPermissions();
