@@ -49,12 +49,12 @@ For a cron job (shift/appointment reminders) call `notify` directly with `hospit
 | Incident resolved (`PUT /incidents/:id` or `/status`)       | INCIDENT    | same                                                    | `/incidents`    |
 | Dispatch call created (`dispatch`)                          | DISPATCH    | DISPATCHER + ADMIN except actor                         | `/dispatch`     |
 | Unit assigned to call                                       | DISPATCH    | same                                                    | `/dispatch`     |
-| Appointment created / schedule, status, doctor or room changed / cancelled (`appointments`) | APPOINTMENT | the doctor concerned (Staff -> User matched by email), except actor | `/appointments` |
+| Appointment created / schedule, status, doctor or room changed / cancelled (`appointments`) | APPOINTMENT | the doctor concerned (`Staff.userId`), except actor | `/appointments` |
 | `POST /api/notifications/broadcast` (ADMIN)                 | SYSTEM      | everyone in the admin's hospital, or one `role`         | optional        |
 
 Notes:
-- `Appointment.doctorId` references `Staff`; the login `User` is found by the shared email. A doctor
-  without a login is silently skipped.
+- `Appointment.doctorId` references `Staff`; the login `User` is `Staff.userId` (emails are never matched at runtime).
+  A doctor without a login is logged and skipped.
 - Scheduled reminders (`services/reminders.service.ts`): shifts (type `SHIFT`, link `/staff?shift=<id>`) and non-cancelled
   appointments (type `APPOINTMENT`, link `/appointments?reminder=<id>-<scheduledAt ms>`) that start within the next
   30 minutes. The recipient is the Staff member's login (`Staff.userId`; no login => skipped). There is **no in-process

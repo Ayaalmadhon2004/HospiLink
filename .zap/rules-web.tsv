@@ -13,5 +13,5 @@
 10049	IGNORE	Storable/cacheable content on the SPA: hashed /assets/* are intentionally immutable-cacheable; index.html is no-cache and the app shell holds no user data
 10096	IGNORE	Timestamp disclosure: the API returns ISO timestamps (createdAt etc.) by design
 10027	IGNORE	Suspicious comments: minified third-party bundles contain words like "TODO"/"select" (no secrets; gitleaks covers source)
-90004	IGNORE	Site isolation (Spectre): COOP/CORP are already set; the remaining sub-checks are about cross-origin resource policy of the SPA that loads Google Fonts on purpose
+90004	IGNORE	Site isolation (Spectre): COOP/CORP are already set; the remaining sub-checks are about cross-origin resource policy of the SPA
 10098	IGNORE	Cross-domain misconfiguration: Access-Control-Allow-Origin is reflected only for origins in CORS_ORIGINS (verified with a disallowed Origin in docs/SECURITY_SCANNING.md)

@@ -16,7 +16,7 @@ land in a browser cache.
 - `/api/*` requests (all data, auth, uploads of reports) always go to the network.
 - socket.io traffic (`/socket.io/*`) always goes to the network.
 - `/api/`, `/socket.io/` and `/uploads/` are also excluded from the navigation fallback.
-- Google Fonts (external origin) are not cached by the service worker.
+- Fonts are self-hosted (`@fontsource`), so only the `woff2` files of the build are cached; nothing is loaded from another origin.
 
 Offline, the shell loads but data requests fail and the app shows its normal error/login state.
 
@@ -28,14 +28,14 @@ file `sw.js` is regenerated on every build.
 
 ## Deploy notes
 
-- Vercel: the existing SPA rewrite (`/(.*)` -> `/index.html`) and headers in `frontend/vercel.json` are unchanged.
-  `sw.js` and `manifest.webmanifest` are static files and are served before the rewrite.
+- Vercel: the SPA rewrite in `frontend/vercel.json` skips `/assets/` and any path with a dot, so `sw.js` and
+  `manifest.webmanifest` are served as the static files they are, with `Cache-Control: no-cache`.
 - nginx (`frontend/nginx.conf`): `/` is served with `Cache-Control: no-cache`, so `sw.js` is always revalidated.
-- No backend, CORS, helmet or CSP changes are needed (the service worker is same-origin and makes no new cross-origin requests).
+- The CSP allows it with `worker-src 'self'` and `manifest-src 'self'`; no backend, CORS or helmet changes are needed.
 
 ## Icons and manifest
 
-The mark is a white medical cross with a teal (`#14b8a6`) heartbeat line on the app brand colour `#0b3c34` (same as
+The mark uses white and light blue (`#8ab4ee`) on the app's ink-blue brand colour `#1d4e89` (same as
 `theme-color` in `index.html`). The vector source is `frontend/public/icons/logo.svg` (also served as `favicon.svg`).
 
 PNGs in `frontend/public/icons/` are generated, not hand drawn: `cd frontend && npm run icons`
