@@ -9,7 +9,7 @@ import { PAYMENT_METHODS, type Invoice, type PaymentMethod } from '../../types/b
 interface Props {
   invoice: Invoice;
   busy: boolean;
-  run: (action: () => Promise<unknown>) => Promise<unknown>;
+  run: (action: () => Promise<unknown>) => Promise<boolean>;
 }
 
 export const PaymentsPanel = ({ invoice, busy, run }: Props) => {
@@ -27,8 +27,9 @@ export const PaymentsPanel = ({ invoice, busy, run }: Props) => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!valid) return;
-    await run(() => recordPayment(invoice.id, { amountMinor: minor, method, reference: reference.trim() || undefined }));
-    setAmount(''); setReference('');
+    if (await run(() => recordPayment(invoice.id, { amountMinor: minor, method, reference: reference.trim() || undefined }))) {
+      setAmount(''); setReference('');
+    }
   };
 
   return (
