@@ -347,6 +347,14 @@
       "description": "الوصف",
       "descriptionPlaceholder": "صف الحادثة بالتفصيل..."
     },
+    "dispatchCall": {
+      "type": "نوع النداء",
+      "typePlaceholder": "مثال: توقف قلب",
+      "location": "الموقع",
+      "locationPlaceholder": "الشارع أو المبنى أو معلم قريب",
+      "priority": "الأولوية",
+      "notes": "ملاحظات"
+    },
     "ward": {
       "name": "اسم القسم",
       "namePlaceholder": "مثال: القلبية",
@@ -833,6 +841,18 @@
       "eta": "الوصول المتوقع",
       "status": "الحالة",
       "actions": "إجراءات"
+    },
+    "calls": {
+      "new": "نداء جديد",
+      "modalTitle": "نداء إسعاف",
+      "create": "إنشاء النداء",
+      "creating": "جارٍ الإنشاء...",
+      "waiting": "النداءات المنتظرة",
+      "hint": "عيّن النداء من قائمة إجراءات أي وحدة متاحة.",
+      "none": "لا توجد نداءات منتظرة",
+      "cancel": "إلغاء النداء",
+      "cancelled": "تم إلغاء النداء",
+      "loadError": "تعذّر تحميل النداءات المنتظرة"
     },
     "unitTypes": {
       "AMBULANCE": "سيارة إسعاف",

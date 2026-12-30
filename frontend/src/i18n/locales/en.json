@@ -347,6 +347,14 @@
       "description": "Description",
       "descriptionPlaceholder": "Describe the incident in detail..."
     },
+    "dispatchCall": {
+      "type": "Call type",
+      "typePlaceholder": "e.g. Cardiac arrest",
+      "location": "Location",
+      "locationPlaceholder": "Street, building or landmark",
+      "priority": "Priority",
+      "notes": "Notes"
+    },
     "ward": {
       "name": "Ward name",
       "namePlaceholder": "e.g. Cardiology",
@@ -801,6 +809,18 @@
       "eta": "ETA",
       "status": "STATUS",
       "actions": "Actions"
+    },
+    "calls": {
+      "new": "New call",
+      "modalTitle": "Dispatch Call",
+      "create": "Create call",
+      "creating": "Creating...",
+      "waiting": "Waiting calls",
+      "hint": "Assign a call from the actions menu of an available unit.",
+      "none": "No calls are waiting",
+      "cancel": "Cancel call",
+      "cancelled": "Call cancelled",
+      "loadError": "Could not load the waiting calls"
     },
     "unitTypes": {
       "AMBULANCE": "Ambulance",
