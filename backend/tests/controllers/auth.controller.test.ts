@@ -403,6 +403,20 @@ describe('auth.controller', () => {
   });
 
   describe('updatePassword', () => {
+    it('kills outstanding password reset links', async () => {
+      const hashed = await bcrypt.hash('real-password', 4);
+      prismaMock.user.findUnique.mockResolvedValue({ id: 'u1', email: 'a@a.com', role: 'DOCTOR', password: hashed } as any);
+      const req = mockRequest({
+        user: { id: 'u1', email: 'a@a.com', role: 'DOCTOR', hospitalId: 'hosp-1' },
+        body: { currentPassword: 'real-password', newPassword: 'newpass123' },
+      });
+      await updatePassword(req, mockResponse());
+      expect(prismaMock.authToken.updateMany).toHaveBeenCalledWith({
+        where: { userId: 'u1', type: 'PASSWORD_RESET', usedAt: null },
+        data: { usedAt: expect.any(Date) },
+      });
+    });
+
     it('يرفض لو الباسورد الحالي غلط', async () => {
       const hashed = await bcrypt.hash('real-password', 4);
       const req = mockRequest({

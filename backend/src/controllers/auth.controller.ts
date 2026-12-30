@@ -397,6 +397,8 @@ export const updatePassword = async (req: Request, res: Response) => {
       data: { password: hashedPassword, passwordChangedAt: new Date() },
     });
     disconnectUser(userId);
+    // A reset link requested before this change must not be able to undo it.
+    await prisma.authToken.updateMany({ where: { userId, type: 'PASSWORD_RESET', usedAt: null }, data: { usedAt: new Date() } });
 
     // Keep this device signed in with a fresh token.
     const ttl = isRememberedSession(req) ? SESSION_TTL.remember : SESSION_TTL.default;
