@@ -7,6 +7,7 @@ import { getStaff } from '../services/staffService';
 import { DEPARTMENTS, GENDERS } from '../components/Patients/admit/admitState';
 import { useAuthPermissions } from '../hooks/useAuthPermissions';
 import { getErrorMessage } from '../types/api';
+import { isPhysician } from '../utils/staffRoles';
 import { ArrowLeft, Save, User } from 'lucide-react';
 
 const STATUSES = ['STABLE', 'OBSERVATION', 'CRITICAL', 'DISCHARGED'] as const;
@@ -59,8 +60,8 @@ export const EditPatientPage = () => {
 
   useEffect(() => {
     // The form stays usable without the list; the physician already assigned is kept.
-    getStaff({ role: 'DOCTOR' })
-      .then((res) => setDoctors(res.data ?? []))
+    getStaff()
+      .then((res) => setDoctors((res.data ?? []).filter((s) => isPhysician(s.role))))
       .catch(() => setDoctors([]));
   }, []);
 
