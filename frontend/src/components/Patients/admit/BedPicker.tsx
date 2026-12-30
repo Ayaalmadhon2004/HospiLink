@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Bed, Loader2 } from 'lucide-react';
-import { groupBedsByWard, type AdmitState } from './admitState';
+import { groupBedsByWard, sortBedsForDepartment, type AdmitState } from './admitState';
 
 interface BedPickerProps {
   state: AdmitState;
@@ -14,7 +14,10 @@ export const BedPicker = ({ state, onSelect, onClear }: BedPickerProps) => {
   const { t } = useTranslation();
   const { availableBeds, bedsLoading, bedsError, submitting, formData } = state;
   const generalWard = t('patients.admitModal.generalWard');
-  const bedsByWard = useMemo(() => groupBedsByWard(availableBeds, generalWard), [availableBeds, generalWard]);
+  const bedsByWard = useMemo(
+    () => groupBedsByWard(sortBedsForDepartment(availableBeds, formData.department), generalWard),
+    [availableBeds, formData.department, generalWard],
+  );
 
   return (
     <fieldset>
@@ -35,7 +38,7 @@ export const BedPicker = ({ state, onSelect, onClear }: BedPickerProps) => {
         </div>
       ) : availableBeds.length === 0 ? (
         <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-clinic-text/70">
-          {formData.department ? t('patients.admitModal.noBedsForDepartment') : t('patients.admitModal.noBeds')}
+          {t('patients.admitModal.noBeds')}
         </div>
       ) : (
         <div
