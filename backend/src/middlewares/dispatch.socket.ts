@@ -4,6 +4,7 @@ import type { UnitStatus } from '@prisma/client';
 import { hasRole, socketHospitalId } from './socket.auth';
 import { dispatchRoom, unitRoom } from '../utils/tenant';
 import logger from '../config/logger';
+import { updateUnitStatusTx } from '../services/dispatchLifecycle';
 
 const isDev = process.env.NODE_ENV !== 'production';
 const log = (...args: unknown[]) => {
@@ -62,16 +63,16 @@ export const attachDispatchEvents = (socket: Socket) => {
 
     try {
       const unitId = d.unitId;
-      const { count } = await prisma.dispatchUnit.updateMany({
-        where: { id: unitId, hospitalId },
-        data: {
-          lat: d.lat,
-          lng: d.lng,
-          status: d.status as UnitStatus | undefined,
-          lastUpdated: new Date(),
-        },
-      });
-      if (count === 0) return; // not a unit of this hospital
+      if (d.status === undefined) {
+        const { count } = await prisma.dispatchUnit.updateMany({
+          where: { id: unitId, hospitalId },
+          data: { lat: d.lat, lng: d.lng, lastUpdated: new Date() },
+        });
+        if (count === 0) return; // not a unit of this hospital
+      } else {
+        // Same transaction as PUT /units/:id/status, so EN_ROUTE / ON_SCENE also reach the unit's call.
+        await updateUnitStatusTx(unitId, hospitalId, { status: d.status as UnitStatus, lat: d.lat, lng: d.lng });
+      }
       // Tracking: everyone in the dispatch room and the ones following this unit see the new position.
       socket
         .to(dispatchRoom(hospitalId))
