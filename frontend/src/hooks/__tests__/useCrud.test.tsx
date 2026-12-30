@@ -88,6 +88,10 @@ describe('useOptimisticDelete', () => {
 
     act(() => result.current.handleConfirmDelete());
     await waitFor(() => expect(client.getQueryData<Item[]>(KEY)).toEqual([initial[1]]));
+    // Not yet confirmed by the server: nothing may claim it was deleted.
+    expect(toast.success).not.toHaveBeenCalled();
+    d.resolve();
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Item deleted'));
     expect(result.current.confirmDelete).toBeNull();
     d.resolve();
   });
