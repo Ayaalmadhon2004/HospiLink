@@ -3,7 +3,8 @@
 `.github/workflows/zap-baseline.yml` (manual + Mondays 03:17 UTC) starts the API (production mode, seeded throwaway Postgres 16)
 and the built frontend, then runs the **passive** `zap-baseline.py` from the pinned image `ghcr.io/zaproxy/zaproxy:2.16.1`
 against both. Reports (`api.html/json`, `web.html/json`) are uploaded as the `zap-reports` artifact. `.zap/rules.tsv` escalates the
-header rules we fixed to FAIL (a regression fails the run) and lists the justified ignores. `.zap/serve-frontend.mjs` serves
+header rules we fixed to FAIL (a regression fails the run) and lists the justified ignores. The frontend scan uses `.zap/rules-web.tsv`, where
+rule 10055 (CSP) is only a warning; `.zap/check-csp.mjs` (also run by CI) asserts that `script-src`, `default-src` and the other sensitive directives stay strict. `.zap/serve-frontend.mjs` serves
 `frontend/dist` with the headers from `frontend/vercel.json` (vite preview ignores that file).
 
 The baseline is passive (spider + passive rules, no attacks) and unauthenticated: it sees headers and public routes, not
@@ -25,7 +26,7 @@ cd .. && mkdir -p zap-out && chmod 777 zap-out
 docker run --rm --network host -v "$PWD/.zap:/zap/wrk/.zap:ro" -v "$PWD/zap-out:/zap/wrk:rw" \
   ghcr.io/zaproxy/zaproxy:2.16.1 zap-baseline.py -t http://localhost:5000/api/health -c .zap/rules.tsv -r api.html -I
 docker run --rm --network host -v "$PWD/.zap:/zap/wrk/.zap:ro" -v "$PWD/zap-out:/zap/wrk:rw" \
-  ghcr.io/zaproxy/zaproxy:2.16.1 zap-baseline.py -t http://localhost:4173/ -c .zap/rules.tsv -r web.html -I
+  ghcr.io/zaproxy/zaproxy:2.16.1 zap-baseline.py -t http://localhost:4173/ -c .zap/rules-web.tsv -r web.html -I
 ```
 
 Without Docker, the equivalent manual header check (what was done for the first review) is:
@@ -35,7 +36,9 @@ Without Docker, the equivalent manual header check (what was done for the first 
 ## First review (manual baseline, no ZAP run)
 
 The authoring sandbox had no Docker daemon, so the first review was a manual curl baseline of the same checks, not a ZAP run.
-The workflow has not been executed yet: run it once from the Actions tab and triage its output against this table.
+The weekly workflow has run since then and **fails** on rule 10055: (1) the frontend's `style-src 'unsafe-inline'` (handled by `rules-web.tsv` above);
+(2) still open: the API's 404 pages for paths outside `/api` (`/robots.txt`, `/sitemap.xml`) are written by Express' default handler, which replaces the
+CSP with `default-src 'none'` and so drops `frame-ancestors` and `form-action`. Fix: add a final catch-all 404 handler in `backend/src/server.ts`.
 
 | Finding | Severity | Status |
 |---|---|---|
@@ -51,7 +54,6 @@ The workflow has not been executed yet: run it once from the Actions tab and tri
 | `X-Powered-By`, stack traces, `.env`, TRACE | - | Verified absent |
 | Auth cookie `HttpOnly; Secure; SameSite=None` | - | OK (cross-site Vercel/Render, see `docs/AUTH_HARDENING_PLAN.md`) |
 
-Notes on the SPA CSP: `style-src 'unsafe-inline'` stays because charts/Tailwind/React set inline `style` attributes (ZAP flags it as
-a warning, not FAIL); scripts have no `unsafe-inline`/`unsafe-eval`. `connect-src` allows only the API host (`hospilink-1bfi.onrender.com`, `https` and `wss`); **when
+Notes on the SPA CSP: `style-src 'unsafe-inline'` stays because charts/Tailwind/React set inline `style` attributes and toasts inject a stylesheet; scripts have no `unsafe-inline`/`unsafe-eval`. `connect-src` allows only the API host (`hospilink-1bfi.onrender.com`, `https` and `wss`); **when
 the API moves to another host, change `connect-src` in `frontend/vercel.json`** (and `VITE_VITALS_ENDPOINT`'s origin, if used).
 `object-src 'self' blob:` is there because report files are opened as blob URLs in a new tab.
