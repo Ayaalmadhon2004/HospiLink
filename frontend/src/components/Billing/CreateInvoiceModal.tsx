@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { X } from 'lucide-react';
 import { Combobox } from '../Form/Combobox';
 import { apiGetAll } from '../../services/paginate';
@@ -15,6 +16,7 @@ export const CreateInvoiceModal = ({ onClose, onCreated }: { onClose: () => void
   const [includeDispensations, setInclude] = useState(true);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  useEscapeKey(onClose);
   const patients = useQuery({ queryKey: ['billing', 'patients'], queryFn: async () => (await apiGetAll<Patient>('/patients')).data });
 
   const submit = async (e: React.FormEvent) => {
