@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { AxiosError, type AxiosResponse } from 'axios';
 import i18n from '../i18n';
 import { toApiError } from './normalizeApiError';
@@ -17,8 +17,27 @@ describe('toApiError', () => {
     expect(toApiError(failure(413, 'EXPORT_TOO_LARGE', 'x')).message).toContain('10000');
   });
 
-  it('keeps the server detail for validation errors and conflicts', () => {
+  it('keeps the server detail for validation errors and conflicts', async () => {
+    await i18n.changeLanguage('en');
     expect(toApiError(failure(400, 'VALIDATION_ERROR', 'name is required')).message).toBe('name is required');
     expect(toApiError(failure(409, 'CONFLICT', 'Bed already taken')).message).toBe('Bed already taken');
+  });
+});
+
+describe('toApiError outside English', () => {
+  afterEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  it('leads a validation failure with the translated sentence and keeps the server detail', async () => {
+    await i18n.changeLanguage('ar');
+    const error = new AxiosError('Request failed');
+    error.response = {
+      status: 400,
+      data: { error: { code: 'VALIDATION_ERROR', message: 'body.age: age must be positive' } },
+    } as AxiosResponse;
+    const message = toApiError(error).message;
+    expect(message).toContain(i18n.t('errors.codes.VALIDATION_ERROR'));
+    expect(message).toContain('age must be positive');
   });
 });

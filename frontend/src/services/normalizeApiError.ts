@@ -56,6 +56,9 @@ export const toApiError = (error: unknown): ApiError => {
   }
   const preferServer = code !== undefined && DETAIL_CODES.has(code);
   const detail = serverMessage && readableValidation(serverMessage);
-  const text = preferServer ? detail || translated : translated || detail;
+  // Outside English the server text alone is unreadable for many users: lead with the translated sentence and
+  // keep the detail (bidi-isolated) so nobody loses which field or rule it was.
+  const both = i18n.language !== 'en' && translated && detail ? `${translated} (\u2068${detail}\u2069)` : detail || translated;
+  const text = preferServer ? both : translated || detail;
   return new ApiError(text || error.message, { code, status });
 };
