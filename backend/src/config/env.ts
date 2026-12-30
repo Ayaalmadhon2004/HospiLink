@@ -27,6 +27,11 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(1),
   /** Every frontend origin allowed by CORS and Socket.io (localhost, Vercel...). */
   CORS_ORIGINS: originsSchema,
+  /**
+   * Reverse proxies in front of the API (Render: 1). Rate limits key on the address that the last of them reports.
+   * Set 0 when clients connect directly, otherwise any client picks its own address with X-Forwarded-For.
+   */
+  TRUST_PROXY: z.preprocess((v) => (v === '' ? undefined : v), z.coerce.number().int().min(0).max(10).default(1)),
 });
 
 export type Env = z.infer<typeof envSchema>;

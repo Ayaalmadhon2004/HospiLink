@@ -37,3 +37,9 @@ describe('loadEnv', () => {
     expect(() => loadEnv(source as NodeJS.ProcessEnv)).toThrow(/Invalid environment configuration/);
   });
 });
+
+describe('TRUST_PROXY', () => {
+  it.each([[undefined, 1], ['', 1], ['0', 0], ['2', 2]])('%j -> %i', (value, expected) => {
+    expect(loadEnv({ ...base, TRUST_PROXY: value }).TRUST_PROXY).toBe(expected);
+  });
+});
