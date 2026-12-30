@@ -1,4 +1,5 @@
 // frontend/src/components/NotificationBell.tsx
+import { useEscape } from '../hooks/useEscape';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Bell, Check, Trash2, X, HeartPulse, AlertTriangle, Ambulance, CalendarClock, Clock, Info } from 'lucide-react';
 import { toast } from 'sonner';
@@ -45,6 +46,8 @@ export const NotificationBell = () => {
   );
   const { notifications, unreadCount, markAsRead, markAllAsRead, deleteNotification } = useNotifications(handleIncoming);
   const visible = filter === 'unread' ? notifications.filter((n) => !n.read) : notifications;
+
+  useEscape(useCallback(() => setOpen(false), []));
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {

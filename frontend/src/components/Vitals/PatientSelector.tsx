@@ -15,7 +15,7 @@ export const PatientSelector = ({ patients, selectedId, onSelect, formOpen, onTo
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
       <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center">
-        <div className="relative flex-1">
+        <div className="relative flex-1 min-w-0">
           <label htmlFor="patient-select" className="sr-only">
             {t('vitals.page.selectPatient')}
           </label>

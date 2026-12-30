@@ -59,12 +59,12 @@ export const AlertsPanel = ({ alerts }: AlertsPanelProps) => {
             role="listitem"
             aria-label={t('vitals.alertFor', { alert: alertLabel(alert.alertType), name: alert.patient.name })}
           >
-            <div className="flex-1">
+            <div className="flex-1 min-w-0 [overflow-wrap:anywhere]">
               <div className={`font-bold ${ALERT_COLORS[alert.alertType] || ALERT_COLORS.default}`}>
                 {alertLabel(alert.alertType)}
               </div>
 
-              <div className="flex items-center gap-2 text-sm text-clinic-text/70 mt-1">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-clinic-text/70 mt-1">
                 <User size={14} aria-hidden="true" />
                 <span>{alert.patient.name}</span>
                 <span className="text-clinic-text/70" aria-hidden="true">•</span>
