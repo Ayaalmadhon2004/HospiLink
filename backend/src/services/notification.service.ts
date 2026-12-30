@@ -77,7 +77,8 @@ const buildWhere = (r: RecipientSelector, hospitalId?: string): Prisma.UserWhere
     or.push(group);
   }
   if (!or.length) return null;
-  const and: Prisma.UserWhereInput[] = [{ OR: or }];
+  // PENDING and DISABLED accounts get nothing: rows would hold patient names they are not (yet) allowed to read.
+  const and: Prisma.UserWhereInput[] = [{ OR: or }, { accountStatus: 'ACTIVE' }];
   if (hospitalId) and.push({ hospitalId });
   if (r.excludeUserId) and.push({ id: { not: r.excludeUserId } });
   return { AND: and };
@@ -132,7 +133,7 @@ export const notifyBatch = async (inputs: NotifyInput[]) => {
     const allIds = [...new Set(inputs.flatMap((i) => (i.recipients.userIds ?? []).filter(Boolean)))];
     if (!allIds.length) return results;
 
-    const users = (await prisma.user.findMany({ where: { id: { in: allIds } }, select: { id: true, settings: true } })) ?? [];
+    const users = (await prisma.user.findMany({ where: { id: { in: allIds }, accountStatus: 'ACTIVE' }, select: { id: true, settings: true } })) ?? [];
     const byId = new Map(users.map((u) => [u.id, u]));
 
     const rows: Prisma.NotificationCreateManyInput[] = [];
