@@ -153,7 +153,8 @@ export const deactivateUser = async (req: Request, res: Response) => {
     const hospitalId = hospitalIdOf(req);
     const user = await prisma.$transaction(
       async (tx) => {
-        const updated = await tx.user.update({ where: { id }, data: { accountStatus: 'DISABLED' }, select: USER_SELECT });
+        // passwordChangedAt kills the sessions for good: without it they would work again after a reactivation.
+        const updated = await tx.user.update({ where: { id }, data: { accountStatus: 'DISABLED', passwordChangedAt: new Date() }, select: USER_SELECT });
         const admins = await tx.user.count({ where: { hospitalId, role: 'ADMIN', accountStatus: 'ACTIVE' } });
         if (admins === 0) throw new LastAdminError();
         return updated;
