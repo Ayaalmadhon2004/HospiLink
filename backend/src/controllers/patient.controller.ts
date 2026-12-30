@@ -56,6 +56,25 @@ export const getCriticalPatientCount = async (req: Request, res: Response) => {
 };
 
 // ============================================
+// GET /api/patients/department-load
+// Patients currently in the hospital (not discharged), per department
+// ============================================
+export const getDepartmentLoad = async (req: Request, res: Response) => {
+  try {
+    const groups = await prisma.patient.groupBy({
+      by: ['department'],
+      where: { hospitalId: hospitalIdOf(req), deletedAt: null, status: { not: 'DISCHARGED' } },
+      _count: { _all: true },
+    });
+    const departments = groups.map((g) => ({ department: g.department, count: g._count._all }));
+    res.status(200).json({ success: true, data: { total: departments.reduce((sum, d) => sum + d.count, 0), departments } });
+  } catch (error) {
+    logger.error({ err: error }, 'getDepartmentLoad error:');
+    res.status(500).json({ success: false, message: 'Failed to fetch department load' });
+  }
+};
+
+// ============================================
 // GET /api/patients/flow?days=7
 // Daily admissions and discharges (UTC days, today included), oldest first
 // ============================================

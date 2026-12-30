@@ -130,7 +130,7 @@
     "bedOccupancy": "Bed occupancy",
     "bedsInUse": "{{occupied}} of {{total}} beds in use",
     "patients": "Patients",
-    "patientsHint": "recently admitted",
+    "patientsHint": "currently in the hospital",
     "appointments": "Appointments",
     "appointmentsHint": "scheduled today",
     "staff": "Staff",

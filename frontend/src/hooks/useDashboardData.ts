@@ -1,16 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuthPermissions } from './useAuthPermissions';
-import { getRecentPatients } from '../services/patientService';
+import { getDepartmentLoad } from '../services/patientService';
 import { getTodaySchedule, type Appointment } from '../services/appointmentsService';
 import { getStaff } from '../services/staffService';
 import { getBeds } from '../services/bedService';
 import { bedOccupancy, buildDepartmentLoads, type DepartmentLoad } from '../utils/dashboardStats';
-import type { RecentPatient } from '../types/patient';
 
 const POLLING_INTERVAL = 30_000;
 
 export interface DashboardOverview {
-  patients: RecentPatient[];
+  patientCount: number;
   todaySchedule: Appointment[];
   staffCount: number;
   bedOccupancy: number;
@@ -20,7 +19,7 @@ export interface DashboardOverview {
 }
 
 const EMPTY_OVERVIEW: DashboardOverview = {
-  patients: [],
+  patientCount: 0,
   todaySchedule: [],
   staffCount: 0,
   bedOccupancy: 0,
@@ -31,25 +30,24 @@ const EMPTY_OVERVIEW: DashboardOverview = {
 
 // Patients, appointments and staff are clinical-role endpoints: a dispatcher gets the bed numbers only.
 const fetchOverview = async (clinical: boolean): Promise<DashboardOverview> => {
-  const [patientsRes, scheduleRes, staffRes, bedsRes] = await Promise.all([
-    clinical ? getRecentPatients() : { data: [] },
+  const [loadRes, scheduleRes, staffRes, bedsRes] = await Promise.all([
+    clinical ? getDepartmentLoad() : { data: { total: 0, departments: [] } },
     clinical ? getTodaySchedule() : { data: { appointments: [] } },
     clinical ? getStaff() : { data: [] },
     getBeds(),
   ]);
 
-  const patients = patientsRes.data ?? [];
   const beds = bedsRes.data ?? [];
   const occupiedBeds = beds.filter((bed) => bed.status === 'OCCUPIED').length;
 
   return {
-    patients,
+    patientCount: loadRes.data?.total ?? 0,
     todaySchedule: scheduleRes.data?.appointments ?? [],
     staffCount: (staffRes.data ?? []).length,
     bedOccupancy: bedOccupancy(occupiedBeds, beds.length),
     totalBeds: beds.length,
     occupiedBeds,
-    departmentLoads: buildDepartmentLoads(patients),
+    departmentLoads: buildDepartmentLoads(loadRes.data?.departments ?? []),
   };
 };
 
