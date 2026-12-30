@@ -16,6 +16,9 @@ describe('incidents.controller', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     prismaMock.user.findMany.mockResolvedValue([{ id: 'u2', settings: null }] as any);
     prismaMock.notification.createManyAndReturn.mockResolvedValue([{ id: 'n1', userId: 'u2' }] as any);
+    (prismaMock.$transaction as unknown as jest.Mock).mockImplementation((arg: unknown) =>
+      typeof arg === 'function' ? (arg as (tx: unknown) => unknown)(prismaMock) : Promise.all(arg as Promise<unknown>[]),
+    );
   });
   afterEach(() => jest.restoreAllMocks());
 
