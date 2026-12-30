@@ -511,6 +511,7 @@
     "openVitals": "Open vitals monitor",
     "reports": "Reports ({{count}})",
     "loadingReports": "Loading reports...",
+    "reportsError": "Could not load the reports.",
     "noReports": "No reports uploaded yet",
     "reportsLabel": "Patient reports",
     "openReportError": "Failed to open report",

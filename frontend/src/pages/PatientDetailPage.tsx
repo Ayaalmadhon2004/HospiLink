@@ -29,8 +29,8 @@ export const PatientDetailPage = () => {
 
   const [showDischargeModal, setShowDischargeModal] = useState(false);
   const upload = useReportUpload(id);
-  const { patient, loading, error, discharging, dischargeError, clearDischargeError, handleDischarge, reports, reportsLoading } =
-    usePatientDetail(id, upload.uploadSuccess);
+  const { patient, loading, error, discharging, dischargeError, clearDischargeError, handleDischarge, reports, reportsLoading, reportsFailed } =
+    usePatientDetail(id);
 
   if (loading) {
     return <DetailSkeleton label={t('common.loading')} />;
@@ -89,7 +89,7 @@ export const PatientDetailPage = () => {
 
         <PatientInfoGrid patient={patient} />
 
-        <ReportsSection reports={reports} loading={reportsLoading} onOpenError={(message) => toast.error(message)} />
+        <ReportsSection reports={reports} loading={reportsLoading} failed={reportsFailed} onOpenError={(message) => toast.error(message)} />
 
         {can('clinical:read') && id && <ClinicalRecords patientId={id} />}
 

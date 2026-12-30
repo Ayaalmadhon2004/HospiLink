@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useQueryClient } from '@tanstack/react-query';
 import { getResponseData } from '../types/api';
 import { uploadReport } from '../services/patientService';
 import { isReportFileTooLarge } from '../utils/reportFile';
@@ -7,6 +8,7 @@ import { isReportFileTooLarge } from '../utils/reportFile';
 /** File selection + upload state for the patient report upload modal. */
 export const useReportUpload = (id: string | undefined) => {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -41,6 +43,7 @@ export const useReportUpload = (id: string | undefined) => {
 
     try {
       await uploadReport(selectedFile, id);
+      void queryClient.invalidateQueries({ queryKey: ['patient', id, 'reports'] });
       setUploadSuccess(true);
       setSelectedFile(null);
       if (fileInputRef.current) {
