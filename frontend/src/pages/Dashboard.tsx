@@ -39,8 +39,8 @@ const Dashboard = () => {
       {data.error && <ErrorBanner message={t(data.error)} onRetry={() => void data.refetch()} />}
 
       {/* Bed occupancy leads, the rest support it */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr] gap-px bg-line border border-line rounded-lg overflow-hidden" aria-label={t('dashboard.keyStats')}>
-        <BedOccupancyCard loading={loading} percent={data.bedOccupancy} occupied={data.occupiedBeds} total={data.totalBeds} />
+      <section className={`grid grid-cols-1 ${data.clinical ? 'sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]' : ''} gap-px bg-line border border-line rounded-lg overflow-hidden`} aria-label={t('dashboard.keyStats')}>
+        <BedOccupancyCard loading={loading} unknown={Boolean(data.error) && data.totalBeds === 0} percent={data.bedOccupancy} occupied={data.occupiedBeds} total={data.totalBeds} />
         {data.clinical && (
           <>
             <StatCard title={t('dashboard.patients')} value={count(data.patientCount)} hint={t('dashboard.patientsHint')} />
