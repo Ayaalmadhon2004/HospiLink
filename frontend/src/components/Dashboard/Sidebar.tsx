@@ -1,9 +1,10 @@
 // frontend/src/components/Dashboard/Sidebar.tsx
 import { NavLink } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { Loader2, LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BrandMark } from '../BrandMark';
 import { useAuth } from '../../contexts/authContext';
+import { logout } from '../../services/authService';
 import { canAccessRoute } from '../../configs/permissions';
 import { useSidebarBadges } from '../../hooks/useSidebarBadges';
 import { enumLabel } from '../../utils/enumLabel';
@@ -110,6 +111,15 @@ const Sidebar = ({ onNavigate }: SidebarProps) => {
               <p className="text-sm font-medium truncate">{user.name}</p>
               <p className="text-xs text-ink-muted truncate">{enumLabel(t, 'role', user.role)}</p>
             </div>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              aria-label={t('sidebar.signOut')}
+              title={t('sidebar.signOut')}
+              className="shrink-0 rounded-lg p-2 text-ink-muted hover:bg-sidebar-hover hover:text-ink"
+            >
+              <LogOut className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+            </button>
           </div>
         ) : (
           <div className="flex items-center gap-3 px-4 py-3">

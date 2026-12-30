@@ -2,12 +2,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { login, resendVerification, verifyTwoFactor } from '../services/authService';
 import { getErrorCode, getErrorMessage } from '../types/api';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
+import { useAuth } from '../contexts/authContext';
 import { useTranslation } from 'react-i18next';
 import { AuthShell } from '../components/AuthShell';
 
 export const LoginPage = () => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -95,6 +97,9 @@ export const LoginPage = () => {
     }
     setResent(true);
   };
+
+  // Someone who is already signed in (bookmark, Back button) goes straight to work.
+  if (user) return <Navigate to="/dashboard" replace />;
 
   return (
     <AuthShell>
