@@ -145,6 +145,8 @@ describe('dispatch socket handlers', () => {
   it('broadcasts the new position to the dispatch room and the unit room (tracking), not to other hospitals', async () => {
     const { handlers, rooms, emitted } = setup('DISPATCHER');
     prismaMock.dispatchUnit.updateMany.mockResolvedValue({ count: 1 } as any);
+    (prismaMock.$transaction as unknown as jest.Mock).mockImplementation((fn: (tx: unknown) => unknown) => fn(prismaMock));
+    prismaMock.dispatchUnit.findUniqueOrThrow.mockResolvedValue({ id: 'u1', currentCallId: null } as any);
 
     await handlers['unit-location-update']({ unitId: 'u1', lat: 31.9, lng: 35.9, status: 'EN_ROUTE' });
 
@@ -163,6 +165,8 @@ describe('dispatch socket handlers', () => {
 
   it('a location ping can never free a unit: AVAILABLE / OFF_DUTY / unknown statuses are ignored', async () => {
     const { handlers } = setup('DISPATCHER');
+    (prismaMock.$transaction as unknown as jest.Mock).mockImplementation((fn: (tx: unknown) => unknown) => fn(prismaMock));
+    prismaMock.dispatchUnit.findUniqueOrThrow.mockResolvedValue({ id: 'u1', currentCallId: null } as any);
     prismaMock.dispatchUnit.updateMany.mockResolvedValue({ count: 1 } as any);
     for (const status of ['AVAILABLE', 'OFF_DUTY', 'HACKED', 5]) {
       await handlers['unit-location-update']({ unitId: 'u1', lat: 1, lng: 2, status });
