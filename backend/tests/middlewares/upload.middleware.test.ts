@@ -22,7 +22,7 @@ describe('upload.middleware', () => {
   });
 
   it('بيحدد أقصى حجم ملف 5 ميغا', () => {
-    expect(capturedConfig.limits).toEqual({ fileSize: 5 * 1024 * 1024 });
+    expect(capturedConfig.limits).toEqual({ fileSize: 5 * 1024 * 1024, files: 1, fields: 5, fieldSize: 1024 });
   });
 
   it('بيقبل ملفات JPEG وPNG وPDF بس', () => {
