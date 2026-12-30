@@ -1,7 +1,7 @@
 import { prismaMock } from '../mocks/prisma';
 import jwt from 'jsonwebtoken';
 import { JWT_SECRET } from '../../src/config/jwt';
-import { socketAuth, extractSocketToken, hasRole, joinUserRoom } from '../../src/middlewares/socket.auth';
+import { socketAuth, extractSocketToken, hasRole, joinUserRoom, expireWithToken } from '../../src/middlewares/socket.auth';
 import { attachDispatchEvents } from '../../src/middlewares/dispatch.socket';
 
 const makeSocket = (handshake: any = {}, data: any = {}) =>
@@ -220,5 +220,28 @@ describe('joinClinicalRoom', () => {
     const s = sockWith('DISPATCHER');
     expect(joinClinicalRoom(s)).toBe(false);
     expect(s.join).not.toHaveBeenCalled();
+  });
+});
+
+describe('expireWithToken', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('disconnects the socket when its token expires', () => {
+    jest.useFakeTimers();
+    const socket = { data: { expiresAt: Date.now() + 5000 }, on: jest.fn(), disconnect: jest.fn() } as any;
+    expireWithToken(socket);
+    jest.advanceTimersByTime(4999);
+    expect(socket.disconnect).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    expect(socket.disconnect).toHaveBeenCalledWith(true);
+  });
+
+  it('clears the timer when the client leaves first', () => {
+    jest.useFakeTimers();
+    const socket = { data: { expiresAt: Date.now() + 5000 }, on: jest.fn(), disconnect: jest.fn() } as any;
+    expireWithToken(socket);
+    socket.on.mock.calls[0][1]();
+    jest.advanceTimersByTime(10_000);
+    expect(socket.disconnect).not.toHaveBeenCalled();
   });
 });

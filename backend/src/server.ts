@@ -37,7 +37,7 @@ import { protect, authorize } from './middlewares/auth.middleware';
 import { ownsLegacyUpload } from './middlewares/legacyUpload.middleware';
 import { errorHandler } from './middlewares/error.middleware';
 import { attachDispatchEvents } from './middlewares/dispatch.socket';
-import { socketAuth, hasRole, joinUserRoom, joinClinicalRoom, socketHospitalId } from './middlewares/socket.auth';
+import { socketAuth, hasRole, joinUserRoom, joinClinicalRoom, socketHospitalId, expireWithToken } from './middlewares/socket.auth';
 import { departmentRoom } from './utils/tenant';
 import settingsRoutes from './routes/settings.routes';
 import internalRoutes from './routes/internal.routes';
@@ -108,6 +108,8 @@ io.on('connection', (socket: Socket) => {
   if (isDev) {
     logger.debug({ socketId: socket.id }, 'User connected to HospiLink stream');
   }
+
+  expireWithToken(socket);
 
   // Personal room: target of createNotification() -> 'new-notification'
   joinUserRoom(socket);

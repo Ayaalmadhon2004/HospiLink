@@ -46,7 +46,7 @@ export const socketAuth = async (
   if (!token) return next(new Error('Unauthorized: no token provided'));
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as { userId?: string; iat?: number; jti?: string; purpose?: string };
+    const decoded = jwt.verify(token, JWT_SECRET) as { userId?: string; iat?: number; exp?: number; jti?: string; purpose?: string };
     if (!decoded || typeof decoded.userId !== 'string') {
       return next(new Error('Unauthorized: invalid token'));
     }
@@ -67,6 +67,7 @@ export const socketAuth = async (
     }
 
     socket.data.user = { id: user.id, role: user.role, hospitalId: user.hospitalId, jti: decoded.jti } as SocketUser;
+    socket.data.expiresAt = decoded.exp ? decoded.exp * 1000 : undefined;
     next();
   } catch {
     next(new Error('Unauthorized: invalid or expired token'));
@@ -100,4 +101,13 @@ export const joinClinicalRoom = (socket: Socket): boolean => {
 export const socketHospitalId = (socket: Socket): string | null => {
   const id = socket.data?.user?.hospitalId;
   return typeof id === 'string' && id ? id : null;
+};
+
+// The handshake is the only time the token is checked: drop the socket when the token it came with expires,
+// otherwise it keeps receiving patient events long after the session is over.
+export const expireWithToken = (socket: Socket): void => {
+  const expiresAt: unknown = socket.data?.expiresAt;
+  if (typeof expiresAt !== 'number') return;
+  const timer = setTimeout(() => socket.disconnect(true), Math.max(0, expiresAt - Date.now()));
+  socket.on('disconnect', () => clearTimeout(timer));
 };
