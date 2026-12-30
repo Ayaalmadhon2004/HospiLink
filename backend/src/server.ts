@@ -52,14 +52,14 @@ dotenv.config();
 initSentry();
 
 const app = express();
-const { PORT, CORS_ORIGINS: allowedOrigins } = loadEnv();
+const { PORT, CORS_ORIGINS: allowedOrigins, TRUST_PROXY } = loadEnv();
 const server = http.createServer(app);
 
 const isDev = process.env.NODE_ENV !== 'production';
 
 // Render sits behind one reverse proxy. Without this, req.ip is the proxy's IP and every
-// client shares a single rate-limit bucket.
-app.set('trust proxy', 1);
+// client shares a single rate-limit bucket. With no proxy it must be 0 (see config/env.ts).
+app.set('trust proxy', TRUST_PROXY);
 
 // ✅ Security: Helmet (CSP, HSTS, X-Content-Type-Options...) + Permissions-Policy; see config/securityHeaders.ts
 app.use(helmetMiddleware());
