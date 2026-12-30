@@ -19,6 +19,7 @@ const build = () => {
   });
   app.get('/api/boom', () => { throw Object.assign(new Error('secret connection string'), { stack: 'at /srv/app.js:1' }); });
   app.use('/api', (_req, res) => fail(res, 404, 'NOT_FOUND', 'Route not found'));
+  app.use((_req, res) => fail(res, 404, 'NOT_FOUND', 'Route not found'));
   app.use(errorHandler);
   return app;
 };
@@ -52,6 +53,12 @@ describe('security headers (ZAP baseline findings)', () => {
   it('lets a handler opt into private caching (report files)', async () => {
     const res = await request(build()).get('/api/file');
     expect(res.headers['cache-control']).toBe('private, max-age=3600');
+  });
+
+  it('keeps the security CSP on unknown paths outside /api', async () => {
+    const res = await request(build()).get('/robots.txt');
+    expect(res.status).toBe(404);
+    expect(String(res.headers['content-security-policy'])).toContain("frame-ancestors 'none'");
   });
 
   it('answers unknown API routes with a JSON envelope, not an HTML page', async () => {
