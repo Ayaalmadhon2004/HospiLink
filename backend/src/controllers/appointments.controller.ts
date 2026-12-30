@@ -139,7 +139,7 @@ export const createAppointment = async (req: Request, res: Response) => {
     const hospitalId = hospitalIdOf(req);
 
     // The doctor (Staff) must belong to the same hospital.
-    const doctor = await prisma.staff.findFirst({ where: { id: doctorId, hospitalId }, select: { id: true } });
+    const doctor = await prisma.staff.findFirst({ where: { id: doctorId, hospitalId }, select: { id: true, department: true } });
     if (!doctor) {
       return res.status(404).json({ success: false, code: 'DOCTOR_NOT_FOUND', message: 'Doctor not found' });
     }
@@ -175,7 +175,8 @@ export const createAppointment = async (req: Request, res: Response) => {
         scheduledAt: appointmentStart,
         type,
         status: status || 'SCHEDULED',
-        department,
+        // The column is required; an appointment without one belongs to the doctor's department.
+        department: department || doctor.department,
         room,
         notes,
         duration: duration || DEFAULT_DURATION,
