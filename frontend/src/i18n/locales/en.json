@@ -331,8 +331,6 @@
       "role": "Role",
       "department": "Department",
       "status": "Status",
-      "shiftStart": "Shift Start",
-      "shiftEnd": "Shift End",
       "loginRole": "Login account",
       "loginRoleNone": "No login account",
       "loginRoleHelp": "Optional. Creates a login with this access level and emails a set-password link."
@@ -738,7 +736,6 @@
     },
     "status": {
       "ACTIVE": "Active",
-      "ON_LEAVE": "On Leave",
       "INACTIVE": "Inactive"
     },
     "shifts": {

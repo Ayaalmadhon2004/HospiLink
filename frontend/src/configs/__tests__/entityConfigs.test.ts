@@ -120,7 +120,7 @@ describe('staffValidationSchema', () => {
   it('accepts valid input, with and without optional fields', () => {
     expect(staffValidationSchema.safeParse(validStaff).success).toBe(true);
     expect(
-      staffValidationSchema.safeParse({ ...validStaff, phone: '+1 234', shiftStart: '08:00', shiftEnd: '16:00' }).success,
+      staffValidationSchema.safeParse({ ...validStaff, phone: '+1 234' }).success,
     ).toBe(true);
   });
 
@@ -214,7 +214,7 @@ describe('field definitions', () => {
     expect(bed.length).toBe(4);
     for (const v of bed) expect(bedValidationSchema.safeParse({ ...validBed, status: v }).success).toBe(true);
     const staff = values(staffFields as AnyFields, 'status');
-    expect(staff.length).toBe(3);
+    expect(staff.length).toBe(2);
     for (const v of staff) expect(staffValidationSchema.safeParse({ ...validStaff, status: v }).success).toBe(true);
     const sev = values(incidentFields as AnyFields, 'severity');
     expect(sev.length).toBe(4);
