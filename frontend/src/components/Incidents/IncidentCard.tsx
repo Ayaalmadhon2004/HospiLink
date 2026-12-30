@@ -106,9 +106,9 @@ export const IncidentCard = ({ incident, updating, canManage, timeAgo, onStatusC
       </div>
 
       {/* Title */}
-      <h3 className="text-lg font-bold text-gray-900 mb-2">
+      <h2 className="text-lg font-bold text-gray-900 mb-2">
         {incident.title}
-      </h3>
+      </h2>
 
       {/* Meta */}
       <div className="flex items-center gap-4 text-sm text-gray-500 mb-4 flex-wrap">

@@ -47,6 +47,12 @@ export const DashboardShell = ({ title, renderSidebar, mainLabel, actions, child
 
   return (
     <div className="flex flex-col lg:flex-row w-full h-screen overflow-hidden bg-clinic-bg">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:bg-white focus:text-blue-700 focus:px-4 focus:py-2 focus:rounded focus:shadow-lg"
+      >
+        {t('common.skipToContent')}
+      </a>
       {/* Top bar, phones only */}
       <header className="lg:hidden flex items-center gap-3 px-4 py-3 bg-blue-600 text-white shrink-0">
         <button
@@ -91,7 +97,7 @@ export const DashboardShell = ({ title, renderSidebar, mainLabel, actions, child
           data-title={title}
           aria-hidden="true"
         />
-        <main className="flex-1 overflow-y-auto p-4 lg:p-8" role="main" aria-label={mainLabel}>
+        <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto p-4 lg:p-8" role="main" aria-label={mainLabel}>
           {children}
         </main>
       </div>

@@ -40,7 +40,7 @@ export const AlertsPanel = ({ alerts }: AlertsPanelProps) => {
 
   return (
     <section aria-label={t('vitals.criticalAlerts')} className="space-y-3">
-      <h3 className="text-lg font-bold text-hospital-navy flex items-center gap-2">
+      <h2 className="text-lg font-bold text-hospital-navy flex items-center gap-2">
         <AlertTriangle size={20} className="text-red-600" aria-hidden="true" />
         {t('vitals.criticalAlerts')}
         <span
@@ -49,7 +49,7 @@ export const AlertsPanel = ({ alerts }: AlertsPanelProps) => {
         >
           {alerts.length}
         </span>
-      </h3>
+      </h2>
 
       <div className="grid gap-3" role="list" aria-label={t('vitals.alertList')}>
         {alerts.map((alert) => (

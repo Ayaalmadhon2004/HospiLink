@@ -38,7 +38,7 @@ export const ProgressSlider = ({ progress, disabled, onCommit }: Props) => {
           onKeyUp={() => void commit()}
           onBlur={() => void commit()}
           disabled={disabled}
-          className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-hospital-navy"
+          className="flex-1 h-6 py-2 bg-clip-content bg-gray-200 rounded-lg appearance-none cursor-pointer accent-hospital-navy"
         />
         <span className="text-xs font-medium text-gray-700 w-8">{value}%</span>
       </div>

@@ -76,7 +76,7 @@ const Sidebar = ({ onNavigate }: SidebarProps) => {
         <div className="flex items-center gap-3">
           <BrandMark />
           <div>
-            <h1 className="text-lg font-bold">HospiLink</h1>
+            <p className="text-lg font-bold">HospiLink</p>
             <p className="text-xs text-ink-muted">{t('sidebar.central')}</p>
           </div>
         </div>
