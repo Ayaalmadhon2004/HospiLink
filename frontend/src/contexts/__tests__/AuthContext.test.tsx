@@ -1,3 +1,4 @@
+import { ApiError } from '../../services/apiError';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { AuthProvider } from '../AuthContext';
@@ -60,7 +61,7 @@ describe('AuthProvider bootstrap', () => {
   });
 
   it('ends up anonymous when /auth/me fails', async () => {
-    state.respond = () => Promise.reject(new Error('Unauthorized'));
+    state.respond = () => Promise.reject(new ApiError('Unauthorized', { status: 401 }));
     renderProbe();
     await waitFor(() => expect(screen.getByTestId('state')).toHaveTextContent('anonymous'));
   });
@@ -86,7 +87,7 @@ describe('AuthProvider bootstrap', () => {
 
   it('ignores a 401 when nobody is signed in (e.g. the initial /auth/me)', async () => {
     toastError.mockClear();
-    state.respond = () => Promise.reject(new Error('Unauthorized'));
+    state.respond = () => Promise.reject(new ApiError('Unauthorized', { status: 401 }));
     renderProbe();
     await waitFor(() => expect(screen.getByTestId('state')).toHaveTextContent('anonymous'));
     act(() => notifySessionExpired());
