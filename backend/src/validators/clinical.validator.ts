@@ -89,8 +89,9 @@ export const labResultItemSchema = z
 export const submitResultsSchema = z.object({ results: z.array(labResultItemSchema).min(1).max(50) });
 
 // ---- lab test catalogue ----
-// null clears a limit on update; a missing key leaves it unchanged.
-const clearable = limit.or(z.null());
+// null clears a limit on update; a missing key leaves it unchanged. z.null() must come FIRST: looseNumber maps null
+// to "not provided", which would swallow it and silently keep the old limit.
+const clearable = z.union([z.null(), limit]).optional();
 const labTestShape = {
   code: optText(50),
   unit: optText(30),
