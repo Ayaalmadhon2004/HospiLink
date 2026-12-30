@@ -84,6 +84,7 @@ export const AdmitPatientModal = ({ isOpen, onClose, onAdd }: AdmitPatientModalP
               aria-required="true"
               aria-invalid={!!error && !formData.name.trim()}
               name="patient-name"
+              maxLength={100}
               autoComplete="off"
             />
           </AdmitField>
@@ -94,6 +95,7 @@ export const AdmitPatientModal = ({ isOpen, onClose, onAdd }: AdmitPatientModalP
                 id="patient-age"
                 type="number"
                 min="0"
+                step="1"
                 max="150"
                 value={formData.age}
                 onChange={(event) => setField('age', event.target.value)}
@@ -144,6 +146,7 @@ export const AdmitPatientModal = ({ isOpen, onClose, onAdd }: AdmitPatientModalP
               value={formData.diagnosis}
               onChange={(event) => setField('diagnosis', event.target.value)}
               placeholder={t('patients.admitModal.diagnosisPlaceholder')}
+              maxLength={1000}
               className={ADMIT_INPUT_CLASS}
               disabled={submitting}
               aria-required="true"
