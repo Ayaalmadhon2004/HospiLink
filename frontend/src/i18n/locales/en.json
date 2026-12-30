@@ -1113,6 +1113,12 @@
     "reject": "Reject",
     "activate": "Activate",
     "deactivate": "Deactivate",
+    "confirm": {
+      "deactivateTitle": "Deactivate account?",
+      "deactivate": "{{name}} will be signed out everywhere and cannot sign in until you activate the account again.",
+      "rejectTitle": "Reject sign-up?",
+      "reject": "{{name}} will not be able to sign in. You can activate the account later."
+    },
     "confirmRoleTitle": "Change role?",
     "confirmRole": "Change {{name}} from {{from}} to {{to}}? They will be signed out everywhere and must sign in again.",
     "actionFailed": "The action failed",
