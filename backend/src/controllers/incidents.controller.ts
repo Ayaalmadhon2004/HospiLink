@@ -94,14 +94,11 @@ export const getIncidents = async (req: Request, res: Response) => {
 // GET /api/incidents/active
 export const getActiveIncidents = async (req: Request, res: Response) => {
   try {
-    const incidents = await prisma.incident.findMany({
-      where: { status: 'ACTIVE', hospitalId: hospitalIdOf(req) },
-      orderBy: [
-        { severity: 'asc' },
-        { createdAt: 'desc' },
-      ],
-      take: 50,
-    });
+    const where: Prisma.IncidentWhereInput = { status: 'ACTIVE', hospitalId: hospitalIdOf(req) };
+    const [incidents, total] = await Promise.all([
+      prisma.incident.findMany({ where, orderBy: [{ severity: 'asc' }, { createdAt: 'desc' }], take: 50 }),
+      prisma.incident.count({ where }), // the badge counts every active incident, not only the listed ones
+    ]);
 
     const critical = incidents.filter((i) => i.severity === 'CRITICAL');
     const elevated = incidents.filter((i) => i.severity === 'ELEVATED');
@@ -114,7 +111,7 @@ export const getActiveIncidents = async (req: Request, res: Response) => {
         critical,
         elevated,
         moderate,
-        total: incidents.length,
+        total,
       },
     });
   } catch (error: unknown) {

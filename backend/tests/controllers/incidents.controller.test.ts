@@ -43,6 +43,7 @@ describe('incidents.controller', () => {
         { id: '3', severity: 'MODERATE' },
         { id: '4', severity: 'CRITICAL' },
       ] as any);
+      prismaMock.incident.count.mockResolvedValue(4);
 
       const req = mockRequest();
       const res = mockResponse();
