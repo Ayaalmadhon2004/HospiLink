@@ -140,7 +140,16 @@ npm run dev              # http://localhost:5173
 
 Set `CORS_ORIGINS=http://localhost:5173` in the backend `.env`. After seeding you can sign in as `dr.rivera@curesync.com` (an admin, despite the "Dr.") with the password `Password123!`. This account is for local demo data only.
 
-With Docker: `docker compose --env-file .env.docker up --build`. Details are in [docs/DOCKER.md](docs/DOCKER.md).
+With Docker (frontend on http://localhost:8080). The database starts empty, so apply the migrations once:
+
+```bash
+cp .env.docker.example .env.docker      # set POSTGRES_PASSWORD and JWT_SECRET
+docker compose --env-file .env.docker up --build -d
+docker compose --env-file .env.docker --profile tools run --rm tools npx prisma migrate deploy
+docker compose --env-file .env.docker --profile tools run --rm tools npx prisma db seed   # optional demo data
+```
+
+Details are in [docs/DOCKER.md](docs/DOCKER.md).
 
 <details>
 <summary>Environment variables</summary>
