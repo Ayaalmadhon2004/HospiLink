@@ -259,6 +259,24 @@ export const incidentValidationSchema = z.object({
   description: requiredString('Description'),
 });
 
+// ─── DISPATCH CALL CONFIG ──────────────────────────────────────────
+export interface DispatchCallFormValues {
+  type: string;
+  location: string;
+  priority: string;
+  notes?: string;
+}
+
+export const dispatchCallFields: FieldConfig<DispatchCallFormValues>[] = [
+  { name: 'type', label: 'forms.dispatchCall.type', type: 'text', required: true, colSpan: 2, placeholder: 'forms.dispatchCall.typePlaceholder' },
+  { name: 'location', label: 'forms.dispatchCall.location', type: 'text', required: true, colSpan: 2, placeholder: 'forms.dispatchCall.locationPlaceholder' },
+  {
+    name: 'priority', label: 'forms.dispatchCall.priority', type: 'select', required: true, colSpan: 2,
+    options: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].map((v) => ({ label: `enums.priority.${v}`, value: v })),
+  },
+  { name: 'notes', label: 'forms.dispatchCall.notes', type: 'textarea', rows: 3, colSpan: 2 },
+];
+
 // ─── WARD CONFIG ───────────────────────────────────────────────────
 export interface WardFormValues {
   name: string;

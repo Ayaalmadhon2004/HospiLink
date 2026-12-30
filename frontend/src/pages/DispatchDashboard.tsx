@@ -9,6 +9,7 @@ import { apiGet } from '../services/api';
 import type { ApiResponse } from '../types/api';
 import { useAuthPermissions } from '../hooks/useAuthPermissions';
 import UnitActions from '../components/Dashboard/UnitActions';
+import PendingCalls from '../components/Dashboard/PendingCalls';
 import {
   computeUnitStats,
   getStatusStyle,
@@ -25,7 +26,7 @@ const UNITS_KEY = ['dispatch-units'] as const;
 const DispatchDashboard: React.FC = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { isConnected, latestUnitUpdate, criticalAlert } = useDispatchSocket();
+  const { isConnected, latestUnitUpdate, criticalAlert, changes } = useDispatchSocket();
   // Re-evaluates time-based alarms (prolonged on-scene, delayed) between polls
   const now = useNow(CLOCK_TICK_MS);
   const canDispatch = useAuthPermissions().can('dispatch:operate');
@@ -56,6 +57,12 @@ const DispatchDashboard: React.FC = () => {
     if (criticalAlert) toast.warning(`🚨 ${criticalAlert.message}`, { duration: ALERT_TOAST_MS });
   }, [criticalAlert]);
 
+  useEffect(() => {
+    if (!changes) return;
+    void queryClient.invalidateQueries({ queryKey: UNITS_KEY });
+    void queryClient.invalidateQueries({ queryKey: ['dispatch-calls'] });
+  }, [changes, queryClient]);
+
   const stats = useMemo(() => computeUnitStats(units, now), [units, now]);
 
   return (
@@ -80,6 +87,8 @@ const DispatchDashboard: React.FC = () => {
         <StatCard title={t('dispatch.stats.available')} value={stats.available} />
         <StatCard title={t('dispatch.stats.alarms')} value={stats.alarms} alarm={stats.alarms > 0} />
       </div>
+
+      {canDispatch && <PendingCalls />}
 
       <div className="bg-white rounded-xl shadow-sm p-6">
         <div className="flex items-center justify-between mb-4">
@@ -128,10 +137,10 @@ const DispatchDashboard: React.FC = () => {
                     </div>
                   </td>
                   <td className="py-4">
-                    <p className="text-gray-700">{unit.currentCall?.type ?? t('dispatch.noCall')}</p>
+                    <p className="max-w-64 text-gray-700 wrap-anywhere">{unit.currentCall?.type ?? t('dispatch.noCall')}</p>
                   </td>
                   <td className="py-4">
-                    <p className="text-gray-700">{unit.currentCall?.location ?? t('dispatch.noCall')}</p>
+                    <p className="max-w-64 text-gray-700 wrap-anywhere">{unit.currentCall?.location ?? t('dispatch.noCall')}</p>
                   </td>
                   <td className="py-4">
                     <p className="text-gray-700">{unit.crew.map((member) => member.name).join(t('common.listSeparator'))}</p>
