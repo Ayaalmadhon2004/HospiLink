@@ -20,6 +20,22 @@ export const enumValue = <T extends Record<string, string>>(e: T, label: string)
 export const dateString = (label = 'date') =>
   z.string().min(1, `${label} is required`).refine((v) => !Number.isNaN(Date.parse(v)), `${label} must be a valid date`);
 
+// Starts with a calendar date: accepts "2026-06-10" and "2026-06-10T08:00:00Z"; rejects "2026" and "June 10, 2026".
+// https://regex101.com/?flavor=javascript&regex=%5E%5Cd%7B4%7D-%5Cd%7B2%7D-%5Cd%7B2%7D%28T%7C%24%29&flags=gm&testString=2026-06-10%0A2026-06-10T08%3A00%3A00Z%0A2026%0AJune%2010%2C%202026
+const DAY_PREFIX = /^\d{4}-\d{2}-\d{2}(T|$)/;
+const DATE_LENGTH = 'YYYY-MM-DD'.length;
+
+const isCalendarDay = (v: string): boolean => {
+  if (!DAY_PREFIX.test(v)) return false;
+  const day = v.slice(0, DATE_LENGTH);
+  const parsed = new Date(`${day}T00:00:00Z`);
+  // "2026-02-31" parses as 3 March: the round trip catches it.
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(day);
+};
+
+// A day filter (`?date=`): the date part is the local day wanted.
+export const dayString = (label = 'date') => z.string().refine(isCalendarDay, `${label} must be a date (YYYY-MM-DD)`);
+
 const isNumericString = (v: unknown): v is string =>
   typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v));
 

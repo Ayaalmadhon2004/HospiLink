@@ -2,6 +2,7 @@
 // Staff <-> login rules and shift read models (extracted from staff.controller).
 import prisma from '../config/db';
 import { randomPasswordHash } from './staffLink';
+import { dayRange, hospitalTimezone } from '../utils/time';
 import type { Prisma, Role } from '@prisma/client';
 
 // The login id stays server-side; clients only learn whether the staff member can sign in / be notified.
@@ -125,18 +126,20 @@ export type TimelineEntry = {
   notes: string | null;
 };
 
-export const buildShiftWhere = (
+/** Shifts that touch the hospital's local day, so a night shift shows on both days it covers. */
+export const shiftsOnDay = async (hospitalId: string, date?: string): Promise<Prisma.ShiftWhereInput> => {
+  const { start, end } = dayRange(await hospitalTimezone(hospitalId), date);
+  return { startTime: { lt: end }, endTime: { gt: start } };
+};
+
+export const buildShiftWhere = async (
   hospitalId: string,
   q: { department?: unknown; staffId?: unknown; date?: unknown },
-): Prisma.ShiftWhereInput => {
+): Promise<Prisma.ShiftWhereInput> => {
   const where: Prisma.ShiftWhereInput = { staff: { hospitalId } };
   if (q.department) where.department = q.department as string;
   if (q.staffId) where.staffId = q.staffId as string;
-  if (q.date) {
-    const d = new Date(q.date as string);
-    where.startTime = { gte: d };
-    where.endTime = { lte: new Date(d.getTime() + 24 * 60 * 60 * 1000) };
-  }
+  if (q.date) Object.assign(where, await shiftsOnDay(hospitalId, q.date as string));
   return where;
 };
 

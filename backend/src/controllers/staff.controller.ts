@@ -5,11 +5,10 @@ import { getIO } from '../utils/socket';
 import logger from '../config/logger';
 import { hospitalIdOf, departmentRoom } from '../utils/tenant';
 import { pageParams, pageInfo } from '../utils/pagination';
-import { dayRange, hospitalTimezone } from '../utils/time';
 import { sendSetPasswordMail } from '../services/staffLink';
 import {
   buildShiftWhere, buildStaffUpdate, createStaffRecord, groupShiftTimeline, isForeignKeyViolation, isUniqueViolation,
-  linkStaffLogin, toStaffDto, type CreateStaffInput,
+  linkStaffLogin, shiftsOnDay, toStaffDto, type CreateStaffInput,
 } from '../services/staffManagement';
 import { ShiftRuleError, withFreeSlot } from '../services/shiftRules';
 
@@ -165,7 +164,7 @@ export const deleteStaff = async (req: Request, res: Response) => {
 // GET /api/staff/shifts - Get all shifts (with filters)
 export const getShifts = async (req: Request, res: Response) => {
   try {
-    const where = buildShiftWhere(hospitalIdOf(req), req.query);
+    const where = await buildShiftWhere(hospitalIdOf(req), req.query);
 
     const page = pageParams(req.query);
     const [shifts, totalCount] = await Promise.all([
@@ -275,13 +274,10 @@ export const deleteShift = async (req: Request, res: Response) => {
 export const getShiftTimeline = async (req: Request, res: Response) => {
   try {
     const { date } = req.query;
-    const { start, end } = dayRange(await hospitalTimezone(hospitalIdOf(req)), date as string | undefined);
-
     const shifts = await prisma.shift.findMany({
       where: {
         staff: { hospitalId: hospitalIdOf(req) },
-        startTime: { gte: start },
-        endTime: { lte: end },
+        ...(await shiftsOnDay(hospitalIdOf(req), date as string | undefined)),
       },
       include: {
         staff: { select: { name: true, role: true, department: true, avatar: true } },

@@ -1,7 +1,7 @@
 // backend/src/validators/staff.validator.ts
 import { z } from 'zod';
 import { ShiftType } from '@prisma/client';
-import { idSchema, nonEmpty, dateString, enumValue, pageQueryShape } from './common.validator';
+import { idSchema, nonEmpty, dateString, dayString, enumValue, pageQueryShape } from './common.validator';
 
 const staffStatus = z.enum(['ACTIVE', 'ON_LEAVE', 'INACTIVE']);
 
@@ -73,7 +73,7 @@ export const shiftQuerySchema = z.object({
   ...pageQueryShape,
   department: z.string().trim().min(1).max(100).optional(),
   staffId: z.string().trim().min(1).optional(),
-  date: dateString('date').optional(),
+  date: dayString('date').optional(),
 });
 
-export const shiftTimelineQuerySchema = z.object({ date: dateString('date').optional() });
+export const shiftTimelineQuerySchema = z.object({ date: dayString('date').optional() });
