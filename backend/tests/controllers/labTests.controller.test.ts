@@ -3,7 +3,7 @@ import { mockRequest, mockResponse } from '../mocks/http';
 import { createLabTest, updateLabTest, listLabTests } from '../../src/controllers/labTests.controller';
 import { createLabTestSchema } from '../../src/validators/clinical.validator';
 
-const user = { id: 'u1', role: 'DOCTOR', hospitalId: 'h1' };
+const user = { id: 'u1', email: 'u@x.test', role: 'DOCTOR', hospitalId: 'h1' };
 
 describe('lab test catalogue', () => {
   it('rejects swapped limits', () => {
