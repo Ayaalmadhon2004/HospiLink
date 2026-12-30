@@ -291,7 +291,7 @@ export const updatePatient = async (req: Request, res: Response) => {
       case 'doctor-not-found':
         return res.status(404).json({ success: false, code: 'DOCTOR_NOT_FOUND', message: 'Doctor not found' });
       case 'discharge-forbidden':
-        return res.status(403).json({ success: false, message: 'Only a doctor or an admin can discharge a patient' });
+        return res.status(403).json({ success: false, message: 'Only a doctor or admin can discharge or readmit a patient' });
       case 'discharged-with-bed':
         return res.status(400).json({ success: false, message: 'A discharged patient cannot be assigned a bed' });
       case 'ok':

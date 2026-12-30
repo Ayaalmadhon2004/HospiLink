@@ -601,6 +601,31 @@ describe('patient.controller', () => {
     });
   });
 
+  describe('updatePatient discharge rights', () => {
+    const run = async (role: string, from: string, to: string) => {
+      prismaMock.patient.findFirst.mockResolvedValue({ id: 'p1', bedId: null, status: from } as any);
+      prismaMock.patient.update.mockResolvedValue({ id: 'p1' } as any);
+      const res = mockResponse();
+      await updatePatient(mockRequest({ params: { id: 'p1' }, body: { status: to }, user: { id: 'u1', role, hospitalId: 'hosp-1' } as any }), res);
+      return res;
+    };
+
+    it.each([['STABLE', 'DISCHARGED'], ['DISCHARGED', 'STABLE']])('refuses a nurse changing %s -> %s', async (from, to) => {
+      const res = await run('NURSE', from, to);
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(prismaMock.patient.update).not.toHaveBeenCalled();
+    });
+
+    it('lets a nurse change other statuses', async () => {
+      expect((await run('NURSE', 'STABLE', 'CRITICAL')).status).toHaveBeenCalledWith(200);
+    });
+
+    it('clears the discharge date on readmission', async () => {
+      await run('DOCTOR', 'DISCHARGED', 'STABLE');
+      expect(prismaMock.patient.update).toHaveBeenCalledWith(expect.objectContaining({ data: { status: 'STABLE', dischargeDate: null } }));
+    });
+  });
+
   describe('updatePatient multi-tenancy', () => {
     it('يرجع 404 لمريض من مستشفى ثاني ولا يعدل شي', async () => {
       prismaMock.patient.findFirst.mockResolvedValue(null);

@@ -146,8 +146,8 @@ export const updatePatientRecord = async (
     // Bed rules (OCCUPIED <=> has a patient): a DISCHARGED patient holds no bed and cannot be given one.
     const wasDischarged = existing.status === 'DISCHARGED';
     const discharging = (fields.status ?? existing.status) === 'DISCHARGED';
-    // Discharging is a doctor/admin decision, whichever route asks for it.
-    if (discharging && !wasDischarged && !mayDischarge) return { kind: 'discharge-forbidden' };
+    // Discharging and readmitting are doctor/admin decisions, whichever route asks for them.
+    if (discharging !== wasDischarged && !mayDischarge) return { kind: 'discharge-forbidden' };
     if (discharging && requestedBedId) return { kind: 'discharged-with-bed' };
     // The bed the patient ends up in: discharge frees it, an explicit bedId (or null) replaces it, otherwise unchanged.
     const targetBedId = discharging ? null : requestedBedId === undefined ? existing.bedId : requestedBedId;
