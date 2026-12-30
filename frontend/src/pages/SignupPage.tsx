@@ -1,11 +1,12 @@
 // pages/SignupPage.tsx
 import { logger } from '../utils/logger';
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { apiPost } from '../services/api';
 import { getErrorMessage } from '../types/api';
 import { AuthShell } from '../components/AuthShell';
+import { AuthMessage } from '../components/AuthCard';
 
 export const SignupPage = () => {
   const { t } = useTranslation();
@@ -18,7 +19,7 @@ export const SignupPage = () => {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+  const [done, setDone] = useState(false);
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,8 +33,7 @@ export const SignupPage = () => {
 
     try {
       await apiPost('/auth/signup', dataToSend);
-      alert(t('auth.signupSuccess'));
-      navigate('/login');
+      setDone(true);
     } catch (error: unknown) {
       logger.error("Signup error details:", error);
       setError(getErrorMessage(error, '') || t('auth.signupError'));
@@ -41,6 +41,18 @@ export const SignupPage = () => {
       setLoading(false);
     }
   };
+
+  if (done) {
+    return (
+      <AuthShell>
+        <h1 className="text-2xl font-semibold text-gray-900 mb-6">{t('auth.createAccount')}</h1>
+        <AuthMessage kind="success">{t('auth.signupSuccess')}</AuthMessage>
+        <p className="text-center mt-4 text-sm">
+          <Link to="/login" className="text-teal-700 font-medium hover:underline">{t('auth.backToLogin')}</Link>
+        </p>
+      </AuthShell>
+    );
+  }
 
   return (
     <AuthShell>
@@ -69,6 +81,8 @@ export const SignupPage = () => {
               value={formData.name}
               onChange={e => setFormData({...formData, name: e.target.value})} 
               required 
+              minLength={2}
+              maxLength={100}
               autoComplete="name"
               aria-required="true"
             />
@@ -103,9 +117,13 @@ export const SignupPage = () => {
               value={formData.password}
               onChange={e => setFormData({...formData, password: e.target.value})} 
               required 
+              minLength={8}
+              maxLength={128}
               autoComplete="new-password"
               aria-required="true"
+              aria-describedby="password-hint"
             />
+            <p id="password-hint" className="text-xs text-gray-500 mt-1">{t('auth.passwordHint')}</p>
           </div>
 
           <div className="col-span-2">

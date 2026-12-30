@@ -49,6 +49,7 @@
     "hospitalCodePlaceholder": "اطلب الرمز من مدير المستشفى",
     "emailAddress": "البريد الإلكتروني",
     "emailPlaceholder": "doctor@hospital.com",
+    "passwordHint": "8 أحرف على الأقل.",
     "passwordPlaceholder": "أنشئ كلمة مرور قوية",
     "department": "القسم",
     "creatingAccountWait": "جارٍ إنشاء الحساب، يرجى الانتظار",

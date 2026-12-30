@@ -192,6 +192,7 @@ export const LoginPage = () => {
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
                   placeholder="doctor@hospital.com"
+                  autoComplete="email"
                   required
                 />
               </div>
@@ -206,7 +207,7 @@ export const LoginPage = () => {
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
-                  placeholder="••••••••"
+                  autoComplete="current-password"
                   required
                 />
               </div>

@@ -24,7 +24,7 @@ export async function loginViaUi(page: Page, role: Role = 'admin'): Promise<void
   const account = ACCOUNTS[role];
   await page.goto('/login');
   await page.getByPlaceholder('doctor@hospital.com').fill(account.email);
-  await page.getByPlaceholder('••••••••').fill(account.password);
+  await page.getByLabel('Password', { exact: true }).fill(account.password);
   await page.getByRole('button', { name: 'Sign In' }).click();
   await expect(page).toHaveURL(DASHBOARD_URL);
   sessions.set(role, await page.context().cookies());
