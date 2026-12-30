@@ -27,6 +27,9 @@ export const TwoFactorPanel = ({ enabled, onChanged }: { enabled: boolean; onCha
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  // While the recovery codes are on screen 2FA is already on, before the settings are refetched.
+  const isOn = enabled || step.name === 'codes';
+
   const reset = () => {
     setStep({ name: 'idle' });
     setCode('');
@@ -95,10 +98,10 @@ export const TwoFactorPanel = ({ enabled, onChanged }: { enabled: boolean; onCha
             {t('settings.security.twoFactorAuth.title')}
             <span
               className={`text-xs font-medium px-2 py-0.5 rounded-md ${
-                enabled ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700'
+                isOn ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700'
               }`}
             >
-              {enabled ? t('settings.security.twoFactorAuth.statusOn') : t('settings.security.twoFactorAuth.statusOff')}
+              {isOn ? t('settings.security.twoFactorAuth.statusOn') : t('settings.security.twoFactorAuth.statusOff')}
             </span>
           </h3>
           <p className="text-sm text-gray-600">{t('settings.security.twoFactorAuth.description')}</p>
