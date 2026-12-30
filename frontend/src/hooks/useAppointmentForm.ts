@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { isPhysician } from '../utils/staffRoles';
+import { fromZonedInput, toZonedInput } from '../utils/datetime';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { createAppointment, updateAppointment } from '../services/appointmentsService';
@@ -40,15 +41,10 @@ interface CreateAppointmentData {
   patientId?: string;
 }
 
-const SLOT_LENGTH = 16; // "YYYY-MM-DDTHH:mm", the value format of <input type="datetime-local">
 const DEFAULT_LEAD_MINUTES = 30;
 
-/** The input works in the browser's local time; `toISOString()` alone would show (and then save) UTC. */
-export const toLocalInput = (date: Date): string =>
-  new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, SLOT_LENGTH);
-
 /** A new appointment starts half an hour from now unless the user picks another time. */
-const defaultSlot = (): string => toLocalInput(new Date(Date.now() + DEFAULT_LEAD_MINUTES * 60_000));
+const defaultSlot = (): string => toZonedInput(new Date(Date.now() + DEFAULT_LEAD_MINUTES * 60_000));
 
 /** State, lookups and submit handler of the new/edit appointment form. */
 export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: AppointmentFormOptions) => {
@@ -65,7 +61,7 @@ export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: A
 
   const [doctorId, setDoctorId] = useState(editingAppointment?.doctorId ?? '');
   const [scheduledAt, setScheduledAt] = useState(() =>
-    editingAppointment?.scheduledAt ? toLocalInput(new Date(editingAppointment.scheduledAt)) : defaultSlot(),
+    editingAppointment?.scheduledAt ? toZonedInput(new Date(editingAppointment.scheduledAt)) : defaultSlot(),
   );
   const [type, setType] = useState(editingAppointment?.type || 'CONSULTATION');
   const [department, setDepartment] = useState(editingAppointment?.department || 'General');
@@ -159,7 +155,7 @@ export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: A
 
       const data: CreateAppointmentData = {
         doctorId,
-        scheduledAt: new Date(scheduledAt).toISOString(),
+        scheduledAt: fromZonedInput(scheduledAt),
         type,
         department,
         room: room || undefined,
