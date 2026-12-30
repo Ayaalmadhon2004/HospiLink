@@ -84,13 +84,13 @@ const Beds = () => {
           <h1 className="lg:sr-only text-2xl font-bold text-gray-900">{t('beds.title')}</h1>
           <p className="text-gray-500 text-sm mt-1">{t('beds.subtitle')}</p>
         </div>
-        <button
+        {can('beds:manage') && <button
           onClick={handleAdd}
           className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg transition flex items-center gap-2 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           {t('beds.add')}
-        </button>
+        </button>}
       </div>
 
       {isError && <ErrorBanner message={t('beds.loadError')} onRetry={() => void refetch()} />}
@@ -127,7 +127,11 @@ const Beds = () => {
         </div>
       </section>
 
-      <BedsTable beds={filteredBeds} onEdit={handleEdit} onDelete={handleDeleteClick} />
+      <BedsTable
+        beds={filteredBeds}
+        onEdit={can('beds:manage') ? handleEdit : undefined}
+        onDelete={can('beds:delete') ? handleDeleteClick : undefined}
+      />
 
       {isModalOpen && (
         <BedModal

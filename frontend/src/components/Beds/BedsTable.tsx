@@ -5,22 +5,23 @@ import { getBedStatusConfig } from './bedStatusConfig';
 
 interface Props {
   beds: BedWithDetails[];
-  onEdit: (bed: BedWithDetails) => void;
-  onDelete: (id: string, name: string) => void;
+  /** Left out when the role may not change beds; the API refuses it. */
+  onEdit?: (bed: BedWithDetails) => void;
+  onDelete?: (id: string, name: string) => void;
 }
 
 export const BedsTable = ({ beds: filteredBeds, onEdit, onDelete }: Props) => {
   const { t } = useTranslation();
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-      <table className="w-full">
+    <div className="relative bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+      <table className="w-full min-w-[40rem]">
         <thead className="bg-gray-50 border-b">
           <tr>
             <th className="text-start text-xs font-semibold text-gray-500 px-6 py-4">{t('beds.columns.bed')}</th>
             <th className="text-start text-xs font-semibold text-gray-500 px-6 py-4">{t('beds.columns.ward')}</th>
             <th className="text-start text-xs font-semibold text-gray-500 px-6 py-4">{t('beds.columns.status')}</th>
             <th className="text-start text-xs font-semibold text-gray-500 px-6 py-4">{t('beds.columns.patient')}</th>
-            <th className="text-end text-xs font-semibold text-gray-500 px-6 py-4">{t('beds.columns.actions')}</th>
+            {(onEdit || onDelete) && <th className="text-end text-xs font-semibold text-gray-500 px-6 py-4">{t('beds.columns.actions')}</th>}
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
@@ -58,24 +59,26 @@ export const BedsTable = ({ beds: filteredBeds, onEdit, onDelete }: Props) => {
                     <span className="text-sm text-gray-500">—</span>
                   )}
                 </td>
+                {(onEdit || onDelete) && (
                 <td className="px-6 py-4 text-end">
                   <div className="flex items-center justify-end gap-2">
-                    <button
+                    {onEdit && <button
                       onClick={() => onEdit(bed)}
                       aria-label={t('beds.editLabel', { number: bed.bedNumber })}
                       className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
                     >
                       <MoreHorizontal className="w-4 h-4" />
-                    </button>
-                    <button
+                    </button>}
+                    {onDelete && <button
                       onClick={() => onDelete(bed.id, t('beds.bedLabel', { number: bed.bedNumber }))}
                       aria-label={t('beds.deleteLabel', { number: bed.bedNumber })}
                       className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </button>}
                   </div>
                 </td>
+                )}
               </tr>
             );
           })}
