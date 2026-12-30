@@ -36,9 +36,9 @@ const fetchSchedule = async (): Promise<Schedule> => {
 export const useAppointmentsSchedule = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const latestUpdate = useAppointmentsSocket();
+  const { latestUpdate } = useAppointmentsSocket();
 
-  const { data, isPending: loading, isError } = useQuery({ queryKey: SCHEDULE_KEY, queryFn: fetchSchedule });
+  const { data, isPending: loading, isError, refetch } = useQuery({ queryKey: SCHEDULE_KEY, queryFn: fetchSchedule });
   const todayAppointments = data?.today ?? [];
   const upcoming = data?.upcoming ?? [];
 
@@ -51,5 +51,5 @@ export const useAppointmentsSchedule = () => {
     if (latestUpdate) void queryClient.invalidateQueries({ queryKey: SCHEDULE_KEY });
   }, [latestUpdate, queryClient]);
 
-  return { todayAppointments, upcoming, loading };
+  return { todayAppointments, upcoming, loading, isError, refetch };
 };
