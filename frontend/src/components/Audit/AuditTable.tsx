@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { AuditLogEntry } from '../../services/auditLogService';
 import { enumLabel } from '../../utils/enumLabel';
 
-// Request rows are stored as "User <id> performed <ACTION> on <path>": the other columns already say who and what,
+// Request rows are stored as "User ID performed ACTION on PATH": the other columns already say who and what,
 // so only the path is worth reading. Any other detail text is shown as stored.
 const shortDetails = (details: string): string => details.replace(/^User \S+ performed \S+ on /, '');
 
