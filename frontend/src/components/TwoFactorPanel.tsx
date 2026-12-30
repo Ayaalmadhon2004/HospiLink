@@ -7,6 +7,7 @@ import { getErrorMessage } from '../types/api';
 
 type Step =
   | { name: 'idle' }
+  | { name: 'confirm' }
   | { name: 'setup'; secret: string; otpauthUrl: string }
   | { name: 'codes'; codes: string[] }
   | { name: 'disable' };
@@ -50,11 +51,15 @@ export const TwoFactorPanel = ({ enabled, onChanged }: { enabled: boolean; onCha
     }
   };
 
-  const startSetup = () =>
-    run(async () => {
-      const res = await setupTwoFactor();
+  // The password is asked again so that a session left open (or stolen) cannot enrol another authenticator.
+  const submitConfirm = (e: FormEvent) => {
+    e.preventDefault();
+    return run(async () => {
+      const res = await setupTwoFactor(password);
+      setPassword('');
       setStep({ name: 'setup', secret: res.data.secret, otpauthUrl: res.data.otpauthUrl });
     }, t('settings.security.twoFactorAuth.setupError'));
+  };
 
   const submitEnable = (e: FormEvent) => {
     e.preventDefault();
@@ -110,8 +115,7 @@ export const TwoFactorPanel = ({ enabled, onChanged }: { enabled: boolean; onCha
           <button
             type="button"
             className={enabled ? SECONDARY_BUTTON : PRIMARY_BUTTON}
-            disabled={busy}
-            onClick={() => (enabled ? setStep({ name: 'disable' }) : startSetup())}
+            onClick={() => setStep(enabled ? { name: 'disable' } : { name: 'confirm' })}
           >
             {enabled ? t('settings.security.twoFactorAuth.disable') : t('settings.security.twoFactorAuth.enable')}
           </button>
@@ -122,6 +126,33 @@ export const TwoFactorPanel = ({ enabled, onChanged }: { enabled: boolean; onCha
         <div role="alert" className="mt-4 bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3 rounded-lg">
           {error}
         </div>
+      )}
+
+      {step.name === 'confirm' && (
+        <form onSubmit={submitConfirm} className="mt-4 space-y-4">
+          <div>
+            <label htmlFor="tf-setup-password" className="block text-sm font-medium text-gray-700 mb-1">
+              {t('settings.security.twoFactorAuth.currentPassword')}
+            </label>
+            <input
+              id="tf-setup-password"
+              type="password"
+              className={`${INPUT_CLASS} max-w-sm`}
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          <div className="flex gap-2">
+            <button type="submit" className={PRIMARY_BUTTON} disabled={busy || !password}>
+              {t('settings.security.twoFactorAuth.continue')}
+            </button>
+            <button type="button" className={SECONDARY_BUTTON} onClick={reset}>
+              {t('settings.security.twoFactorAuth.cancel')}
+            </button>
+          </div>
+        </form>
       )}
 
       {step.name === 'setup' && (
