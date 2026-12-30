@@ -45,7 +45,7 @@ export const ShiftTimeline = ({ timeline }: ShiftTimelineProps) => {
           const lanes = Math.max(1, ...blocks.map((b) => b.lane + 1));
           return (
             <div key={dept} className="relative">
-              <h4 className="text-sm font-medium text-clinic-text/70 mb-2">{t(`departments.${dept}`, { defaultValue: dept })}</h4>
+              <h3 className="text-sm font-medium text-clinic-text/70 mb-2">{t(`departments.${dept}`, { defaultValue: dept })}</h3>
               {/* The 24h axis is a fixed left-to-right time scale in every language */}
               <div dir="ltr" className="relative bg-slate-50 rounded-lg overflow-hidden" style={{ height: HEADER_HEIGHT + lanes * LANE_HEIGHT }}>
                 {/* Time markers */}
