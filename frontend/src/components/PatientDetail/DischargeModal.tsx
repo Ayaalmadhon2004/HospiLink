@@ -1,3 +1,4 @@
+import { useEscape } from '../../hooks/useEscape';
 import { useTranslation, Trans } from 'react-i18next';
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 
 export const DischargeModal = ({ patientName, error, discharging, onCancel, onConfirm }: Props) => {
   const { t } = useTranslation();
+  useEscape(() => { if (!discharging) onCancel(); });
   return (
     <div
       className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50"

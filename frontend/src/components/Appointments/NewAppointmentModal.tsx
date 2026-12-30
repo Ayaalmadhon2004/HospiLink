@@ -1,4 +1,5 @@
 // frontend/src/components/Appointments/NewAppointmentModal.tsx
+import { useEscape } from '../../hooks/useEscape';
 import { useTranslation } from 'react-i18next';
 import { X, Clock, Stethoscope, MapPin, FileText } from 'lucide-react';
 import type { AppointmentFormOptions } from '../../hooks/useAppointmentForm';
@@ -22,6 +23,7 @@ const APPOINTMENT_TYPES = [
 
 const AppointmentForm = ({ onClose, onSuccess, editingAppointment }: Omit<NewAppointmentModalProps, 'isOpen'>) => {
   const { t } = useTranslation();
+  useEscape(onClose);
   const {
     patients, doctors, loading, fetchingPatients, selectedPatient, patientSearch,
     doctorId, setDoctorId, scheduledAt, setScheduledAt, type, setType,

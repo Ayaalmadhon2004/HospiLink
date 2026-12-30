@@ -1,3 +1,4 @@
+import { useEscape } from '../../hooks/useEscape';
 import { useTranslation } from 'react-i18next';
 import type { RefObject } from 'react';
 import { Upload, FileText, X, CheckCircle } from 'lucide-react';
@@ -18,6 +19,7 @@ export const ReportUploadModal = ({
   patientName, fileInputRef, selectedFile, uploading, uploadError, uploadSuccess, onFileSelect, onUpload, onClose,
 }: Props) => {
   const { t } = useTranslation();
+  useEscape(() => { if (!uploading) onClose(); });
   return (
     <div
       className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50"
