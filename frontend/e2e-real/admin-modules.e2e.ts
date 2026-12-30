@@ -106,6 +106,7 @@ test.describe('user management and audit log (real backend + database)', () => {
     await expect(page.getByLabel(`Role for ${NAME}`)).toHaveValue('DOCTOR');
 
     await row(page).getByRole('button', { name: 'Deactivate' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click();
     await expect(row(page)).toHaveCount(0);
     await filter(page, 'Deactivated').click();
     await expect(row(page)).toContainText('Deactivated');

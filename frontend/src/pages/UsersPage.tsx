@@ -6,11 +6,12 @@ import { UserCog } from 'lucide-react';
 import { UserRow } from '../components/Users/UserRow';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { useAuth } from '../contexts/authContext';
-import { useUserManagement } from '../hooks/useUserManagement';
+import { useUserManagement, type UserAction } from '../hooks/useUserManagement';
 import type { Role } from '../configs/permissions';
 import type { AccountStatus, ManagedUser } from '../types/user';
 
 type Filter = 'ALL' | AccountStatus;
+type RemovalAction = Extract<UserAction, { type: 'deactivate' | 'reject' }>;
 const FILTERS: Filter[] = ['ALL', 'PENDING', 'ACTIVE', 'DISABLED'];
 
 export const UsersPage = () => {
@@ -19,6 +20,12 @@ export const UsersPage = () => {
   const { users, perform, busyId } = useUserManagement();
   const [filter, setFilter] = useState<Filter>('ALL');
   const [pendingRole, setPendingRole] = useState<{ user: ManagedUser; role: Role } | null>(null);
+  // Deactivating signs the person out at once and rejecting closes a sign-up, so both are confirmed first.
+  const [pendingRemoval, setPendingRemoval] = useState<{ user: ManagedUser; action: RemovalAction } | null>(null);
+  const onAction = (user: ManagedUser, action: UserAction) => {
+    if (action.type === 'deactivate' || action.type === 'reject') setPendingRemoval({ user, action });
+    else perform(action);
+  };
 
   const all = users.data ?? [];
   const visible = all.filter((u) => filter === 'ALL' || u.accountStatus === filter);
@@ -73,7 +80,7 @@ export const UsersPage = () => {
                   user={u}
                   isSelf={u.id === me?.id}
                   busy={busyId === u.id}
-                  onAction={perform}
+                  onAction={(action) => onAction(u, action)}
                   onRequestRoleChange={(user, role) => setPendingRole({ user, role })}
                 />
               ))}
@@ -91,6 +98,17 @@ export const UsersPage = () => {
         title={t('users.confirmRoleTitle')}
         message={pendingRole ? t('users.confirmRole', { name: pendingRole.user.name, from: t(`users.roles.${pendingRole.user.role}`), to: t(`users.roles.${pendingRole.role}`) }) : ''}
         tone="primary"
+      />
+
+      <ConfirmModal
+        isOpen={!!pendingRemoval}
+        onClose={() => setPendingRemoval(null)}
+        onConfirm={() => {
+          if (pendingRemoval) perform(pendingRemoval.action);
+        }}
+        title={pendingRemoval ? t(`users.confirm.${pendingRemoval.action.type}Title`) : ''}
+        message={pendingRemoval ? t(`users.confirm.${pendingRemoval.action.type}`, { name: pendingRemoval.user.name }) : ''}
+        confirmLabel={pendingRemoval ? t(`users.${pendingRemoval.action.type}`) : undefined}
       />
     </div>
   );
