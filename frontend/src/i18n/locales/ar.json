@@ -556,6 +556,7 @@
     "help": "PDF أو JPG أو PNG حتى 5 ميغابايت"
   },
   "beds": {
+    "loadError": "تعذّر تحميل الأسرّة.",
     "itemName": "السرير",
     "itemType": "السرير",
     "loading": "جارٍ تحميل الأسرّة",
@@ -995,6 +996,7 @@
     }
   },
   "vitals": {
+    "alertsError": "تعذّر التحقق من التنبيهات الحرجة.",
     "alertTypes": {
       "UNSPECIFIED": "قراءة حرجة",
       "HEART_RATE_HIGH": "ارتفاع معدل ضربات القلب",

@@ -29,7 +29,7 @@ export const useVitalsMonitor = (patientId: string) => {
     refetchInterval: POLLING_INTERVAL,
   });
 
-  // Alerts are optional: when they fail the panel simply stays empty.
+  // A failure here must never read as "all vitals normal".
   const alerts = useQuery({
     queryKey: ['vitals', 'alerts'],
     queryFn: async () => (await getCriticalAlerts()).data ?? [],
@@ -64,6 +64,9 @@ export const useVitalsMonitor = (patientId: string) => {
     patients: patients.data ?? [],
     patientsLoading: patients.isPending,
     alerts: alerts.data ?? [],
+    // "No alerts" may only be claimed when the alerts were actually read.
+    alertsFailed: alerts.isError && alerts.data === undefined,
+    alertsPending: alerts.isPending,
     history: patientId ? (history.data ?? []) : [],
     refreshing: patients.isFetching || alerts.isFetching,
     /** Refetches the patient list and the alerts; resolves to false when the patient list could not be loaded. */

@@ -24,7 +24,8 @@ const Dashboard = () => {
   const now = new Date();
   const greeting = t(getGreetingKey(now));
   const firstName = user?.name?.replace(/^dr\.?\s+/i, '').split(' ')[0] ?? '';
-  const count = (value: number): string => (loading ? '...' : String(value));
+  // A failed load is unknown, not zero.
+  const count = (value: number): string => (loading ? '...' : data.error && data.totalBeds === 0 ? '—' : String(value));
 
   return (
     <div className="space-y-6">
