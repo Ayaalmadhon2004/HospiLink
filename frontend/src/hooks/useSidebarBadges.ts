@@ -7,6 +7,8 @@ import type { ApiResponse } from '../types/api';
 export type BadgeItemId = 'Patients' | 'Appointments' | 'Vitals' | 'Incidents';
 
 const STALE_TIME = 60_000;
+// The sidebar stays mounted for the whole session: without polling the counts would freeze at sign-in.
+const REFRESH_INTERVAL = 60_000;
 
 /** Roles allowed by the backend to call each endpoint behind a badge. */
 export const BADGE_ROLES: Record<BadgeItemId, readonly string[]> = {
@@ -44,6 +46,7 @@ export const useSidebarBadges = (role?: string): Record<BadgeItemId, string | nu
     queryFn: async () => (await getPatients({ page: 1, limit: 1 })).pagination?.totalCount ?? null,
     enabled: canSeeBadge('Patients', role),
     staleTime: STALE_TIME,
+    refetchInterval: REFRESH_INTERVAL,
     retry: false,
   });
   const appointments = useQuery({
@@ -51,6 +54,7 @@ export const useSidebarBadges = (role?: string): Record<BadgeItemId, string | nu
     queryFn: async () => (await getTodaySchedule()).data?.appointments?.length ?? null,
     enabled: canSeeBadge('Appointments', role),
     staleTime: STALE_TIME,
+    refetchInterval: REFRESH_INTERVAL,
     retry: false,
   });
   const vitals = useQuery({
@@ -59,6 +63,7 @@ export const useSidebarBadges = (role?: string): Record<BadgeItemId, string | nu
       (await apiGet<ApiResponse<{ count?: number }>>('/patients/critical-count')).data?.count ?? null,
     enabled: canSeeBadge('Vitals', role),
     staleTime: STALE_TIME,
+    refetchInterval: REFRESH_INTERVAL,
     retry: false,
   });
   const incidents = useQuery({
@@ -67,6 +72,7 @@ export const useSidebarBadges = (role?: string): Record<BadgeItemId, string | nu
       (await apiGet<ApiResponse<{ total?: number }>>('/incidents/active')).data?.total ?? null,
     enabled: canSeeBadge('Incidents', role),
     staleTime: STALE_TIME,
+    refetchInterval: REFRESH_INTERVAL,
     retry: false,
   });
 
