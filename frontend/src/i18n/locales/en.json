@@ -865,8 +865,10 @@
     "profileUpdated": "Profile updated",
     "title": "Settings",
     "hospital": {
-      "title": "Hospital signup code",
-      "hint": "Share this code with staff so they can sign up to your hospital. You approve each account before it can sign in."
+      "title": "Hospital",
+      "hint": "Share this code with staff so they can sign up to your hospital. You approve each account before it can sign in.",
+      "timezone": "Hospital time zone",
+      "timezoneHint": "Used for the whole hospital: what counts as today, and the times shown in notifications."
     },
     "profile": {
       "title": "Profile",
