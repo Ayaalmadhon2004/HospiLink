@@ -123,7 +123,7 @@ export const TwoFactorPanel = ({ enabled, onChanged }: { enabled: boolean; onCha
       </div>
 
       {error && (
-        <div role="alert" className="mt-4 bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3 rounded-lg">
+        <div role="alert" className="mt-4 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg">
           {error}
         </div>
       )}
