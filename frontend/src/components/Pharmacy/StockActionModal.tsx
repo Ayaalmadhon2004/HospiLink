@@ -1,6 +1,7 @@
 // components/Pharmacy/StockActionModal.tsx
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { X } from 'lucide-react';
 import { receiveStock, adjustStock } from '../../services/pharmacyService';
 import { getErrorCode, getErrorMessage } from '../../types/api';
@@ -9,6 +10,9 @@ import type { Medication } from '../../types/clinical';
 export type StockAction = 'receive' | 'adjust';
 const INPUT = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 
+// The server refuses larger quantities with a raw validation message.
+const MAX_UNITS = 1_000_000;
+
 export const StockActionModal = ({ medication, action, onClose, onSaved }: { medication: Medication; action: StockAction; onClose: () => void; onSaved: () => void }) => {
   const { t } = useTranslation();
   const [amount, setAmount] = useState('');
@@ -16,8 +20,11 @@ export const StockActionModal = ({ medication, action, onClose, onSaved }: { med
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const n = Number(amount);
+  const amountRef = useRef<HTMLInputElement>(null);
+  useEffect(() => amountRef.current?.focus(), []);
+  useEscapeKey(onClose);
   // receive: a positive whole number; adjust: any non-zero whole number (negative removes stock) plus a reason
-  const valid = Number.isInteger(n) && n !== 0 && (action === 'adjust' ? note.trim().length >= 3 : n > 0);
+  const valid = Number.isInteger(n) && n !== 0 && Math.abs(n) <= MAX_UNITS && (action === 'adjust' ? note.trim().length >= 3 : n > 0);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +47,6 @@ export const StockActionModal = ({ medication, action, onClose, onSaved }: { med
       className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4"
       role="presentation"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
     >
       <form onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="stock-modal-title" className="motion-panel bg-white rounded-xl p-6 w-full max-w-md space-y-4">
         <div className="flex items-center justify-between">
@@ -51,7 +57,7 @@ export const StockActionModal = ({ medication, action, onClose, onSaved }: { med
         {error && <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-2">{error}</p>}
         <div>
           <label htmlFor="stock-amount" className="text-sm font-medium text-gray-700">{t(action === 'receive' ? 'pharmacy.quantity' : 'pharmacy.change')}</label>
-          <input id="stock-amount" type="number" step={1} className={INPUT} value={amount} onChange={(e) => setAmount(e.target.value)} required />
+          <input ref={amountRef} max={MAX_UNITS} id="stock-amount" type="number" step={1} className={INPUT} value={amount} onChange={(e) => setAmount(e.target.value)} required />
           {action === 'adjust' && <p className="text-xs text-gray-500 mt-1">{t('pharmacy.changeHint')}</p>}
         </div>
         <div>
