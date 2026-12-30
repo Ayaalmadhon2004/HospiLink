@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { login, resendVerification, verifyTwoFactor } from '../services/authService';
 import { getErrorCode, getErrorMessage } from '../types/api';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/authContext';
 import { useTranslation } from 'react-i18next';
 import { AuthShell } from '../components/AuthShell';
@@ -10,6 +10,9 @@ import { AuthShell } from '../components/AuthShell';
 export const LoginPage = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  // Where PrivateRoute sent us from (a bookmarked or emailed page, or one the session expired on).
+  const from = (useLocation().state as { from?: { pathname: string; search: string } } | null)?.from;
+  const destination = from ? `${from.pathname}${from.search}` : '/dashboard';
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -45,8 +48,8 @@ export const LoginPage = () => {
       } else if (data.user) {
         // الجلسة بتنحفظ بكوكي httpOnly (ما في token بالـ localStorage)
 
-        // ✅ توجيه للـ Dashboard
-        window.location.href = '/dashboard';
+        // ✅ توجيه للصفحة المطلوبة أو الـ Dashboard
+        window.location.href = destination;
       } else {
         setError(data.message || t('auth.loginFailed'));
       }
@@ -70,7 +73,7 @@ export const LoginPage = () => {
     try {
       const data = await verifyTwoFactor(challenge, useRecovery ? { recoveryCode: secondFactor } : { code: secondFactor });
       if (data.user) {
-        window.location.href = '/dashboard';
+        window.location.href = destination;
       } else {
         setError(data.message || t('auth.loginFailed'));
       }
@@ -99,7 +102,7 @@ export const LoginPage = () => {
   };
 
   // Someone who is already signed in (bookmark, Back button) goes straight to work.
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (user) return <Navigate to={destination} replace />;
 
   return (
     <AuthShell>

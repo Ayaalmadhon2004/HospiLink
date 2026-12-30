@@ -28,6 +28,7 @@ const FormModalBody = <T extends object>({
   isOpen,
   onClose,
   title,
+  titleIsComplete = false,
   subtitle,
   fields,
   initialValues,
@@ -179,7 +180,7 @@ const FormModalBody = <T extends object>({
         <div className="flex items-center justify-between p-6 border-b border-slate-100 sticky top-0 bg-white rounded-t-2xl z-10">
           <div>
             <h2 id="form-modal-title" className="text-xl font-bold text-hospital-navy">
-              {t(mode === 'edit' ? 'forms.editTitle' : 'forms.addTitle', { title: tr(title) })}
+              {titleIsComplete ? tr(title) : t(mode === 'edit' ? 'forms.editTitle' : 'forms.addTitle', { title: tr(title) })}
             </h2>
             {subtitle && <p className="text-sm text-clinic-text/70 mt-0.5">{tr(subtitle)}</p>}
           </div>

@@ -78,6 +78,7 @@ export const NotesTab = ({ patientId }: { patientId: string }) => {
           isOpen
           onClose={() => setCreating(false)}
           title={t('clinical.notes.add')}
+          titleIsComplete
           fields={noteFields(writableTypes)}
           initialValues={{ type: writableTypes[0] }}
           onSubmit={async (v) => { await createNote({ patientId, type: v.type as NoteType, content: v.content }); await refresh(); }}
@@ -90,6 +91,7 @@ export const NotesTab = ({ patientId }: { patientId: string }) => {
           isOpen
           onClose={() => setAmending(null)}
           title={t('clinical.notes.amend')}
+          titleIsComplete
           subtitle={t('forms.note.amendHint')}
           fields={amendFields}
           initialValues={{ content: amending.content }}

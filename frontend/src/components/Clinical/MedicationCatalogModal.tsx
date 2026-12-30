@@ -50,6 +50,7 @@ export const MedicationCatalogModal = ({ onClose }: { onClose: () => void }) => 
             isOpen
             onClose={() => setAdding(false)}
             title={t('clinical.medications.add')}
+          titleIsComplete
             fields={medicationFields}
             onSubmit={async (v) => {
               const { unitPrice, reorderLevel, ...rest } = v;

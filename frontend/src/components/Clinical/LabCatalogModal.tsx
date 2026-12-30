@@ -74,6 +74,7 @@ export const LabCatalogModal = ({ onClose }: { onClose: () => void }) => {
             isOpen
             onClose={() => setEditing(null)}
             title={formTitle}
+          titleIsComplete
             fields={labTestFields}
             initialValues={editing === 'new' ? undefined : toForm(editing)}
             onSubmit={save}
