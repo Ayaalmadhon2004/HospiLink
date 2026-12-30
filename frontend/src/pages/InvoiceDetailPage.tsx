@@ -26,7 +26,7 @@ export const InvoiceDetailPage = () => {
   const canIssue = inv.status === 'DRAFT' && (inv.lines?.length ?? 0) > 0;
 
   return (
-    <div className="space-y-6 p-4 md:p-8 max-w-4xl">
+    <div className="space-y-6 max-w-4xl">
       <Link to="/billing" className="text-sm text-blue-700 flex items-center gap-1"><ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />{t('billing.back')}</Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -46,7 +46,10 @@ export const InvoiceDetailPage = () => {
       <ConfirmModal
         isOpen={confirm !== null}
         onClose={() => setConfirm(null)}
-        onConfirm={async () => { await run(() => (confirm === 'issue' ? issueInvoice(id) : voidInvoice(id))); }}
+        onConfirm={async () => {
+          // Throwing keeps the dialog open; the reason is already toasted.
+          if (!(await run(() => (confirm === 'issue' ? issueInvoice(id) : voidInvoice(id))))) throw new Error('refused');
+        }}
         title={t(confirm === 'issue' ? 'billing.confirmIssueTitle' : 'billing.confirmVoidTitle')}
         message={t(confirm === 'issue' ? 'billing.confirmIssue' : 'billing.confirmVoid')}
         tone={confirm === 'issue' ? 'primary' : 'danger'}

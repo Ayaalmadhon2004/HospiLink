@@ -9,7 +9,7 @@ import type { Invoice } from '../../types/billing';
 interface Props {
   invoice: Invoice;
   busy: boolean;
-  run: (action: () => Promise<unknown>) => Promise<unknown>;
+  run: (action: () => Promise<unknown>) => Promise<boolean>;
 }
 
 const INPUT = 'border border-gray-300 rounded-lg px-2 py-1.5 text-sm w-full';
@@ -29,8 +29,9 @@ export const InvoiceLines = ({ invoice, busy, run }: Props) => {
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
     if (unit === null) return;
-    await run(() => addInvoiceLine(invoice.id, { description: desc.trim(), quantity: Number(qty), unitPriceMinor: unit }));
-    setDesc(''); setQty('1'); setPrice('');
+    if (await run(() => addInvoiceLine(invoice.id, { description: desc.trim(), quantity: Number(qty), unitPriceMinor: unit }))) {
+      setDesc(''); setQty('1'); setPrice('');
+    }
   };
 
   return (
@@ -79,7 +80,7 @@ export const InvoiceLines = ({ invoice, busy, run }: Props) => {
               <input id="line-price" inputMode="decimal" className={INPUT} value={price} onChange={(e) => setPrice(e.target.value)} required aria-invalid={price !== '' && unit === null} /></div>
             <button type="submit" disabled={busy || !desc.trim() || unit === null || !(Number(qty) >= 1)} className="col-span-2 sm:col-span-1 bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm disabled:opacity-50">{t('billing.addLine')}</button>
           </form>
-          <form onSubmit={(e) => { e.preventDefault(); if (discountMinor !== null) void run(() => setInvoiceDiscount(invoice.id, discountMinor)); }} className="flex items-end gap-2 max-w-xs">
+          <form onSubmit={(e) => { e.preventDefault(); if (discountMinor !== null) void run(() => setInvoiceDiscount(invoice.id, discountMinor)).then((ok) => { if (ok) setDiscount(''); }); }} className="flex items-end gap-2 max-w-xs">
             <div className="flex-1"><label htmlFor="inv-discount" className="text-xs font-medium text-gray-600">{t('billing.discount')}</label>
               <input id="inv-discount" inputMode="decimal" className={INPUT} value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder={money(invoice.discountMinor)} aria-invalid={discount !== '' && discountMinor === null} /></div>
             <button type="submit" disabled={busy || discountMinor === null} className="bg-gray-100 px-3 py-1.5 rounded-lg text-sm disabled:opacity-50">{t('billing.applyDiscount')}</button>
