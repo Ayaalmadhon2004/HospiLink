@@ -11,6 +11,16 @@ export const METRIC_KEYS = [
 ] as const;
 export type MetricValues = Partial<Record<(typeof METRIC_KEYS)[number], number | null>>;
 
+// Physically possible values, shared by manual entry (zod) and device ingestion (temperature: °C or °F).
+export const METRIC_RANGES: Readonly<Record<(typeof METRIC_KEYS)[number], readonly [min: number, max: number]>> = {
+  heartRate: [0, 300],
+  systolicBP: [0, 350],
+  diastolicBP: [0, 250],
+  spO2: [0, 100],
+  temperature: [0, 120],
+  respiratoryRate: [0, 120],
+};
+
 // undefined/null/'' => null (missing); numeric value/string => finite number; anything else => undefined (invalid).
 export const parseMetric = (v: unknown): number | null | undefined => {
   if (v === undefined || v === null) return null;

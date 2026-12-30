@@ -5,6 +5,7 @@
 // MQTT is not spoken by the API: run a broker bridge (e.g. Mosquitto/EMQX rule, Node-RED) that POSTs each
 // message to /api/vitals/ingest/json (or /fhir, /hl7) with the x-device-key header. See docs/VITALS_INTEGRATION.md.
 import type { IncomingReading, MetricValues } from './vitalsIngest';
+import { METRIC_RANGES } from './vitalsParsing';
 
 export class IngestParseError extends Error {}
 
@@ -35,6 +36,8 @@ const setMetric = (values: MetricValues, key: MetricKey, raw: unknown, unit?: st
   let n = toNumber(raw);
   if (n === undefined) return;
   if (key === 'temperature' && unit && /degf|\[degf\]|°f/i.test(unit)) n = Math.round(((n - 32) * 5 / 9) * 10) / 10; // stored in °C
+  const [min, max] = METRIC_RANGES[key];
+  if (n < min || n > max) return; // a sensor glitch: an impossible number is not a reading
   values[key] = INT_KEYS.includes(key) ? Math.round(n) : n;
 };
 
@@ -45,31 +48,40 @@ const setBloodPressure = (values: MetricValues, raw: unknown): void => {
   setMetric(values, 'diastolicBP', m[2]);
 };
 
+// Each reading costs several queries: one message must not be able to queue thousands of them.
 const MAX_READINGS = 100;
 
-// Each reading costs several queries: one message must not be able to queue thousands of them.
-const capped = (readings: IncomingReading[]): IncomingReading[] => {
-  if (readings.length > MAX_READINGS) throw new IngestParseError(`Send at most ${MAX_READINGS} patients per message`);
-  return readings;
-};
+// Observations of the same patient and time become ONE reading. Different times, or two different values of the same
+// vital, stay separate readings: overwriting one would lose it (and its critical alert).
+const sameReading = (a: IncomingReading, b: IncomingReading): boolean =>
+  a.patientCode === b.patientCode &&
+  (!a.observedAt || !b.observedAt || a.observedAt.getTime() === b.observedAt.getTime()) &&
+  (Object.keys(b.values) as MetricKey[]).every((k) => a.values[k] === undefined || a.values[k] === b.values[k]);
 
-// Several observations for the same patient in one message become ONE reading.
-const merge = (readings: IncomingReading[]): IncomingReading[] => {
-  const byPatient = new Map<string, IncomingReading>();
-  for (const r of readings) {
-    const cur = byPatient.get(r.patientCode);
-    if (!cur) byPatient.set(r.patientCode, { ...r, values: { ...r.values } });
-    else Object.assign(cur.values, r.values);
-  }
-  return [...byPatient.values()];
-};
+const merge = (readings: IncomingReading[]): IncomingReading[] =>
+  readings.reduce<IncomingReading[]>((merged, r) => {
+    const target = merged.find((m) => sameReading(m, r));
+    if (!target) {
+      // Checked while merging, which is quadratic: an oversized message stops early.
+      if (merged.length >= MAX_READINGS) throw new IngestParseError(`Send at most ${MAX_READINGS} readings per message`);
+      return [...merged, { ...r, values: { ...r.values } }];
+    }
+    Object.assign(target.values, r.values);
+    target.observedAt ??= r.observedAt;
+    return merged;
+  }, []);
 
 // ---- HL7 v2 (ORU^R01): PID-3 = patient code, OBX-3 = LOINC, OBX-5 = value, OBX-6 = unit, OBX-14 = time ----
+// HL7 TS: YYYYMMDD[HH[MM[SS[.S]]]][+/-ZZZZ]. Without an offset the device clock is treated as UTC.
+// "20260101120000+0300" -> ("2026","01","01","12","00","00","+","03","00"); rejects "2026-01-01".
+// https://regex101.com/?flavor=javascript&regex=%5E%28%5Cd%7B4%7D%29%28%5Cd%7B2%7D%29%28%5Cd%7B2%7D%29%28%5Cd%7B2%7D%29%3F%28%5Cd%7B2%7D%29%3F%28%5Cd%7B2%7D%29%3F%28%3F%3A%5C.%5Cd%2B%29%3F%28%3F%3A%28%5B%2B-%5D%29%28%5Cd%7B2%7D%29%28%5Cd%7B2%7D%29%29%3F&flags=gm&testString=20260101120000%2B0300%0A2026-01-01
+const HL7_TIME = /^(\d{4})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?(?:\.\d+)?(?:([+-])(\d{2})(\d{2}))?/;
+
 const hl7Time = (v: string | undefined): Date | undefined => {
-  const m = /^(\d{4})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?/.exec(v ?? '');
+  const m = HL7_TIME.exec(v ?? '');
   if (!m) return undefined;
-  const [, y, mo, d, h = '00', mi = '00', s = '00'] = m;
-  const date = new Date(`${y}-${mo}-${d}T${h}:${mi}:${s}Z`); // device clocks are treated as UTC
+  const [, y, mo, d, h = '00', mi = '00', s = '00', sign, offH, offM] = m;
+  const date = new Date(`${y}-${mo}-${d}T${h}:${mi}:${s}${sign ? `${sign}${offH}:${offM}` : 'Z'}`);
   return Number.isNaN(date.getTime()) ? undefined : date;
 };
 
@@ -80,22 +92,31 @@ export const parseHl7 = (body: unknown): IncomingReading[] => {
   if (!/^ORU\^R01/.test(msh[8] ?? '')) throw new IngestParseError('Only ORU^R01 messages are supported');
   const readings: IncomingReading[] = [];
   let current: IncomingReading | null = null;
+  let newGroup = false;
   for (const f of segments) {
     if (f[0] === 'PID') {
       const patientCode = (f[3] ?? '').split('~')[0].split('^')[0].trim();
       if (!patientCode) throw new IngestParseError('PID-3 (patient identifier) is empty');
       current = { patientCode, values: {} };
       readings.push(current);
+    } else if (f[0] === 'OBR') {
+      newGroup = true;
     } else if (f[0] === 'OBX' && current) {
       const key = LOINC[(f[3] ?? '').split('^')[0]];
       if (!key) continue;
+      // A new observation group (OBR) may carry a later measurement of the same vitals.
+      if (newGroup && Object.keys(current.values).length) {
+        current = { patientCode: current.patientCode, values: {} };
+        readings.push(current);
+      }
+      newGroup = false;
       if (key === 'bloodPressure') setBloodPressure(current.values, f[5]);
       else setMetric(current.values, key, f[5], (f[6] ?? '').split('^')[0]);
       current.observedAt ??= hl7Time(f[14]);
     }
   }
   if (readings.length === 0) throw new IngestParseError('No PID segment found');
-  return capped(merge(readings));
+  return merge(readings);
 };
 
 // ---- FHIR R4: Observation, or Bundle of Observations ----
@@ -135,7 +156,7 @@ export const parseFhir = (body: unknown): IncomingReading[] => {
     const observedAt = o.effectiveDateTime ? new Date(o.effectiveDateTime) : undefined;
     readings.push({ patientCode, values, observedAt: observedAt && !Number.isNaN(observedAt.getTime()) ? observedAt : undefined });
   }
-  return capped(merge(readings));
+  return merge(readings);
 };
 
 // ---- Generic JSON (device gateways, MQTT bridges): { patientCode, heartRate, ..., observedAt? } or { readings: [...] } ----
