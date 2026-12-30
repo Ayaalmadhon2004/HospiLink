@@ -8,7 +8,7 @@ import { SOCKET_URL } from '../config/env';
 
 
 export const useIncidentsSocket = () => {
-  const [latestUpdate, setLatestUpdate] = useState<{ type: 'created' | 'updated' | 'status'; data: Incident } | null>(null);
+  const [latestUpdate, setLatestUpdate] = useState<{ type: 'created' | 'updated' | 'status' | 'deleted'; data: Incident } | null>(null);
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
@@ -41,6 +41,10 @@ export const useIncidentsSocket = () => {
 
     socket.on('incident-status-updated', (data) => {
       setLatestUpdate({ type: 'status', data });
+    });
+
+    socket.on('incident-deleted', (data) => {
+      setLatestUpdate({ type: 'deleted', data });
     });
 
     return () => {

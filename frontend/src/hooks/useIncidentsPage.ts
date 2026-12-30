@@ -33,7 +33,7 @@ export const useIncidentsPage = () => {
   const { isModalOpen, editingItem, handleAdd, handleEdit, handleModalSuccess } =
     useCrudModal<Incident>();
 
-  const latestUpdate = useIncidentsSocket();
+  const { latestUpdate } = useIncidentsSocket();
 
   const { data: incidents = [], isPending: loading } = useQuery({
     queryKey: INCIDENTS_KEY,

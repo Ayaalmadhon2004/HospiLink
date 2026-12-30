@@ -35,7 +35,7 @@ export const StaffDirectoryPage = () => {
 
   const { isModalOpen, editingItem, handleAdd, handleEdit, handleModalSuccess } = useCrudModal<StaffMember>();
 
-  const latestShift = useStaffSocket(selectedDept || 'all');
+  const { latestShift } = useStaffSocket(selectedDept || 'all');
 
   const queryClient = useQueryClient();
   const staffQuery = useQuery({
