@@ -1,6 +1,6 @@
 import { Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { Language } from '../i18n';
+import { rememberLanguagePick, type Language } from '../i18n';
 
 const NATIVE_NAMES: Record<Language, string> = { en: 'English', ar: 'العربية' };
 
@@ -16,7 +16,10 @@ export const LanguageSwitcher = ({ className = '' }: LanguageSwitcherProps) => {
   return (
     <button
       type="button"
-      onClick={() => void i18n.changeLanguage(target)}
+      onClick={() => {
+        rememberLanguagePick(target);
+        void i18n.changeLanguage(target);
+      }}
       aria-label={`${t('common.switchLanguage')}: ${NATIVE_NAMES[target]}`}
       className={`flex items-center gap-2 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 ${className}`}
     >
