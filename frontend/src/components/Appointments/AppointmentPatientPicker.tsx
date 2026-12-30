@@ -20,10 +20,11 @@ export const AppointmentPatientPicker = ({
   const { t } = useTranslation();
   return (
     <div className="relative">
-      <label className="block text-sm font-medium text-gray-700 mb-1">
+      <label htmlFor="appointment-patient" className="block text-sm font-medium text-gray-700 mb-1">
         {t('appointments.modal.patient')} *
       </label>
       <Combobox
+        id="appointment-patient"
         options={patients.map((p) => ({ label: p.name, value: p.id, hint: p.patientCode }))}
         value={selectedPatient?.id ?? ''}
         onChange={(id) => {
@@ -48,7 +49,7 @@ export const AppointmentPatientPicker = ({
           <button
             type="button"
             onClick={onClear}
-            className="text-xs text-red-600 hover:text-red-700"
+            className="text-xs text-red-700 hover:text-red-800"
           >
             {t('appointments.modal.change')}
           </button>

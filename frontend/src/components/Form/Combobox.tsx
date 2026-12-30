@@ -104,6 +104,8 @@ export const Combobox = ({
         <ul
           id={listId}
           role="listbox"
+          // Keeps a long list out of the Tab order: browsers focus scrollable boxes, and it closes on blur.
+          tabIndex={-1}
           className="motion-pop absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto py-1"
         >
           {emptyText && <li className="px-4 py-3 text-sm text-slate-500">{emptyText}</li>}

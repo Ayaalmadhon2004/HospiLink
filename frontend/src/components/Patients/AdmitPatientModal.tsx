@@ -6,6 +6,7 @@ import { AdmitField, ADMIT_INPUT_CLASS } from './admit/AdmitField';
 import { BedPicker } from './admit/BedPicker';
 import { DEPARTMENTS, GENDERS } from './admit/admitState';
 import { useAdmitPatient } from './admit/useAdmitPatient';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface AdmitPatientModalProps {
   isOpen: boolean;
@@ -18,6 +19,7 @@ export const AdmitPatientModal = ({ isOpen, onClose, onAdd }: AdmitPatientModalP
   const { state, setField, clearBed, submit } = useAdmitPatient({ isOpen, onClose, onAdd });
   const firstInputRef = useRef<HTMLInputElement>(null);
   const { formData, submitting, error, errorDetails, success } = state;
+  const dialogRef = useDialogFocus(submitting ? undefined : onClose);
 
   useEffect(() => {
     if (isOpen) firstInputRef.current?.focus();
@@ -33,7 +35,7 @@ export const AdmitPatientModal = ({ isOpen, onClose, onAdd }: AdmitPatientModalP
         if (event.target === event.currentTarget && !submitting) onClose();
       }}
     >
-      <div role="dialog" aria-modal="true" aria-labelledby="admit-modal-title" className="motion-panel bg-white rounded-2xl w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="admit-modal-title" className="motion-panel bg-white rounded-2xl w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-slate-100 sticky top-0 bg-white rounded-t-2xl z-10">
           <h2 id="admit-modal-title" className="text-xl font-bold text-hospital-navy">
             {t('patients.admitModal.title')}

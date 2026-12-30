@@ -8,6 +8,7 @@ import { labTestFields, type LabTestFormValues } from '../../configs/entityConfi
 import { clinicalKeys, getLabTests, createLabTest, updateLabTest } from '../../services/clinicalService';
 import { getErrorMessage } from '../../types/api';
 import type { LabTest } from '../../types/clinical';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 const toForm = (test: LabTest): LabTestFormValues => ({
   name: test.name,
@@ -25,6 +26,7 @@ const toUpdate = (v: LabTestFormValues) => Object.fromEntries(Object.entries(v).
 /** Hospital lab test catalogue: add, edit and retire. Its values pre-fill result entry. */
 export const LabCatalogModal = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation();
+  const dialogRef = useDialogFocus(onClose);
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<LabTest | 'new' | null>(null);
   const { data: tests = [] } = useQuery({ queryKey: [...clinicalKeys.labTests, 'all'], queryFn: () => getLabTests(false) });
@@ -48,7 +50,7 @@ export const LabCatalogModal = ({ onClose }: { onClose: () => void }) => {
   const formTitle = t(editing === 'new' ? 'clinical.labs.catalog.add' : 'clinical.labs.catalog.edit');
 
   return (
-    <div className="fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="lab-catalog-title">
+    <div className="fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="lab-catalog-title">
       <div className="bg-white rounded-xl p-6 w-full max-w-xl max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-2">
           <h3 id="lab-catalog-title" className="text-lg font-bold">{t('clinical.labs.catalog.title')}</h3>

@@ -1,5 +1,6 @@
 import { useEscape } from '../../hooks/useEscape';
 import { useTranslation, Trans } from 'react-i18next';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface Props {
   patientName: string;
@@ -11,11 +12,12 @@ interface Props {
 
 export const DischargeModal = ({ patientName, error, discharging, onCancel, onConfirm }: Props) => {
   const { t } = useTranslation();
+  const dialogRef = useDialogFocus();
   useEscape(() => { if (!discharging) onCancel(); });
   return (
     <div
-      className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50"
-      role="dialog"
+      className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4"
+      ref={dialogRef} role="dialog"
       aria-modal="true"
       aria-labelledby="discharge-title"
     >

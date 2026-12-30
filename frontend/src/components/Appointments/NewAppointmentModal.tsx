@@ -6,6 +6,7 @@ import type { AppointmentFormOptions } from '../../hooks/useAppointmentForm';
 import { useAppointmentForm } from '../../hooks/useAppointmentForm';
 import { AppointmentPatientPicker } from './AppointmentPatientPicker';
 import { DEPARTMENTS } from '../Patients/admit/admitState';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface NewAppointmentModalProps extends AppointmentFormOptions {
   isOpen: boolean;
@@ -23,6 +24,7 @@ const APPOINTMENT_TYPES = [
 
 const AppointmentForm = ({ onClose, onSuccess, editingAppointment }: Omit<NewAppointmentModalProps, 'isOpen'>) => {
   const { t } = useTranslation();
+  const dialogRef = useDialogFocus();
   useEscape(onClose);
   const {
     patients, doctors, loading, fetchingPatients, selectedPatient, patientSearch,
@@ -33,7 +35,7 @@ const AppointmentForm = ({ onClose, onSuccess, editingAppointment }: Omit<NewApp
 
   return (
     <div className="motion-overlay fixed inset-0 z-50 flex items-center justify-center bg-hospital-navy/50 backdrop-blur-sm">
-      <div role="dialog" aria-modal="true" aria-labelledby="appointment-modal-title" className="motion-panel bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto m-4">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="appointment-modal-title" className="motion-panel bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto m-4">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b">
           <h2 id="appointment-modal-title" className="text-xl font-bold text-gray-900">

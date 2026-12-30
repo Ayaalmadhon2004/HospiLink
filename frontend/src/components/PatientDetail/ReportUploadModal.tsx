@@ -2,6 +2,7 @@ import { useEscape } from '../../hooks/useEscape';
 import { useTranslation } from 'react-i18next';
 import type { RefObject } from 'react';
 import { Upload, FileText, X, CheckCircle } from 'lucide-react';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface Props {
   patientName: string;
@@ -19,11 +20,12 @@ export const ReportUploadModal = ({
   patientName, fileInputRef, selectedFile, uploading, uploadError, uploadSuccess, onFileSelect, onUpload, onClose,
 }: Props) => {
   const { t } = useTranslation();
+  const dialogRef = useDialogFocus();
   useEscape(() => { if (!uploading) onClose(); });
   return (
     <div
-      className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50"
-      role="dialog"
+      className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4"
+      ref={dialogRef} role="dialog"
       aria-modal="true"
       aria-labelledby="upload-title"
     >
