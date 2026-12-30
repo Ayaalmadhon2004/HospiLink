@@ -49,6 +49,7 @@
     "hospitalCodePlaceholder": "Ask your hospital admin",
     "emailAddress": "Email Address",
     "emailPlaceholder": "doctor@hospital.com",
+    "passwordHint": "At least 8 characters.",
     "passwordPlaceholder": "Create a strong password",
     "department": "Department",
     "creatingAccountWait": "Creating account, please wait",

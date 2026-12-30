@@ -15,7 +15,7 @@ test.describe('authentication (real backend)', () => {
   test('rejects a wrong password', async ({ page }) => {
     await page.goto('/login');
     await page.getByPlaceholder('doctor@hospital.com').fill(SEED_ADMIN.email);
-    await page.getByPlaceholder('••••••••').fill('definitely-wrong');
+    await page.getByLabel('Password', { exact: true }).fill('definitely-wrong');
     await page.getByRole('button', { name: 'Sign In' }).click();
 
     await expect(page).toHaveURL(LOGIN_URL);
