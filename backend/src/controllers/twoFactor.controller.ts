@@ -16,6 +16,7 @@ import {
 } from '../validators/auth.validator';
 import { completeLogin } from './auth.controller';
 import { sendSecurityNotice } from '../services/securityNotices';
+import { recordAuthEvent } from '../services/authEvents';
 import {
   verifySecondFactor,
   verifyTotp,
@@ -73,6 +74,7 @@ export const twoFactorLogin = async (req: Request, res: Response) => {
 
     const result = await verifySecondFactor(user, { code, recoveryCode });
     if (result !== 'ok') {
+      void recordAuthEvent('LOGIN_FAILED', user);
       respondFactorFailure(res, result);
       return;
     }

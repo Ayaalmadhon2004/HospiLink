@@ -456,3 +456,27 @@ describe('auth.controller', () => {
     });
   });
 });
+
+describe('auth.controller - sign-in audit trail', () => {
+  const account = async () => ({
+    id: 'u1', email: 'a@a.com', role: 'DOCTOR', hospitalId: 'hosp-1', accountStatus: 'ACTIVE',
+    emailVerifiedAt: new Date(), password: await bcrypt.hash('real-password', 4),
+  });
+  const attempt = async (password: string) => {
+    await login(mockRequest({ body: { email: 'a@a.com', password } }), mockResponse());
+  };
+
+  it.each([['real-password', 'LOGIN'], ['wrong', 'LOGIN_FAILED']])('records %s as %s', async (password, action) => {
+    prismaMock.user.findUnique.mockResolvedValue((await account()) as any);
+    await attempt(password);
+    expect(prismaMock.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ action, userId: 'u1', hospitalId: 'hosp-1' }),
+    });
+  });
+
+  it('writes nothing for an unknown email', async () => {
+    prismaMock.user.findUnique.mockResolvedValue(null);
+    await attempt('whatever');
+    expect(prismaMock.auditLog.create).not.toHaveBeenCalled();
+  });
+});
