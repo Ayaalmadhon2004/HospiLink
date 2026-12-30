@@ -552,6 +552,7 @@
     "help": "PDF, JPG, PNG up to 5MB"
   },
   "beds": {
+    "loadError": "Could not load the beds.",
     "itemName": "Bed",
     "itemType": "bed",
     "loading": "Loading beds",
@@ -963,6 +964,7 @@
     }
   },
   "vitals": {
+    "alertsError": "Could not check for critical alerts.",
     "alertTypes": {
       "UNSPECIFIED": "Critical reading",
       "HEART_RATE_HIGH": "High Heart Rate",

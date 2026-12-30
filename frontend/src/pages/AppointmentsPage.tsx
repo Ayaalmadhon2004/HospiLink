@@ -15,6 +15,7 @@ import { useOptimisticDelete, useCrudModal } from '../hooks/useCrud';
 import { ConfirmDeleteDialog } from '../components/ConfirmDeleteDialog';
 import { formatDate as fmtDate } from '../utils/datetime';
 import { enumLabel } from '../utils/enumLabel';
+import { ErrorBanner } from '../components/Dashboard/Overview/StatusBlocks';
 
 export const AppointmentsPage = () => {
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ export const AppointmentsPage = () => {
 
   const { isModalOpen, editingItem, handleAdd, handleEdit, handleModalSuccess } = useCrudModal<Appointment>();
 
-  const { todayAppointments, upcoming, loading } = useAppointmentsSchedule();
+  const { todayAppointments, upcoming, loading, isError, refetch } = useAppointmentsSchedule();
 
   const filteredUpcoming = upcoming.filter((apt) => {
     const matchesSearch =
@@ -90,6 +91,12 @@ export const AppointmentsPage = () => {
         onSuccess={() => { void queryClient.invalidateQueries({ queryKey: SCHEDULE_KEY }); handleModalSuccess(); }}
         editingAppointment={editingItem}
       />
+
+      {isError && (
+        <div className="mb-6">
+          <ErrorBanner message={t('appointments.loadError')} onRetry={() => void refetch()} />
+        </div>
+      )}
 
       {/* Today's Schedule */}
       <div className="bg-white rounded-xl shadow-sm border p-6 mb-6">

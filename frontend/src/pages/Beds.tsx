@@ -16,6 +16,7 @@ import type { ApiResponse } from '../types/api';
 import type { Patient } from '../types/patient';
 import { useOptimisticDelete, useCrudModal } from '../hooks/useCrud';
 import { WardsPanel } from '../components/Wards/WardsPanel';
+import { ErrorBanner } from '../components/Dashboard/Overview/StatusBlocks';
 import { ConfirmDeleteDialog } from '../components/ConfirmDeleteDialog';
 import type { BedStatus, BedWithDetails, PatientOption } from "../types/bed";
 
@@ -39,7 +40,7 @@ const Beds = () => {
 
   const { isModalOpen, editingItem, handleAdd, handleEdit, handleModalSuccess } = useCrudModal<BedWithDetails>();
 
-  const { data: beds = [], isPending: loading } = useQuery({
+  const { data: beds = [], isPending: loading, isError, refetch } = useQuery({
     queryKey: BEDS_KEY,
     queryFn: async () => (await apiGetAll<BedWithDetails>('/beds')).data,
   });
@@ -91,7 +92,9 @@ const Beds = () => {
         </button>
       </div>
 
-      <BedStatsCards beds={beds} />
+      {isError && <ErrorBanner message={t('beds.loadError')} onRetry={() => void refetch()} />}
+
+      {!isError && <BedStatsCards beds={beds} />}
 
       <WardsPanel />
 
