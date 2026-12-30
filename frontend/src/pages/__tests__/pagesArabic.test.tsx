@@ -77,6 +77,8 @@ vi.mock('../../hooks/useDispatchSocket', () => ({
   useDispatchSocket: () => ({ isConnected: true, latestUnitUpdate: null, criticalAlert: null }),
 }));
 
+vi.mock('../../contexts/authContext', () => ({ useAuth: () => ({ user: { id: '1', role: 'ADMIN' }, loading: false }) }));
+
 vi.mock('../../hooks/useStaffSocket', () => ({ useStaffSocket: () => ({ latestShift: null, isConnected: true }) }));
 vi.mock('../../hooks/useIncidentsSocket', () => ({ useIncidentsSocket: () => ({ latestUpdate: null, isConnected: true }) }));
 
