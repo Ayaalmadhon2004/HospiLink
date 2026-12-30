@@ -1106,6 +1106,7 @@
     "updated": "تم تحديث القسم"
   },
   "audit": {
+    "outcome": {"FAILED": "{{action}} (فشل)", "UNCONFIRMED": "{{action}} (غير مؤكد)"},
     "title": "سجل التدقيق",
     "subtitle": "من فعل ماذا ومتى. للقراءة فقط.",
     "filters": {

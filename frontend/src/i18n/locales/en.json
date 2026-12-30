@@ -1062,6 +1062,7 @@
     "updated": "Ward updated"
   },
   "audit": {
+    "outcome": {"FAILED": "{{action}} (failed)", "UNCONFIRMED": "{{action}} (unconfirmed)"},
     "title": "Audit Log",
     "subtitle": "Who did what, and when. Read-only.",
     "filters": {
