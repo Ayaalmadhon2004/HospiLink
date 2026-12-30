@@ -83,7 +83,7 @@ export const StaffCard = ({ member }: StaffCardProps) => {
           <Mail size={14} aria-hidden="true" />
           <a
             href={`mailto:${member.email}`}
-            className="truncate hover:text-medical-teal transition"
+            className="truncate py-0.5 hover:text-medical-teal transition"
             aria-label={t('staff.card.email', { name: member.name, email: member.email })}
           >
             {member.email}
@@ -94,7 +94,7 @@ export const StaffCard = ({ member }: StaffCardProps) => {
             <Phone size={14} aria-hidden="true" />
             <a
               href={`tel:${member.phone}`}
-              className="hover:text-medical-teal transition"
+              className="py-0.5 hover:text-medical-teal transition"
               aria-label={t('staff.card.call', { name: member.name, phone: member.phone })}
             >
               <bdi dir="ltr">{member.phone}</bdi>

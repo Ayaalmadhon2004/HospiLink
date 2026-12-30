@@ -24,7 +24,7 @@ export const ShiftTimeline = ({ timeline }: ShiftTimelineProps) => {
   if (!timeline || Object.keys(timeline).length === 0) {
     return (
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-        <h3 className="text-lg font-bold text-hospital-navy mb-2">{t('staff.timeline.title')}</h3>
+        <h2 className="text-lg font-bold text-hospital-navy mb-2">{t('staff.timeline.title')}</h2>
         <p className="text-clinic-text/70 text-sm">{t('staff.timeline.empty')}</p>
       </div>
     );
@@ -35,7 +35,7 @@ export const ShiftTimeline = ({ timeline }: ShiftTimelineProps) => {
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-lg font-bold text-hospital-navy">{t('staff.timeline.title')}</h3>
+        <h2 className="text-lg font-bold text-hospital-navy">{t('staff.timeline.title')}</h2>
         <span className="text-xs text-clinic-text/70">{t('staff.timeline.coverage')}</span>
       </div>
 

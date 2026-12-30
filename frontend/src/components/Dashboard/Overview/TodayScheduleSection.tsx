@@ -22,7 +22,7 @@ export const TodayScheduleSection = ({ loading, appointments }: TodayScheduleSec
         <h2 id="schedule-heading" className="text-base font-semibold text-gray-900">{t('dashboard.todaysSchedule')}</h2>
         <Link
           to="/appointments"
-          className="text-teal-600 text-sm hover:underline focus:outline-none focus:ring-2 focus:ring-teal-500 rounded px-1"
+          className="text-teal-600 text-sm hover:underline focus:outline-none focus:ring-2 focus:ring-teal-500 rounded px-1 py-0.5"
           aria-label={t('dashboard.viewAllLabel')}
         >
           {t('dashboard.viewAll')}

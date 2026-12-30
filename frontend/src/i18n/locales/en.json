@@ -26,6 +26,7 @@
     "required": "required",
     "notifications": "Notifications",
     "unexpectedError": "An unexpected error occurred",
+    "skipToContent": "Skip to content",
     "listSeparator": ", "
   },
   "auth": {
