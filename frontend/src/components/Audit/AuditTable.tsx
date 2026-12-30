@@ -3,6 +3,10 @@ import { useTranslation } from 'react-i18next';
 import type { AuditLogEntry } from '../../services/auditLogService';
 import { enumLabel } from '../../utils/enumLabel';
 
+// Request rows are stored as "User <id> performed <ACTION> on <path>": the other columns already say who and what,
+// so only the path is worth reading. Any other detail text is shown as stored.
+const shortDetails = (details: string): string => details.replace(/^User \S+ performed \S+ on /, '');
+
 export const AuditTable = ({ items }: { items: AuditLogEntry[] }) => {
   const { t, i18n } = useTranslation();
   const fmt = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'medium' });
@@ -34,8 +38,10 @@ export const AuditTable = ({ items }: { items: AuditLogEntry[] }) => {
                 )}
               </td>
               <td className="px-4 py-3"><span className="text-xs bg-slate-100 rounded px-1.5 py-0.5" title={row.action}>{enumLabel(t, 'auditAction', row.action)}</span></td>
-              <td className="px-4 py-3 font-mono text-xs text-gray-600 break-all">{row.entityId}</td>
-              <td className="px-4 py-3 text-gray-600 break-words max-w-md">{row.details}</td>
+              <td className="px-4 py-3 font-mono text-xs text-gray-600 break-all">{row.entityId === 'N/A' ? '—' : row.entityId}</td>
+              <td className="px-4 py-3 text-gray-600 max-w-md wrap-anywhere" title={row.details ?? undefined}>
+                {row.details && shortDetails(row.details)}
+              </td>
             </tr>
           ))}
         </tbody>
