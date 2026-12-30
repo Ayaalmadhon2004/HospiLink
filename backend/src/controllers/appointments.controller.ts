@@ -11,6 +11,8 @@ import { findDoctorConflict, isOverlapViolation } from '../services/appointmentC
 
 const CONFLICT_MESSAGE = 'Doctor has a conflicting appointment at this time';
 const DEFAULT_DURATION = 30;
+// One day of one hospital; a ceiling against runaway data, not a page size.
+const MAX_DAY_SCHEDULE = 500;
 
 const handleError = (res: Response, error: unknown, message: string) => {
   logger.error({ err: error }, message);
@@ -60,7 +62,7 @@ export const getTodaySchedule = async (req: Request, res: Response) => {
         doctor: { select: { id: true, name: true, role: true } },
       },
       orderBy: { scheduledAt: 'asc' },
-      take: 50,
+      take: MAX_DAY_SCHEDULE,
     });
 
     const schedule = groupByHour(appointments, tz);
