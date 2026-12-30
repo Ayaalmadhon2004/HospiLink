@@ -42,7 +42,7 @@ const Dashboard = () => {
         <BedOccupancyCard loading={loading} percent={data.bedOccupancy} occupied={data.occupiedBeds} total={data.totalBeds} />
         {data.clinical && (
           <>
-            <StatCard title={t('dashboard.patients')} value={count(data.patients.length)} hint={t('dashboard.patientsHint')} />
+            <StatCard title={t('dashboard.patients')} value={count(data.patientCount)} hint={t('dashboard.patientsHint')} />
             <StatCard title={t('dashboard.appointments')} value={count(data.todaySchedule.length)} hint={t('dashboard.appointmentsHint')} />
             <StatCard title={t('dashboard.staff')} value={count(data.staffCount)} hint={t('dashboard.staffHint')} />
           </>

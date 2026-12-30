@@ -4,6 +4,7 @@ import {
   getRecentPatients,
   getCriticalPatientCount,
   getPatientFlow,
+  getDepartmentLoad,
   admitPatient,
   getPatientById,
   getPatients,
@@ -44,6 +45,26 @@ describe('patient.controller', () => {
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({ success: true, count: 2, data: patients })
       );
+    });
+  });
+
+  describe('getDepartmentLoad', () => {
+    it('counts the hospital patients who are still admitted, per department', async () => {
+      (prismaMock.patient.groupBy as unknown as jest.Mock).mockResolvedValue([
+        { department: 'ICU', _count: { _all: 2 } },
+        { department: 'Surgery', _count: { _all: 1 } },
+      ]);
+      const res = mockResponse();
+
+      await getDepartmentLoad(mockRequest(), res);
+
+      expect(prismaMock.patient.groupBy).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { hospitalId: 'hosp-1', deletedAt: null, status: { not: 'DISCHARGED' } } }),
+      );
+      expect(res.json).toHaveBeenCalledWith({
+        success: true,
+        data: { total: 3, departments: [{ department: 'ICU', count: 2 }, { department: 'Surgery', count: 1 }] },
+      });
     });
   });
 

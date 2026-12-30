@@ -130,7 +130,7 @@
     "bedOccupancy": "إشغال الأسرّة",
     "bedsInUse": "{{occupied}} من {{total}} سرير قيد الاستخدام",
     "patients": "المرضى",
-    "patientsHint": "دخلوا مؤخرًا",
+    "patientsHint": "موجودون حالياً في المستشفى",
     "appointments": "المواعيد",
     "appointmentsHint": "مجدولة اليوم",
     "staff": "الطاقم",

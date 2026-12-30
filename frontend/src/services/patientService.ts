@@ -12,6 +12,10 @@ export const getRecentPatients = async () => {
   return await apiGet<ApiResponse<RecentPatient[]>>('/patients/recent');
 };
 
+export const getDepartmentLoad = async () => {
+  return await apiGet<ApiResponse<{ total: number; departments: { department: string; count: number }[] }>>('/patients/department-load');
+};
+
 export const getPatientFlow = async (days = 7) => {
   return await apiGet<ApiResponse<PatientFlowDay[]>>(`/patients/flow${toQueryString({ days })}`);
 };

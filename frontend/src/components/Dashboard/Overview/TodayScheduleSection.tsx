@@ -40,7 +40,7 @@ export const TodayScheduleSection = ({ loading, appointments }: TodayScheduleSec
                 <p className="text-sm font-medium text-gray-900 truncate">{apt.patient?.name || t('common.unknown')}</p>
                 <p className="text-xs text-gray-500">
                   {enumLabel(t, 'appointmentType', apt.type)} ·{' '}
-                  {t('dashboard.doctorPrefix', { name: apt.doctor?.name || t('common.unknown') })}
+                  {t('dashboard.doctorPrefix', { name: apt.doctor?.name.replace(/^dr\.?\s+/i, '') || t('common.unknown') })}
                   {apt.room && ` · ${apt.room}`}
                 </p>
               </div>
