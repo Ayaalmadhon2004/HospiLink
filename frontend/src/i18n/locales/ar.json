@@ -515,6 +515,7 @@
     "openVitals": "فتح مراقبة العلامات الحيوية",
     "reports": "التقارير ({{count}})",
     "loadingReports": "جارٍ تحميل التقارير...",
+    "reportsError": "تعذّر تحميل التقارير.",
     "noReports": "لم يتم رفع أي تقارير بعد",
     "reportsLabel": "تقارير المريض",
     "openReportError": "تعذّر فتح التقرير",

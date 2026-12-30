@@ -16,10 +16,11 @@ const openReportFile = async (fileUrl: string): Promise<void> => {
 interface Props {
   reports: PatientReport[];
   loading: boolean;
+  failed: boolean;
   onOpenError: (message: string) => void;
 }
 
-export const ReportsSection = ({ reports, loading, onOpenError }: Props) => {
+export const ReportsSection = ({ reports, loading, failed, onOpenError }: Props) => {
   const { t } = useTranslation();
   return (
     <section className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
@@ -30,6 +31,8 @@ export const ReportsSection = ({ reports, loading, onOpenError }: Props) => {
 
       {loading ? (
         <div className="text-clinic-text/70 text-sm">{t('patientDetail.loadingReports')}</div>
+      ) : failed ? (
+        <p role="alert" className="text-red-700 text-sm">{t('patientDetail.reportsError')}</p>
       ) : reports.length === 0 ? (
         <p className="text-clinic-text/70 text-sm">{t('patientDetail.noReports')}</p>
       ) : (
