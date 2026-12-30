@@ -254,6 +254,8 @@ app.get('/api/health', async (req, res) => {
 
 // Unknown API routes: JSON envelope instead of Express' default HTML page ("Cannot GET ...").
 app.use('/api', (_req, res) => fail(res, 404, 'NOT_FOUND', 'Route not found'));
+// The same for every other path: Express' own 404 would replace the security headers' CSP.
+app.use((_req, res) => fail(res, 404, 'NOT_FOUND', 'Route not found'));
 
 app.use(errorHandler);
 
