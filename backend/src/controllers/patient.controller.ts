@@ -219,6 +219,7 @@ export const getPatientById = async (req: Request, res: Response) => {
             ward: { select: { name: true } }
           } 
         },
+        doctor: { select: { id: true, name: true } },
       }
     });
 
@@ -226,7 +227,8 @@ export const getPatientById = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, code: 'PATIENT_NOT_FOUND', message: 'Patient not found' });
     }
 
-    res.status(200).json({ success: true, data: patient });
+    const bed = patient.bed ? { ...patient.bed, wardName: patient.bed.ward?.name ?? '' } : null;
+    res.status(200).json({ success: true, data: { ...patient, bed } });
   } catch (error: unknown) {
     logger.error({ err: error }, 'Get patient error:');
     res.status(500).json({ success: false, message: 'Failed to fetch patient' });

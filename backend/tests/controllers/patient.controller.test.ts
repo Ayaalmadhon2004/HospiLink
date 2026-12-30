@@ -601,6 +601,18 @@ describe('patient.controller', () => {
     });
   });
 
+  describe('getPatientById details', () => {
+    it('returns the attending physician and the ward name of the bed', async () => {
+      prismaMock.patient.findFirst.mockResolvedValue({ id: 'p1', bed: { bedNumber: '1', ward: { name: 'ICU Ward' } }, doctor: { id: 'd1', name: 'Dr. A' } } as any);
+      const res = mockResponse();
+
+      await getPatientById(mockRequest({ params: { id: 'p1' } }), res);
+
+      expect(prismaMock.patient.findFirst).toHaveBeenCalledWith(expect.objectContaining({ include: expect.objectContaining({ doctor: { select: { id: true, name: true } } }) }));
+      expect(res.json).toHaveBeenCalledWith({ success: true, data: expect.objectContaining({ bed: expect.objectContaining({ wardName: 'ICU Ward' }), doctor: { id: 'd1', name: 'Dr. A' } }) });
+    });
+  });
+
   describe('updatePatient discharge rights', () => {
     const run = async (role: string, from: string, to: string) => {
       prismaMock.patient.findFirst.mockResolvedValue({ id: 'p1', bedId: null, status: from } as any);

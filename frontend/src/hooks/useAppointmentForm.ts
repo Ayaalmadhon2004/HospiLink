@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { isPhysician } from '../utils/staffRoles';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { createAppointment, updateAppointment } from '../services/appointmentsService';
@@ -100,8 +101,8 @@ export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: A
   useEffect(() => {
     const fetchDoctors = async () => {
       try {
-        const res = await apiGet('/staff', { role: 'DOCTOR', limit: '50' });
-        setDoctors(extractList<AppointmentDoctor>(res));
+        const res = await apiGet('/staff', { limit: '200' });
+        setDoctors(extractList<AppointmentDoctor>(res).filter((doctor) => isPhysician(doctor.role)));
       } catch {
         // Doctor list stays empty on failure
       }
