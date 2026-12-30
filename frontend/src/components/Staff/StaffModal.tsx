@@ -23,8 +23,6 @@ export const StaffModal = ({ isOpen, onClose, onSuccess, initialData }: StaffMod
       ...values,
       loginRole: mode === 'create' ? values.loginRole || undefined : undefined,
       phone: values.phone || undefined,
-      shiftStart: values.shiftStart || undefined,
-      shiftEnd: values.shiftEnd || undefined,
     };
 
     if (mode === 'edit' && initialData?.id) {
