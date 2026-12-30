@@ -37,7 +37,13 @@ function App() {
   const { t } = useTranslation();
   return (
     <ErrorBoundary>
-    <Toaster position="top-right" richColors closeButton />
+    <Toaster
+      position="top-right"
+      richColors
+      closeButton
+      containerAriaLabel={t('common.notifications')}
+      toastOptions={{ closeButtonAriaLabel: t('common.close') }}
+    />
     <BackendWarmupBanner />
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center bg-clinic-bg">

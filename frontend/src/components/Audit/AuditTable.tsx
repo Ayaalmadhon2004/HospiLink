@@ -14,7 +14,7 @@ export const AuditTable = ({ items }: { items: AuditLogEntry[] }) => {
   if (items.length === 0) return <p className="text-sm text-gray-500 py-8 text-center">{t('audit.empty')}</p>;
 
   return (
-    <div className="overflow-x-auto bg-white rounded-xl shadow-sm border border-slate-200">
+    <div className="relative overflow-x-auto bg-white rounded-xl shadow-sm border border-slate-200">
       <table className="min-w-full text-sm">
         <thead className="bg-slate-50 text-gray-600">
           <tr>
@@ -39,8 +39,9 @@ export const AuditTable = ({ items }: { items: AuditLogEntry[] }) => {
               </td>
               <td className="px-4 py-3"><span className="text-xs bg-slate-100 rounded px-1.5 py-0.5" title={row.action}>{enumLabel(t, 'auditAction', row.action)}</span></td>
               <td className="px-4 py-3 font-mono text-xs text-gray-600 break-all">{row.entityId === 'N/A' ? '—' : row.entityId}</td>
-              <td className="px-4 py-3 text-gray-600 max-w-md wrap-anywhere" title={row.details ?? undefined}>
-                {row.details && shortDetails(row.details)}
+              <td className="px-4 py-3 text-gray-600 max-w-md min-w-56 wrap-anywhere" title={row.details ?? undefined}>
+                {/* Paths and ids read left to right in every language: without this RTL moves the leading slash to the end. */}
+                {row.details && <bdi dir="ltr">{shortDetails(row.details)}</bdi>}
               </td>
             </tr>
           ))}
