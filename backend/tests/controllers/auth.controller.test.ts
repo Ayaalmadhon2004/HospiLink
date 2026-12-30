@@ -184,7 +184,7 @@ describe('auth.controller', () => {
 
       expect(res.status).toHaveBeenCalledWith(401);
       expect(res.json).toHaveBeenCalledWith(
-        expect.objectContaining({ message: 'Invalid credentials' })
+        expect.objectContaining({ message: 'Invalid credentials', code: 'INVALID_CREDENTIALS' })
       );
     });
 

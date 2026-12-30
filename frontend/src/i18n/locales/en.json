@@ -215,6 +215,9 @@
     "forbidden": "You do not have permission to perform this action.",
     "server": "Server error. Please try again later.",
     "codes": {
+      "INVALID_CREDENTIALS": "Incorrect email or password.",
+      "INVALID_2FA_CODE": "That verification code is not correct.",
+      "CHALLENGE_EXPIRED": "This sign-in step timed out. Please sign in again.",
       "ALREADY_DISCHARGED": "This patient is already discharged.",
       "SHIFT_OVERLAP": "This staff member already has a shift at that time.",
       "RATE_LIMITED": "Too many requests. Please try again later.",
