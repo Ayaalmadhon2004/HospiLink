@@ -42,3 +42,11 @@ describe('csrfGuard', () => {
     expect(run(method, headers, cookies).next).toHaveBeenCalled();
   });
 });
+
+describe('csrfGuard with a non-Bearer Authorization header', () => {
+  it('still refuses: protect would authenticate that request with the cookie', () => {
+    const { res, next } = run('POST', { origin: EVIL, authorization: 'Basic eDp5' });
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(next).not.toHaveBeenCalled();
+  });
+});
