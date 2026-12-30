@@ -10,6 +10,7 @@ import { encryptSecret } from '../config/twoFactor';
 import {
   twoFactorLoginSchema,
   twoFactorEnableSchema,
+  twoFactorSetupSchema,
   twoFactorDisableSchema,
   twoFactorRegenerateSchema,
   formatZodError,
@@ -25,6 +26,11 @@ import {
 } from '../services/twoFactor';
 
 const ISSUER = 'HospiLink';
+
+// 400, not 401: the session is fine, only what was just typed is wrong.
+const respondWrongPassword = (res: Response): void => {
+  res.status(400).json({ success: false, message: 'Current password is incorrect', code: 'INCORRECT_PASSWORD' });
+};
 
 const respondFactorFailure = (res: Response, result: Exclude<SecondFactorResult, 'ok'>): void => {
   if (result === 'locked') {
@@ -96,7 +102,7 @@ export const twoFactorLogin = async (req: Request, res: Response) => {
 };
 
 // ============================================
-// POST /api/auth/2fa/setup — creates a pending secret (not active until /enable)
+// POST /api/auth/2fa/setup — { password }; creates a pending secret (not active until /enable)
 // ============================================
 export const twoFactorSetup = async (req: Request, res: Response) => {
   try {
@@ -105,9 +111,14 @@ export const twoFactorSetup = async (req: Request, res: Response) => {
       res.status(401).json({ success: false, message: 'Not authenticated' });
       return;
     }
+    const parsed = twoFactorSetupSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ success: false, message: formatZodError(parsed.error) });
+      return;
+    }
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, email: true, twoFactorEnabledAt: true },
+      select: { id: true, email: true, password: true, twoFactorEnabledAt: true },
     });
     if (!user) {
       res.status(404).json({ success: false, code: 'USER_NOT_FOUND', message: 'User not found' });
@@ -115,6 +126,10 @@ export const twoFactorSetup = async (req: Request, res: Response) => {
     }
     if (user.twoFactorEnabledAt) {
       res.status(409).json({ success: false, message: 'Two-factor authentication is already enabled' });
+      return;
+    }
+    if (!(await bcrypt.compare(parsed.data.password, user.password))) {
+      respondWrongPassword(res);
       return;
     }
 
@@ -215,7 +230,7 @@ const confirmIdentity = async (req: Request, res: Response, schema: typeof twoFa
     return null;
   }
   if (!(await bcrypt.compare(password, user.password))) {
-    res.status(400).json({ success: false, message: 'Current password is incorrect' });
+    respondWrongPassword(res);
     return null;
   }
   const result = await verifySecondFactor(user, { code, recoveryCode });
