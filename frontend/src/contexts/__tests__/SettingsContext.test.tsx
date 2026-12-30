@@ -7,6 +7,7 @@ import { useSettingsContext, IDLE_TIMEOUT_MS, type UserSettings } from '../setti
 import { apiGet, apiPut } from '../../services/api';
 import { logout } from '../../services/authService';
 import { DISPLAY_CACHE_KEY } from '../../utils/settingsDom';
+import i18n, { rememberLanguagePick } from '../../i18n';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('../../services/api', () => ({ apiGet: vi.fn(), apiPut: vi.fn() }));
@@ -74,6 +75,17 @@ describe('SettingsProvider', () => {
     setup();
     await waitFor(() => expect(document.documentElement.getAttribute('data-theme')).toBe('dark'));
     vi.unstubAllGlobals();
+  });
+
+  it('keeps a language chosen on the sign-in page and saves it to the account', async () => {
+    vi.mocked(apiPut).mockResolvedValue({ success: true });
+    await i18n.changeLanguage('ar');
+    rememberLanguagePick('ar');
+    const { result } = setup();
+    await waitFor(() => expect(result.current.settings?.display.language).toBe('ar'));
+    expect(apiPut).toHaveBeenCalledWith('/settings/display', { language: 'ar' });
+    expect(i18n.language).toBe('ar');
+    await i18n.changeLanguage('en');
   });
 
   it('updates optimistically and toasts on success', async () => {
