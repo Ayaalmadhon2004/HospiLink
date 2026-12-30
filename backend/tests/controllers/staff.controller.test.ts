@@ -343,7 +343,7 @@ describe('staff.controller', () => {
       await createShift(req, res);
 
       expect(mockRoomEmit).toHaveBeenCalledWith(
-        'h-hosp-1:department-ER',
+        ['h-hosp-1:department-all', 'h-hosp-1:department-ER'],
         'shift-update',
         expect.objectContaining({ id: 'shift-1' })
       );
@@ -353,7 +353,7 @@ describe('staff.controller', () => {
 
   describe('updateShift', () => {
     it('يحدث الشفت ويبث التحديث لغرفة القسم الراجع من الداتابيز', async () => {
-      (prismaMock as any).shift.findFirst.mockResolvedValue({ id: 'shift-1' });
+      (prismaMock as any).shift.findFirst.mockResolvedValue({ id: 'shift-1', department: 'ER' });
       (prismaMock as any).shift.update.mockResolvedValue({ id: 'shift-1', department: 'ICU' });
 
       const req = mockRequest({
@@ -365,7 +365,7 @@ describe('staff.controller', () => {
       await updateShift(req, res);
 
       expect(mockRoomEmit).toHaveBeenCalledWith(
-        'h-hosp-1:department-ICU',
+        ['h-hosp-1:department-all', 'h-hosp-1:department-ER', 'h-hosp-1:department-ICU'],
         'shift-update',
         expect.objectContaining({ id: 'shift-1' })
       );
@@ -382,7 +382,7 @@ describe('staff.controller', () => {
 
       await deleteShift(req, res);
 
-      expect(mockRoomEmit).toHaveBeenCalledWith('h-hosp-1:department-ER', 'shift-delete', { id: 'shift-1' });
+      expect(mockRoomEmit).toHaveBeenCalledWith(['h-hosp-1:department-all', 'h-hosp-1:department-ER'], 'shift-delete', { id: 'shift-1' });
       expect((prismaMock as any).shift.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: 'shift-1', staff: { hospitalId: 'hosp-1' } } })
       );

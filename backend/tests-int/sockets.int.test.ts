@@ -130,13 +130,16 @@ describe('clinical events and tenant isolation', () => {
     const [docA, nurseA, docB] = await Promise.all([connect(A.doctor.id), connect(A.nurse.id), connect(B.doctor.id)]);
     docA.emit('join-department', 'ICU');
     docB.emit('join-department', 'ICU'); // same department NAME, other hospital
+    const adminA = await connect(A.admin.id);
+    adminA.emit('join-department', 'all'); // the staff directory with no department filter
     await settle();
-    const waits = [docA, nurseA, docB].map((s) => nextEvent<{ department: string }>(s, 'shift-update', 1500));
+    const waits = [docA, nurseA, docB, adminA].map((s) => nextEvent<{ department: string }>(s, 'shift-update', 1500));
     const start = new Date(Date.now() + 24 * 3_600_000);
     const res = await http(server, 'POST', '/api/staff/shifts', A.admin.id, { staffId: staff.id, type: 'DAY', startTime: start.toISOString(), endTime: new Date(start.getTime() + 8 * 3_600_000).toISOString(), department: 'ICU' });
     expect(res.status).toBe(201);
-    const [rDoc, rNurse, rDocB] = await Promise.all(waits);
+    const [rDoc, rNurse, rDocB, rAll] = await Promise.all(waits);
     expect(rDoc).toMatchObject({ department: 'ICU' });
+    expect(rAll).toMatchObject({ department: 'ICU' });
     expect(rNurse).toBeNull();
     expect(rDocB).toBeNull();
   });
