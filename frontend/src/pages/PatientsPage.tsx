@@ -46,7 +46,7 @@ export const PatientsPage = () => {
 
       {/* Filters */}
       <section className="flex flex-wrap gap-3 mb-6" aria-label={t('patients.filtersLabel')}>
-        <div className="flex flex-wrap border border-line rounded-lg overflow-hidden" role="group" aria-label={t('patients.filterByStatus')}>
+        <div className="flex max-w-full overflow-x-auto border border-line rounded-lg [&>button]:shrink-0" role="group" aria-label={t('patients.filterByStatus')}>
           {['All', 'Stable', 'Observation', 'Critical', 'Discharged'].map((s) => (
             <button
               key={s}
@@ -96,8 +96,8 @@ export const PatientsPage = () => {
             </div>
           )}
 
-          <div className="overflow-x-auto">
-            <table className="w-full">
+          <div className="relative overflow-x-auto">
+            <table className="w-full min-w-[44rem]">
               <thead className="text-slate-500 text-xs border-b border-line">
                 <tr>
                   <th scope="col" className="px-6 py-4 text-start font-medium">{t('patients.columns.patientId')}</th>

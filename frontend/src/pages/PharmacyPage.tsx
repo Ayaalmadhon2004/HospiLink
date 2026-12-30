@@ -74,7 +74,7 @@ export const PharmacyPage = () => {
       ) : rows.length === 0 ? (
         <p className="text-sm text-gray-500 py-8 text-center">{t('pharmacy.empty')}</p>
       ) : (
-        <div className="overflow-x-auto bg-white rounded-xl shadow-sm border border-slate-200">
+        <div className="relative overflow-x-auto bg-white rounded-xl shadow-sm border border-slate-200">
           <table className="min-w-full text-sm">
             <thead className="bg-slate-50 text-gray-600">
               <tr>

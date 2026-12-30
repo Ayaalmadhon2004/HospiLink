@@ -102,8 +102,8 @@ const DispatchDashboard: React.FC = () => {
           </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full">
+        <div className="relative overflow-x-auto">
+          <table className="w-full min-w-[40rem]">
             <thead>
               <tr className="text-start text-gray-500 text-sm border-b">
                 <th scope="col" className="pb-3 font-medium text-start">{t('dispatch.columns.unit')}</th>
@@ -181,7 +181,7 @@ const DispatchDashboard: React.FC = () => {
 };
 
 const StatCard: React.FC<{ title: string; value: number; alarm?: boolean }> = ({ title, value, alarm }) => (
-  <div className={`rounded-xl shadow-sm p-6 ${alarm ? 'bg-red-50 ring-2 ring-red-300 motion-alarm' : 'bg-white'}`}>
+  <div className={`rounded-xl shadow-sm p-6 last:col-span-2 lg:last:col-span-1 ${alarm ? 'bg-red-50 ring-2 ring-red-300 motion-alarm' : 'bg-white'}`}>
     <p className="text-sm text-gray-500 mb-2">{title}</p>
     <p className={`text-3xl font-bold ${alarm ? 'text-red-700' : 'text-gray-800'}`}>{value}</p>
   </div>

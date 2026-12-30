@@ -38,7 +38,7 @@ export const InvoiceLines = ({ invoice, busy, run }: Props) => {
     <section aria-labelledby="inv-lines" className="space-y-3">
       <h2 id="inv-lines" className="text-lg font-bold text-gray-900">{t('billing.lines')}</h2>
       {lines.length === 0 ? <p className="text-sm text-gray-500">{t('billing.noLines')}</p> : (
-        <div className="overflow-x-auto bg-white rounded-xl border border-slate-200">
+        <div className="relative overflow-x-auto bg-white rounded-xl border border-slate-200">
           <table className="min-w-full text-sm">
             <thead className="bg-slate-50 text-gray-600"><tr>
               {(['description', 'quantity', 'unitPrice', 'total'] as const).map((c) => <th key={c} scope="col" className="px-4 py-2 text-start font-medium">{t(`billing.cols.${c}`)}</th>)}
