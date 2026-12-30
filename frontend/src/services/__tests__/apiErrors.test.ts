@@ -1,3 +1,4 @@
+import { readableValidation } from '../normalizeApiError';
 import { describe, it, expect } from 'vitest';
 import type { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { api } from '../api';
@@ -41,5 +42,14 @@ describe('api error interceptor', () => {
   it('still understands the legacy flat and string-error shapes', async () => {
     expect((await rejectWith(400, { success: false, message: 'old message' })).message).toBe('old message');
     expect((await rejectWith(401, { error: 'old string error' })).message).toBe('old string error');
+  });
+});
+
+describe('readableValidation', () => {
+  it('drops the request-part prefix and does not repeat the field name', () => {
+    expect(readableValidation('body.age: age must be a whole number; body.scheduledAt: must be a valid date')).toBe(
+      'age must be a whole number; scheduledAt: must be a valid date',
+    );
+    expect(readableValidation('Name is taken')).toBe('Name is taken');
   });
 });
