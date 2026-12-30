@@ -1,6 +1,7 @@
 import { DetailSkeleton } from '../components/Skeleton';
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, User, LogOut, Upload } from 'lucide-react';
 import { ClinicalRecords } from '../components/Clinical/ClinicalRecords';
@@ -28,7 +29,7 @@ export const PatientDetailPage = () => {
 
   const [showDischargeModal, setShowDischargeModal] = useState(false);
   const upload = useReportUpload(id);
-  const { patient, loading, error, setError, discharging, handleDischarge, reports, reportsLoading } =
+  const { patient, loading, error, discharging, dischargeError, clearDischargeError, handleDischarge, reports, reportsLoading } =
     usePatientDetail(id, upload.uploadSuccess);
 
   if (loading) {
@@ -52,7 +53,7 @@ export const PatientDetailPage = () => {
     <div className="min-h-screen bg-clinic-bg p-4 md:p-8">
       {/* Back button */}
       <button
-        onClick={() => navigate(-1)}
+        onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/patients'))}
         className="flex items-center gap-2 text-clinic-text/70 hover:text-clinic-text mb-6 transition"
         aria-label={t('common.goBack')}
       >
@@ -64,15 +65,15 @@ export const PatientDetailPage = () => {
         {/* Patient Header */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
           <div className="flex justify-between items-start">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 min-w-0">
               <div
                 className="w-16 h-16 bg-hospital-navy/10 rounded-lg flex items-center justify-center"
                 aria-hidden="true"
               >
                 <User size={32} className="text-hospital-navy" />
               </div>
-              <div>
-                <h1 className="text-2xl font-bold text-hospital-navy">{patient.name}</h1>
+              <div className="min-w-0">
+                <h1 className="text-2xl font-bold text-hospital-navy break-words [overflow-wrap:anywhere]">{patient.name}</h1>
                 <p className="text-clinic-text/70">{patient.patientCode}</p>
               </div>
             </div>
@@ -88,7 +89,7 @@ export const PatientDetailPage = () => {
 
         <PatientInfoGrid patient={patient} />
 
-        <ReportsSection reports={reports} loading={reportsLoading} onOpenError={setError} />
+        <ReportsSection reports={reports} loading={reportsLoading} onOpenError={(message) => toast.error(message)} />
 
         {can('clinical:read') && id && <ClinicalRecords patientId={id} />}
 
@@ -124,9 +125,9 @@ export const PatientDetailPage = () => {
       {showDischargeModal && (
         <DischargeModal
           patientName={patient.name}
-          error={error}
+          error={dischargeError}
           discharging={discharging}
-          onCancel={() => setShowDischargeModal(false)}
+          onCancel={() => { clearDischargeError(); setShowDischargeModal(false); }}
           onConfirm={() => handleDischarge(() => setShowDischargeModal(false))}
         />
       )}
