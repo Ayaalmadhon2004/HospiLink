@@ -79,7 +79,8 @@ const PatientFlowChart = memo(({ data, title }: PatientFlowChartProps) => {
               {chartTitle}
             </figcaption>
           )}
-          <div className="h-64">
+          {/* Charts run left to right in every language; in RTL the SVG labels would anchor the wrong way. */}
+          <div className="h-64" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
