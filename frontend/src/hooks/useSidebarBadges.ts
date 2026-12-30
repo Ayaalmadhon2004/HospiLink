@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { getPatients } from '../services/patientService';
+import { getDepartmentLoad } from '../services/patientService';
 import { getTodaySchedule } from '../services/appointmentsService';
 import { apiGet } from '../services/api';
 import type { ApiResponse } from '../types/api';
@@ -43,7 +43,8 @@ export const formatBadge = (count: number | null | undefined): string | null => 
 export const useSidebarBadges = (role?: string): Record<BadgeItemId, string | null> => {
   const patients = useQuery({
     queryKey: ['sidebar-badge', 'patients'],
-    queryFn: async () => (await getPatients({ page: 1, limit: 1 })).pagination?.totalCount ?? null,
+    // Not the patients list: that read is audit-logged, and a poll would bury the real accesses.
+    queryFn: async () => (await getDepartmentLoad()).data?.total ?? null,
     enabled: canSeeBadge('Patients', role),
     staleTime: STALE_TIME,
     refetchInterval: REFRESH_INTERVAL,
