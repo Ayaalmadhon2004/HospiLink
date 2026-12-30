@@ -2,10 +2,13 @@
 // discharge side effects, clinical thresholds, shift windows and money limits.
 import { prisma, resetDb, closeDb } from './helpers/db';
 import { call } from './helpers/app';
-import { bearer, makeWorld, makeBed, makePatient, makeStaff, makeUser } from './helpers/factories';
+import { bearer, makeWorld, makeBed, makePatient, makeStaff, makeUser, makeMedication, makePrescription } from './helpers/factories';
 import { runReminders } from '../src/services/reminders.service';
 import { ingestReadings } from '../src/services/vitalsIngest';
 import { parseJson } from '../src/services/vitalsAdapters';
+import { attachDispatchEvents } from '../src/middlewares/dispatch.socket';
+import { buildApp } from './helpers/app';
+import type { Socket } from 'socket.io';
 
 beforeEach(resetDb);
 afterAll(closeDb);
@@ -29,6 +32,9 @@ const ABOVE_CEILING = 200;
 const BURST = 12;
 const MAX_UNIT_PRICE = 1_000_000_000;
 const BIG_QUANTITY = 1000;
+const STOCK = 5;
+const LOCK_HOLD_MS = 500;
+const CONFLICT = 409;
 
 const rounds = Array.from({ length: ROUNDS }, (_, i) => i);
 /** Runs `step` once per item, strictly one after another. */
@@ -213,5 +219,45 @@ describe('incidents', () => {
     expect(viaStatus.body.data.resolvedAt).toBe(first.body.data.resolvedAt);
     const reopened = await call('put', `${url}/status`, bearer(admin.id), { status: 'ACTIVE' });
     expect(reopened.body.data.resolvedAt).toBeNull();
+  });
+});
+
+describe('pharmacy', () => {
+  it('a prescription being cancelled cannot be dispensed at the same moment', async () => {
+    const { hospital, doctor, nurse, patient } = await makeWorld();
+    const med = await makeMedication(hospital.id, { stockQuantity: STOCK });
+    const { prescription, item } = await makePrescription(hospital.id, patient.id, med.id);
+    expect(doctor).toBeDefined();
+    let dispensing: Promise<{ status: number }> | undefined;
+    // The cancellation has written the row but not committed yet while the nurse dispenses.
+    await prisma.$transaction(async (tx) => {
+      await tx.prescription.update({ where: { id: prescription.id }, data: { status: 'CANCELLED' } });
+      dispensing = call('post', '/api/pharmacy/dispense', bearer(nurse.id), { prescriptionItemId: item.id, quantity: 1 }).then((r) => r);
+      await new Promise((resolve) => setTimeout(resolve, LOCK_HOLD_MS));
+    });
+    expect((await dispensing)?.status).toBe(CONFLICT);
+    expect((await prisma.medication.findUniqueOrThrow({ where: { id: med.id } })).stockQuantity).toBe(STOCK);
+  });
+});
+
+describe('dispatch location pings', () => {
+  it('a status sent over the socket is mirrored on the unit call, like the HTTP route does', async () => {
+    buildApp(); // initialises socket.io for getIO()
+    const { hospital } = await makeWorld();
+    const dispatcher = await makeUser(hospital.id, 'DISPATCHER');
+    const dispatch = await prisma.dispatchCall.create({ data: { hospitalId: hospital.id, type: 'Fall', location: 'A', status: 'EN_ROUTE' } });
+    const unit = await prisma.dispatchUnit.create({ data: { hospitalId: hospital.id, unitCode: 'A-1', unitType: 'AMBULANCE', status: 'EN_ROUTE', currentCallId: dispatch.id } });
+    const handlers: Record<string, (data: unknown) => Promise<void>> = {};
+    const socket = {
+      id: 's1',
+      data: { user: { id: dispatcher.id, role: 'DISPATCHER', hospitalId: hospital.id } },
+      on: (event: string, handler: (data: unknown) => Promise<void>) => { handlers[event] = handler; },
+      to: () => ({ to: () => ({ emit: () => undefined }) }),
+    } as unknown as Socket;
+    attachDispatchEvents(socket);
+
+    await handlers['unit-location-update']({ unitId: unit.id, lat: 1, lng: 1, status: 'ON_SCENE' });
+
+    expect((await prisma.dispatchCall.findUniqueOrThrow({ where: { id: dispatch.id } })).status).toBe('ON_SCENE');
   });
 });
