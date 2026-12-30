@@ -42,6 +42,10 @@ describe('stock changes', () => {
 });
 
 describe('dispense', () => {
+  beforeEach(() => {
+    prismaMock.prescription.updateMany.mockResolvedValue({ count: 1 }); // the prescription is still active
+  });
+
   const item = (over: object = {}) => ({ id: 'i1', medicationId: 'm1', prescription: { patientId: 'p1', status: 'ACTIVE' }, medication: { name: 'Para', active: true }, ...over });
 
   it('takes stock, snapshots the unit price and links the dispensation to the patient (all in one transaction)', async () => {

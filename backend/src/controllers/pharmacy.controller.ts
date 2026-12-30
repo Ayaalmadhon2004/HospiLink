@@ -8,7 +8,11 @@ import { ok, fail } from '../utils/apiResponse';
 import { actorOf } from '../services/clinicalAccess';
 import { changeStock, InsufficientStockError, MedicationMissingError } from '../services/stock';
 
+const NOT_ACTIVE_MESSAGE = 'Only an active prescription can be dispensed';
+class PrescriptionClosedError extends Error {}
+
 const stockErrors = (res: Response, error: unknown): Response | null => {
+  if (error instanceof PrescriptionClosedError) return fail(res, 409, 'CONFLICT', NOT_ACTIVE_MESSAGE);
   if (error instanceof InsufficientStockError) return fail(res, 409, 'INSUFFICIENT_STOCK', 'Not enough stock on hand');
   if (error instanceof MedicationMissingError) return fail(res, 404, 'NOT_FOUND', 'Medication not found');
   return null;
@@ -64,14 +68,17 @@ export const dispense = async (req: Request, res: Response) => {
     const hospitalId = hospitalIdOf(req);
     const item = await prisma.prescriptionItem.findFirst({
       where: { id: prescriptionItemId, prescription: { hospitalId, patient: { deletedAt: null } } },
-      select: { id: true, medicationId: true, prescription: { select: { patientId: true, status: true } }, medication: { select: { name: true, active: true } } },
+      select: { id: true, prescriptionId: true, medicationId: true, prescription: { select: { patientId: true, status: true } }, medication: { select: { name: true, active: true } } },
     });
     if (!item) return fail(res, 404, 'NOT_FOUND', 'Prescription item not found');
-    if (item.prescription.status !== 'ACTIVE') return fail(res, 409, 'CONFLICT', 'Only an active prescription can be dispensed');
+    if (item.prescription.status !== 'ACTIVE') return fail(res, 409, 'CONFLICT', NOT_ACTIVE_MESSAGE);
     if (!item.medication.active) return fail(res, 409, 'CONFLICT', 'This medication has been retired');
 
     const user = await actorOf(req);
     const dispensation = await prisma.$transaction(async (tx) => {
+      // A no-op write locks the prescription row: a concurrent cancel/complete either waits or has already won.
+      const { count } = await tx.prescription.updateMany({ where: { id: item.prescriptionId, hospitalId, status: 'ACTIVE' }, data: { status: 'ACTIVE' } });
+      if (count === 0) throw new PrescriptionClosedError();
       await changeStock(tx, { hospitalId, medicationId: item.medicationId, delta: -quantity, type: 'DISPENSE', note: `Prescription item ${item.id}`, user });
       const med = await tx.medication.findFirst({ where: { id: item.medicationId, hospitalId }, select: { unitPriceMinor: true } });
       return tx.dispensation.create({
