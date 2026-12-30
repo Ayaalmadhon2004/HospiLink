@@ -1175,6 +1175,7 @@
       "updateFailed": "Could not update the medication"
     },
     "rx": {
+      "noMedications": "The medication list is empty. Add medications in the Medication catalogue first.",
       "add": "New prescription",
       "empty": "No prescriptions yet",
       "item": "Item {{n}}",

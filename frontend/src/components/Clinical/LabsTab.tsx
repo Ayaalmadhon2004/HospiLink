@@ -96,6 +96,7 @@ export const LabsTab = ({ patientId }: { patientId: string }) => {
           isOpen
           onClose={() => setOrdering(false)}
           title={t('clinical.labs.order')}
+          titleIsComplete
           fields={labOrderFields}
           initialValues={{ priority: 'ROUTINE' }}
           onSubmit={async (v) => { await createLabOrder({ patientId, ...v }); await refresh(); }}
