@@ -14,3 +14,12 @@ export const reconnectAfterServerDisconnect = (socket: Socket): (() => void) => 
   });
   return () => clearTimeout(timer);
 };
+
+/** Runs on every connection after the first: events sent while the socket was down are lost, so read again. */
+export const onReconnect = (socket: Socket, handler: () => void): void => {
+  let connectedBefore = false;
+  socket.on('connect', () => {
+    if (connectedBefore) handler();
+    connectedBefore = true;
+  });
+};

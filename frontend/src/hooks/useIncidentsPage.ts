@@ -35,7 +35,7 @@ export const useIncidentsPage = () => {
   const { isModalOpen, editingItem, handleAdd, handleEdit, handleModalSuccess } =
     useCrudModal<Incident>();
 
-  const { latestUpdate } = useIncidentsSocket();
+  const { latestUpdate, resyncs } = useIncidentsSocket();
 
   const { data: incidents = [], isPending: loading } = useQuery({
     queryKey: INCIDENTS_KEY,
@@ -48,8 +48,8 @@ export const useIncidentsPage = () => {
 
   // A socket update (created / changed / resolved elsewhere) refetches the list.
   useEffect(() => {
-    if (latestUpdate) void refreshIncidents();
-  }, [latestUpdate, refreshIncidents]);
+    if (latestUpdate || resyncs) void refreshIncidents();
+  }, [latestUpdate, resyncs, refreshIncidents]);
 
   const handleModalSuccessWithRefresh = () => {
     handleModalSuccess();

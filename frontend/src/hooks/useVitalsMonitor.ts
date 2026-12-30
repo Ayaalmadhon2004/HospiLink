@@ -43,7 +43,10 @@ export const useVitalsMonitor = (patientId: string) => {
     enabled: patientId !== '',
   });
 
-  const { latestVital } = useVitalsSocket(patientId);
+  const { latestVital, resyncs } = useVitalsSocket(patientId);
+  useEffect(() => {
+    if (resyncs) void queryClient.invalidateQueries({ queryKey: ['vitals', 'history'] });
+  }, [resyncs, queryClient]);
   useEffect(() => {
     if (!latestVital || latestVital.patientId !== patientId) return;
     queryClient.setQueryData<Vitals[]>(historyKey(patientId), (prev) => prependReading(prev ?? [], latestVital));

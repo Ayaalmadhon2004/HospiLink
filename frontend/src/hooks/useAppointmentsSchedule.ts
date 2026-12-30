@@ -36,7 +36,7 @@ const fetchSchedule = async (): Promise<Schedule> => {
 export const useAppointmentsSchedule = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { latestUpdate } = useAppointmentsSocket();
+  const { latestUpdate, resyncs } = useAppointmentsSocket();
 
   const { data, isPending: loading, isError, refetch } = useQuery({ queryKey: SCHEDULE_KEY, queryFn: fetchSchedule });
   const todayAppointments = data?.today ?? [];
@@ -48,8 +48,8 @@ export const useAppointmentsSchedule = () => {
 
   // A socket update (booked / moved / cancelled elsewhere) refetches both lists.
   useEffect(() => {
-    if (latestUpdate) void queryClient.invalidateQueries({ queryKey: SCHEDULE_KEY });
-  }, [latestUpdate, queryClient]);
+    if (latestUpdate || resyncs) void queryClient.invalidateQueries({ queryKey: SCHEDULE_KEY });
+  }, [latestUpdate, resyncs, queryClient]);
 
   return { todayAppointments, upcoming, loading, isError, refetch };
 };
