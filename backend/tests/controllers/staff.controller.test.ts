@@ -304,8 +304,9 @@ describe('staff.controller', () => {
 
       const whereArg = (prismaMock as any).shift.findMany.mock.calls[0][0].where;
       expect(whereArg.staff).toEqual({ hospitalId: 'hosp-1' });
-      expect(whereArg.startTime.gte).toBeInstanceOf(Date);
-      expect(whereArg.endTime.lte).toBeInstanceOf(Date);
+      // Overlap with the hospital's local day, so a night shift counts on both days it covers.
+      expect(whereArg.startTime.lt).toEqual(new Date('2026-08-02T00:00:00Z'));
+      expect(whereArg.endTime.gt).toEqual(new Date('2026-08-01T00:00:00Z'));
     });
   });
 
