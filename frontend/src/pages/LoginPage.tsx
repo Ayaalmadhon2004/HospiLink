@@ -6,9 +6,11 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/authContext';
 import { useTranslation } from 'react-i18next';
 import { AuthShell } from '../components/AuthShell';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export const LoginPage = () => {
   const { t } = useTranslation();
+  useDocumentTitle(t('auth.welcomeBack'));
   const { user } = useAuth();
   // Where PrivateRoute sent us from (a bookmarked or emailed page, or one the session expired on).
   const from = (useLocation().state as { from?: { pathname: string; search: string } } | null)?.from;
@@ -231,7 +233,7 @@ export const LoginPage = () => {
                   />
                   <span className="text-sm text-gray-600">{t('auth.rememberMe')}</span>
                 </label>
-                <Link to="/forgot-password" className="text-sm text-teal-700 font-medium hover:underline">
+                <Link to="/forgot-password" className="inline-block py-0.5 text-sm text-teal-700 font-medium hover:underline">
                   {t('auth.forgotPassword')}
                 </Link>
               </div>

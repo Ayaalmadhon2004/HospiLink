@@ -13,6 +13,7 @@ import { useAuthPermissions } from '../hooks/useAuthPermissions';
 import { usePatientDetail } from '../hooks/usePatientDetail';
 import { useReportUpload } from '../hooks/useReportUpload';
 import { enumLabel } from '../utils/enumLabel';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const STATUS_COLORS = {
   STABLE: 'text-green-800',
@@ -31,6 +32,8 @@ export const PatientDetailPage = () => {
   const upload = useReportUpload(id);
   const { patient, loading, error, discharging, dischargeError, clearDischargeError, handleDischarge, reports, reportsLoading, reportsFailed } =
     usePatientDetail(id);
+
+  useDocumentTitle(patient?.name);
 
   if (loading) {
     return <DetailSkeleton label={t('common.loading')} />;

@@ -7,9 +7,11 @@ import { apiPost } from '../services/api';
 import { getErrorMessage } from '../types/api';
 import { AuthShell } from '../components/AuthShell';
 import { AuthMessage } from '../components/AuthCard';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export const SignupPage = () => {
   const { t } = useTranslation();
+  useDocumentTitle(t('auth.createAccount'));
   const [formData, setFormData] = useState({
     name: '', 
     email: '', 
