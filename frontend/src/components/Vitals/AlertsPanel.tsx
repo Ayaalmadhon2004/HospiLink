@@ -9,14 +9,14 @@ interface AlertsPanelProps {
 }
 
 const ALERT_COLORS: Record<string, string> = {
-  HEART_RATE_HIGH: 'text-red-600',
+  HEART_RATE_HIGH: 'text-red-700',
   HEART_RATE_LOW: 'text-orange-700',
-  BP_SYSTOLIC_HIGH: 'text-red-600',
+  BP_SYSTOLIC_HIGH: 'text-red-700',
   BP_SYSTOLIC_LOW: 'text-orange-700',
-  SPO2_LOW: 'text-purple-600',
-  TEMPERATURE_HIGH: 'text-red-600',
-  TEMPERATURE_LOW: 'text-blue-600',
-  default: 'text-red-600',
+  SPO2_LOW: 'text-purple-700',
+  TEMPERATURE_HIGH: 'text-red-700',
+  TEMPERATURE_LOW: 'text-blue-700',
+  default: 'text-red-700',
 };
 
 export const AlertsPanel = ({ alerts }: AlertsPanelProps) => {
