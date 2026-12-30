@@ -6,12 +6,14 @@ import { X } from 'lucide-react';
 import { dispenseItem } from '../../services/pharmacyService';
 import { getErrorCode, getErrorMessage } from '../../types/api';
 import type { PrescriptionItem } from '../../types/clinical';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 // The server refuses larger quantities with a raw validation message.
 const MAX_UNITS = 1_000_000;
 
 export const DispenseModal = ({ item, onClose, onDone }: { item: PrescriptionItem; onClose: () => void; onDone: () => void }) => {
   const { t } = useTranslation();
+  const dialogRef = useDialogFocus();
   const [qty, setQty] = useState('1');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -41,7 +43,7 @@ export const DispenseModal = ({ item, onClose, onDone }: { item: PrescriptionIte
       role="presentation"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <form onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="dispense-title" className="motion-panel bg-white rounded-xl p-6 w-full max-w-sm space-y-4">
+      <form onSubmit={submit} ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="dispense-title" className="motion-panel bg-white rounded-xl p-6 w-full max-w-sm space-y-4">
         <div className="flex items-center justify-between">
           <h3 id="dispense-title" className="text-lg font-bold">{t('pharmacy.dispenseTitle', { name: item.medication.name })}</h3>
           <button type="button" onClick={onClose} aria-label={t('common.close')}><X className="w-5 h-5" aria-hidden="true" /></button>

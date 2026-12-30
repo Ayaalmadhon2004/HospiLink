@@ -6,6 +6,7 @@ import { Plus, Trash2, X } from 'lucide-react';
 import { clinicalKeys, getMedications, createPrescription } from '../../services/clinicalService';
 import { getErrorMessage } from '../../types/api';
 import { useEscape } from '../../hooks/useEscape';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface Row { medicationId: string; dose: string; frequency: string; route: string; durationDays: string; instructions: string }
 const EMPTY: Row = { medicationId: '', dose: '', frequency: '', route: '', durationDays: '', instructions: '' };
@@ -13,6 +14,7 @@ const INPUT = 'w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm';
 
 export const PrescriptionModal = ({ patientId, onClose, onSaved }: { patientId: string; onClose: () => void; onSaved: () => void }) => {
   const { t } = useTranslation();
+  const dialogRef = useDialogFocus();
   const { data: meds = [], isSuccess: medsLoaded } = useQuery({ queryKey: [...clinicalKeys.medications, 'active'], queryFn: () => getMedications(true) });
   const [rows, setRows] = useState<Row[]>([EMPTY]);
   const [notes, setNotes] = useState('');
@@ -48,7 +50,7 @@ export const PrescriptionModal = ({ patientId, onClose, onSaved }: { patientId: 
   };
 
   return (
-    <div className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="rx-title">
+    <div className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="rx-title">
       <form onSubmit={submit} className="motion-panel bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4">
         <div className="flex items-center justify-between">
           <h3 id="rx-title" className="text-lg font-bold">{t('clinical.rx.add')}</h3>

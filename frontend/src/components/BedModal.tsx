@@ -5,6 +5,7 @@ import { BedStatusSelect } from './Beds/BedStatusSelect';
 import { BedWardSelect } from './Beds/BedWardSelect';
 import { useBedForm } from '../hooks/useBedForm';
 import type { BedWithDetails, PatientOption } from "../types/bed";
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 export const BedModal = ({ bed, patients, onClose, onSuccess }: {
   bed: BedWithDetails | null;
@@ -18,9 +19,12 @@ export const BedModal = ({ bed, patients, onClose, onSuccess }: {
     status, wards, saving, toasts, showWardDropdown, setShowWardDropdown, showStatusDropdown, setShowStatusDropdown,
     modalRef, handleSubmit,
   } = useBedForm(bed, onClose, onSuccess);
+  // The first Escape belongs to an open dropdown.
+  const dialogRef = useDialogFocus(showWardDropdown || showStatusDropdown || saving ? undefined : onClose);
 
   return (
     <div
+      ref={dialogRef}
       className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4"
       role="presentation"
       onClick={(e) => {

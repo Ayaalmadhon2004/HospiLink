@@ -1,11 +1,12 @@
 // components/Form/FormModal.tsx
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { FormBanner } from './FormBanner';
 import { FieldRenderer } from './FieldRenderer';
 import { getResponseData } from '../../types/api';
 import type { FormModalProps } from './types';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 /** Starting values: the initial value when there is one, else an empty value of the field's kind. */
 const buildDefaults = <T extends object>(fields: FormModalProps<T>['fields'], initialValues: FormModalProps<T>['initialValues']): Partial<T> => {
@@ -46,15 +47,7 @@ const FormModalBody = <T extends object>({
   const [formError, setFormError] = useState('');
   const [formErrorDetail, setFormErrorDetail] = useState('');
   const [success, setSuccess] = useState('');
-  const modalRef = useRef<HTMLDivElement>(null);
-  const firstInputRef = useRef<HTMLInputElement>(null);
-
-  // Focus first input
-  useEffect(() => {
-    if (isOpen && firstInputRef.current) {
-      setTimeout(() => firstInputRef.current?.focus(), 100);
-    }
-  }, [isOpen]);
+  const dialogRef = useDialogFocus();
 
   // Escape key handler
   useEffect(() => {
@@ -172,7 +165,7 @@ const FormModalBody = <T extends object>({
       }}
     >
       <div
-        ref={modalRef}
+        ref={dialogRef}
         role="dialog" aria-modal="true" aria-labelledby="form-modal-title"
         className="motion-panel bg-white rounded-2xl w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto"
       >

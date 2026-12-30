@@ -9,9 +9,11 @@ import { apiGetAll } from '../../services/paginate';
 import { createInvoice } from '../../services/billingService';
 import { getErrorMessage } from '../../types/api';
 import type { Patient } from '../../types/patient';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 export const CreateInvoiceModal = ({ onClose, onCreated }: { onClose: () => void; onCreated: (invoiceId: string) => void }) => {
   const { t } = useTranslation();
+  const dialogRef = useDialogFocus();
   const [patientId, setPatientId] = useState('');
   const [includeDispensations, setInclude] = useState(true);
   const [error, setError] = useState('');
@@ -32,7 +34,7 @@ export const CreateInvoiceModal = ({ onClose, onCreated }: { onClose: () => void
   };
 
   return (
-    <div className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="new-inv-title">
+    <div className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="new-inv-title">
       <form onSubmit={submit} className="motion-panel bg-white rounded-xl p-6 w-full max-w-md space-y-4">
         <div className="flex items-center justify-between">
           <h3 id="new-inv-title" className="text-lg font-bold">{t('billing.new')}</h3>

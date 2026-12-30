@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import { receiveStock, adjustStock } from '../../services/pharmacyService';
 import { getErrorCode, getErrorMessage } from '../../types/api';
 import type { Medication } from '../../types/clinical';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 export type StockAction = 'receive' | 'adjust';
 const INPUT = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
@@ -15,6 +16,7 @@ const MAX_UNITS = 1_000_000;
 
 export const StockActionModal = ({ medication, action, onClose, onSaved }: { medication: Medication; action: StockAction; onClose: () => void; onSaved: () => void }) => {
   const { t } = useTranslation();
+  const dialogRef = useDialogFocus();
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -48,7 +50,7 @@ export const StockActionModal = ({ medication, action, onClose, onSaved }: { med
       role="presentation"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <form onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="stock-modal-title" className="motion-panel bg-white rounded-xl p-6 w-full max-w-md space-y-4">
+      <form onSubmit={submit} ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="stock-modal-title" className="motion-panel bg-white rounded-xl p-6 w-full max-w-md space-y-4">
         <div className="flex items-center justify-between">
           <h3 id="stock-modal-title" className="text-lg font-bold">{t(`pharmacy.${action}Title`, { name: medication.name })}</h3>
           <button type="button" onClick={onClose} aria-label={t('common.close')}><X className="w-5 h-5" aria-hidden="true" /></button>
