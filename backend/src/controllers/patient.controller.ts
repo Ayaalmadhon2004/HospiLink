@@ -10,6 +10,9 @@ import type { Bed } from '@prisma/client';
 import { AdmitError, admitPatientTx, dischargePatientRecord, softDeletePatient, updatePatientRecord, type AdmitInput, type PatientUpdateInput } from '../services/patientAdmission';
 import { getPatientFlowData, listPatients } from '../services/patientQueries';
 
+// Same roles as PUT /patients/:id/discharge.
+const DISCHARGE_ROLES: readonly string[] = ['ADMIN', 'DOCTOR'];
+
 type BedWithWard = Bed & { ward: { id: string; name: string } };
 
 // ============================================
@@ -261,12 +264,15 @@ export const updatePatient = async (req: Request, res: Response) => {
     const { id } = req.params as { id: string };
     const { bedId: requestedBedId, ...fields } = req.body as PatientUpdateInput['fields'] & { bedId?: string | null };
 
-    const outcome = await updatePatientRecord(id, hospitalIdOf(req), { fields, requestedBedId });
+    const mayDischarge = DISCHARGE_ROLES.includes(req.user?.role ?? '');
+    const outcome = await updatePatientRecord(id, hospitalIdOf(req), { fields, requestedBedId }, mayDischarge);
     switch (outcome.kind) {
       case 'not-found':
         return res.status(404).json({ success: false, code: 'PATIENT_NOT_FOUND', message: 'Patient not found' });
       case 'doctor-not-found':
         return res.status(404).json({ success: false, code: 'DOCTOR_NOT_FOUND', message: 'Doctor not found' });
+      case 'discharge-forbidden':
+        return res.status(403).json({ success: false, message: 'Only a doctor or an admin can discharge a patient' });
       case 'discharged-with-bed':
         return res.status(400).json({ success: false, message: 'A discharged patient cannot be assigned a bed' });
       case 'ok':
