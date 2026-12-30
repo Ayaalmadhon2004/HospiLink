@@ -5,7 +5,8 @@ import { getIO } from '../utils/socket';
 import logger from '../config/logger';
 import { hospitalIdOf } from '../utils/tenant';
 import { pageParams, pageInfo } from '../utils/pagination';
-import { loadEffectiveThresholds } from '../services/vitalThresholds';
+import { DEFAULT_THRESHOLDS, loadEffectiveThresholds, type VitalType } from '../services/vitalThresholds';
+import { limitsAreOrdered } from '../validators/vitals.validator';
 import { checkCriticalVitals, escalatePatient, notifyCriticalVitals } from '../services/vitalsIngest';
 import { mergeMetrics, parseMetrics } from '../services/vitalsParsing';
 import { keepPrevious } from '../services/recordHistory';
@@ -247,13 +248,29 @@ export const upsertThreshold = async (req: Request, res: Response) => {
   try {
     const hospitalId = hospitalIdOf(req);
     const { department, vitalType, minNormal, maxNormal, minCritical, maxCritical, alertEnabled, autoNotify } = req.body;
-    const limits = { minNormal, maxNormal, minCritical, maxCritical, alertEnabled, autoNotify };
+    const sent = Object.fromEntries(
+      Object.entries({ minNormal, maxNormal, minCritical, maxCritical, alertEnabled, autoNotify }).filter(([, value]) => value !== undefined),
+    );
+    const where = { hospitalId_department_vitalType: { hospitalId, department, vitalType } };
 
-    const threshold = await prisma.vitalThresholds.upsert({
-      where: { hospitalId_department_vitalType: { hospitalId, department, vitalType } },
-      update: limits,
-      create: { hospitalId, department, vitalType, ...limits },
-    });
+    // A row replaces the built-in rule entirely, so whatever is not sent keeps its current (or default) value:
+    // configuring one limit must not silently switch the other alerts off.
+    const current =
+      (await prisma.vitalThresholds.findUnique({ where })) ?? DEFAULT_THRESHOLDS.find((d) => d.vitalType === (vitalType as VitalType));
+    const next = {
+      minNormal: current?.minNormal,
+      maxNormal: current?.maxNormal,
+      minCritical: current?.minCritical,
+      maxCritical: current?.maxCritical,
+      alertEnabled: current?.alertEnabled,
+      autoNotify: current?.autoNotify,
+      ...sent,
+    };
+    if (!limitsAreOrdered(next)) {
+      return res.status(400).json({ success: false, message: 'Limits must satisfy minCritical <= minNormal <= maxNormal <= maxCritical' });
+    }
+
+    const threshold = await prisma.vitalThresholds.upsert({ where, update: sent, create: { hospitalId, department, vitalType, ...next } });
 
     res.status(200).json({ success: true, data: threshold });
   } catch (error: unknown) {
