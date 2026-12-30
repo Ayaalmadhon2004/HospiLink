@@ -26,7 +26,7 @@ export const StaffDirectoryPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   // ✅ Shared CRUD hooks
-  const { confirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } = useOptimisticDelete<StaffMember>({
+  const { confirmDelete, setConfirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } = useOptimisticDelete<StaffMember>({
     queryKey: ['staff'],
     deleteFn: (id: string) => deleteStaff(id),
     getItemId: (member) => member.id,
@@ -83,7 +83,7 @@ export const StaffDirectoryPage = () => {
         isOpen={!!confirmDelete}
         name={confirmDelete?.name || ''}
         itemType={t('staff.itemType')}
-        onCancel={() => {}}
+        onCancel={() => setConfirmDelete(null)}
         onConfirm={handleConfirmDelete}
         isLoading={isDeleting}
       />

@@ -22,7 +22,7 @@ export const useIncidentsPage = () => {
   const now = useNow(RELATIVE_TIME_TICK_MS);
 
   // Shared CRUD hooks
-  const { confirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } =
+  const { confirmDelete, setConfirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } =
     useOptimisticDelete<Incident>({
       queryKey: ['incidents'],
       deleteFn: (id: string) => deleteIncident(id),
@@ -91,7 +91,7 @@ export const useIncidentsPage = () => {
 
   return {
     incidents, loading, filteredIncidents, searchQuery, setSearchQuery, filterSeverity, setFilterSeverity,
-    updatingStatus, handleStatusChange, timeAgo, confirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting,
+    updatingStatus, handleStatusChange, timeAgo, confirmDelete, setConfirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting,
     isModalOpen, editingItem, handleAdd, handleEdit, handleModalSuccess, handleModalSuccessWithRefresh,
   };
 };

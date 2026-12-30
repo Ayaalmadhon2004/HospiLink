@@ -11,7 +11,7 @@ export const IncidentsPage = () => {
   const { t } = useTranslation();
   const {
     incidents, loading, filteredIncidents, searchQuery, setSearchQuery, filterSeverity, setFilterSeverity,
-    updatingStatus, handleStatusChange, timeAgo, confirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting,
+    updatingStatus, handleStatusChange, timeAgo, confirmDelete, setConfirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting,
     isModalOpen, editingItem, handleAdd, handleEdit, handleModalSuccess, handleModalSuccessWithRefresh,
   } = useIncidentsPage();
 
@@ -27,7 +27,7 @@ export const IncidentsPage = () => {
         isOpen={!!confirmDelete}
         name={confirmDelete?.name || ''}
         itemType={t('incidents.itemType')}
-        onCancel={() => {}}
+        onCancel={() => setConfirmDelete(null)}
         onConfirm={handleConfirmDelete}
         isLoading={isDeleting}
       />
