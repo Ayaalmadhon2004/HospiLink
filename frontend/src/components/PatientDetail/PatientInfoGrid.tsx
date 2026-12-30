@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { User, Bed, Stethoscope, Activity } from 'lucide-react';
+import { User, Bed, Stethoscope } from 'lucide-react';
+import { LatestVitals } from './LatestVitals';
 import type { PatientDetail } from '../../types/patient';
 import { formatDate } from '../../utils/datetime';
 import { enumLabel } from '../../utils/enumLabel';
@@ -57,7 +58,7 @@ export const PatientInfoGrid = ({ patient }: { patient: PatientDetail }) => {
           </div>
           <div className="flex justify-between">
             <dt className="text-clinic-text/70">{t('patientDetail.diagnosis')}</dt>
-            <dd className="font-medium text-clinic-text">{patient.diagnosis}</dd>
+            <dd className="font-medium text-clinic-text text-end [overflow-wrap:anywhere] min-w-0 ps-4">{patient.diagnosis}</dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-clinic-text/70">{t('patientDetail.attendingPhysician')}</dt>
@@ -88,14 +89,7 @@ export const PatientInfoGrid = ({ patient }: { patient: PatientDetail }) => {
         )}
       </section>
 
-      {/* Vitals */}
-      <section className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-        <h2 className="text-lg font-bold text-hospital-navy mb-4 flex items-center gap-2">
-          <Activity size={20} className="text-purple-500" aria-hidden="true" />
-          {t('patientDetail.vitals')}
-        </h2>
-        <p className="text-clinic-text/70 text-sm">{t('patientDetail.vitalsSoon')}</p>
-      </section>
+      <LatestVitals patientId={patient.id} />
     </div>
   );
 };

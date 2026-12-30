@@ -3,6 +3,7 @@ import { ExportMenu } from '../components/Export/ExportMenu';
 // pages/VitalsMonitorPage.tsx
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { Activity, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { getErrorMessage } from '../types/api';
@@ -16,7 +17,9 @@ import { useVitalsMonitor } from '../hooks/useVitalsMonitor';
 
 export const VitalsMonitorPage = () => {
   const { t } = useTranslation();
-  const [selectedPatient, setSelectedPatient] = useState('');
+  const [params, setParams] = useSearchParams();
+  const selectedPatient = params.get('patient') ?? '';
+  const setSelectedPatient = (id: string): void => setParams(id ? { patient: id } : {}, { replace: true });
   const [showForm, setShowForm] = useState(false);
   const { patients, patientsLoading, alerts, history, refreshing, refresh, record } = useVitalsMonitor(selectedPatient);
 
