@@ -1,14 +1,15 @@
 // backend/src/validators/vitals.validator.ts
 import { z } from 'zod';
 import { idSchema, looseNumber, digitsString, pageQueryShape } from './common.validator';
+import { METRIC_RANGES } from '../services/vitalsParsing';
 
 const metrics = {
-  heartRate: looseNumber(0, 300, { int: true }),
-  systolicBP: looseNumber(0, 350, { int: true }),
-  diastolicBP: looseNumber(0, 250, { int: true }),
-  spO2: looseNumber(0, 100),
-  temperature: looseNumber(0, 120), // °C or °F
-  respiratoryRate: looseNumber(0, 120, { int: true }),
+  heartRate: looseNumber(...METRIC_RANGES.heartRate, { int: true }),
+  systolicBP: looseNumber(...METRIC_RANGES.systolicBP, { int: true }),
+  diastolicBP: looseNumber(...METRIC_RANGES.diastolicBP, { int: true }),
+  spO2: looseNumber(...METRIC_RANGES.spO2),
+  temperature: looseNumber(...METRIC_RANGES.temperature), // °C or °F
+  respiratoryRate: looseNumber(...METRIC_RANGES.respiratoryRate, { int: true }),
   notes: z.string().trim().max(2000).nullable().optional(),
 };
 
@@ -33,7 +34,7 @@ const vitalTypeEnum = z.enum(['HEART_RATE', 'BP_SYSTOLIC', 'BP_DIASTOLIC', 'SPO2
 const limit = z.number().finite().min(0).max(1000).nullable().optional();
 
 // minCritical <= minNormal <= maxNormal <= maxCritical for the limits that are set.
-const limitsAreOrdered = (v: { minCritical?: number | null; minNormal?: number | null; maxNormal?: number | null; maxCritical?: number | null }) => {
+export const limitsAreOrdered = (v: { minCritical?: number | null; minNormal?: number | null; maxNormal?: number | null; maxCritical?: number | null }) => {
   const set = [v.minCritical, v.minNormal, v.maxNormal, v.maxCritical].filter((n): n is number => typeof n === 'number');
   return set.every((n, i) => i === 0 || n >= set[i - 1]);
 };
