@@ -213,6 +213,7 @@ export const login = async (req: Request, res: Response) => {
       res.status(401).json({
         success: false,
         message: 'Invalid credentials',
+        code: 'INVALID_CREDENTIALS',
       });
       return;
     }

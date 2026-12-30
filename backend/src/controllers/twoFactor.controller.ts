@@ -35,7 +35,7 @@ const respondFactorFailure = (res: Response, result: Exclude<SecondFactorResult,
     });
     return;
   }
-  res.status(401).json({ success: false, message: 'Invalid verification code' });
+  res.status(401).json({ success: false, message: 'Invalid verification code', code: 'INVALID_2FA_CODE' });
 };
 
 // ============================================
@@ -58,7 +58,7 @@ export const twoFactorLogin = async (req: Request, res: Response) => {
       uid = decoded.uid;
       rememberMe = decoded.rememberMe === true;
     } catch {
-      res.status(401).json({ success: false, message: 'Login session expired, please sign in again' });
+      res.status(401).json({ success: false, message: 'Login session expired, please sign in again', code: 'CHALLENGE_EXPIRED' });
       return;
     }
 
@@ -68,7 +68,7 @@ export const twoFactorLogin = async (req: Request, res: Response) => {
     });
     // Same gates as the password step: the account may have changed since the challenge was issued.
     if (!user || !user.twoFactorEnabledAt || user.accountStatus !== 'ACTIVE' || !user.emailVerifiedAt) {
-      res.status(401).json({ success: false, message: 'Login session expired, please sign in again' });
+      res.status(401).json({ success: false, message: 'Login session expired, please sign in again', code: 'CHALLENGE_EXPIRED' });
       return;
     }
 
