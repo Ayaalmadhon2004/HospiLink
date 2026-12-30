@@ -35,7 +35,7 @@ export const StaffDirectoryPage = () => {
 
   const { isModalOpen, editingItem, handleAdd, handleEdit, handleModalSuccess } = useCrudModal<StaffMember>();
 
-  const { latestShift } = useStaffSocket(selectedDept || 'all');
+  const { latestShift, resyncs } = useStaffSocket(selectedDept || 'all');
 
   const queryClient = useQueryClient();
   const staffQuery = useQuery({
@@ -58,8 +58,8 @@ export const StaffDirectoryPage = () => {
   });
 
   useEffect(() => {
-    if (latestShift) void queryClient.invalidateQueries({ queryKey: ['staff'] });
-  }, [latestShift, queryClient]);
+    if (latestShift || resyncs) void queryClient.invalidateQueries({ queryKey: ['staff'] });
+  }, [latestShift, resyncs, queryClient]);
 
   const departments = [...new Set(staff.map((s) => s.department))];
 

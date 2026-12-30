@@ -1,5 +1,5 @@
 // frontend/src/hooks/useStaffSocket.ts
-import { reconnectAfterServerDisconnect } from '../utils/socketReconnect';
+import { onReconnect, reconnectAfterServerDisconnect } from '../utils/socketReconnect';
 import { logger } from '../utils/logger';
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
@@ -9,6 +9,8 @@ import { SOCKET_URL } from '../config/env';
 
 export const useStaffSocket = (department?: string) => {
   const [latestShift, setLatestShift] = useState<(Shift & { deleted?: boolean }) | null>(null);
+  // Grows on every reconnection: what happened in between has to be read again.
+  const [resyncs, setResyncs] = useState(0);
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
@@ -19,6 +21,7 @@ export const useStaffSocket = (department?: string) => {
       withCredentials: true,
     });
     const stopReconnect = reconnectAfterServerDisconnect(socket);
+    onReconnect(socket, () => setResyncs((count) => count + 1));
 
     socket.on('connect', () => {
       setIsConnected(true);
@@ -49,5 +52,5 @@ export const useStaffSocket = (department?: string) => {
     };
   }, [department]);
 
-  return { latestShift, isConnected };
+  return { latestShift, isConnected, resyncs };
 };

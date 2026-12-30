@@ -1,5 +1,5 @@
 // frontend/src/hooks/useNotifications.ts
-import { reconnectAfterServerDisconnect } from '../utils/socketReconnect';
+import { onReconnect, reconnectAfterServerDisconnect } from '../utils/socketReconnect';
 import { logger } from '../utils/logger';
 import { useEffect, useCallback, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -87,6 +87,7 @@ export const useNotifications = (onIncoming?: (n: Notification) => void) => {
       withCredentials: true,
     });
     const stopReconnect = reconnectAfterServerDisconnect(socket);
+    onReconnect(socket, () => void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY }));
 
     socket.on('new-notification', (n: Notification) => {
       patchCache((cur) =>
@@ -102,7 +103,7 @@ export const useNotifications = (onIncoming?: (n: Notification) => void) => {
       stopReconnect();
       socket.disconnect();
     };
-  }, [patchCache]);
+  }, [patchCache, queryClient]);
 
   return {
     notifications,

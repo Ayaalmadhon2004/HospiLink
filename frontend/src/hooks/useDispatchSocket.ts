@@ -1,5 +1,5 @@
 // frontend/src/hooks/useDispatchSocket.ts
-import { reconnectAfterServerDisconnect } from '../utils/socketReconnect';
+import { onReconnect, reconnectAfterServerDisconnect } from '../utils/socketReconnect';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { SOCKET_URL } from '../config/env';
@@ -49,6 +49,7 @@ export const useDispatchSocket = () => {
       withCredentials: true,
     });
     const stopReconnect = reconnectAfterServerDisconnect(newSocket);
+    onReconnect(newSocket, () => setChanges((count) => count + 1));
 
     newSocket.on('connect', () => {
       setIsConnected(true);
