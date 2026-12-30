@@ -6,6 +6,7 @@ import { IncidentModal } from '../components/IncidentModal';
 import { IncidentCard } from '../components/Incidents/IncidentCard';
 import { ConfirmDeleteDialog } from '../components/ConfirmDeleteDialog';
 import { useIncidentsPage } from '../hooks/useIncidentsPage';
+import { useAuthPermissions } from '../hooks/useAuthPermissions';
 
 export const IncidentsPage = () => {
   const { t } = useTranslation();
@@ -15,6 +16,10 @@ export const IncidentsPage = () => {
     isModalOpen, editingItem, handleAdd, handleEdit, handleModalSuccess, handleModalSuccessWithRefresh,
   } = useIncidentsPage();
 
+
+  const canReport = useAuthPermissions().can('incidents:report');
+  const canManage = useAuthPermissions().can('incidents:manage');
+  const activeCritical = incidents.filter((i) => i.severity === 'CRITICAL' && i.status === 'ACTIVE').length;
 
   if (loading && incidents.length === 0) {
     return <PageSkeleton label={t('incidents.loading')} />;
@@ -41,13 +46,15 @@ export const IncidentsPage = () => {
           </h1>
           <p className="text-gray-500 text-sm">{t('incidents.subtitle')}</p>
         </div>
-        <button
-          onClick={handleAdd}
-          className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition"
-        >
-          <Plus size={16} />
-          {t('incidents.report')}
-        </button>
+        {canReport && (
+          <button
+            onClick={handleAdd}
+            className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition"
+          >
+            <Plus size={16} />
+            {t('incidents.report')}
+          </button>
+        )}
       </div>
 
       {/* Incident Modal */}
@@ -72,16 +79,10 @@ export const IncidentsPage = () => {
         }
       />
 
-      {/* Code Orange Alert */}
-      {incidents.some((i) => i.severity === 'CRITICAL') && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 flex items-center gap-3">
-          <div className="w-3 h-3 rounded-full bg-red-500 animate-pulse" />
-          <div className="flex-1">
-            <p className="font-semibold text-red-700">
-              {t('incidents.codeOrange')}
-            </p>
-          </div>
-          <span className="text-sm text-red-600">{t('incidents.regionalCommand')}</span>
+      {activeCritical > 0 && (
+        <div role="status" className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 flex items-center gap-3">
+          <div className="w-3 h-3 rounded-full bg-red-500 animate-pulse" aria-hidden="true" />
+          <p className="flex-1 font-semibold text-red-700">{t('incidents.criticalBanner', { count: activeCritical })}</p>
         </div>
       )}
 
@@ -122,6 +123,7 @@ export const IncidentsPage = () => {
             <IncidentCard
               key={incident.id}
               incident={incident}
+              canManage={canManage}
               updating={updatingStatus === incident.id}
               timeAgo={timeAgo}
               onStatusChange={handleStatusChange}

@@ -2,6 +2,8 @@ import { logger } from '../utils/logger';
 import { useState, useEffect, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { getErrorMessage } from '../types/api';
 import { getIncidents, deleteIncident, updateIncidentStatus } from '../services/incidentsService';
 import { useIncidentsSocket } from './useIncidentsSocket';
 import { useNow } from './useNow';
@@ -63,9 +65,10 @@ export const useIncidentsPage = () => {
     setUpdatingStatus(id);
     try {
       await updateIncidentStatus(id, newStatus, progress);
-      void refreshIncidents();
+      await refreshIncidents();
     } catch (err) {
       logger.error('Failed to update status:', err);
+      toast.error(getErrorMessage(err, '') || t('incidents.updateFailed'));
     } finally {
       setUpdatingStatus(null);
     }

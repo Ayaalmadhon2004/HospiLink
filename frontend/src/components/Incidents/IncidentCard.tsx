@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Users, MapPin, Clock, Pencil, Trash2, CheckCircle2 } from 'lucide-react';
 import { enumLabel } from '../../utils/enumLabel';
 import type { Incident } from './incidentTypes';
+import { ProgressSlider } from './ProgressSlider';
 
 
 const severityColors = {
@@ -27,53 +28,56 @@ const statusColors = {
 interface Props {
   incident: Incident;
   updating: boolean;
+  canManage: boolean;
   timeAgo: (dateStr: string) => string;
-  onStatusChange: (id: string, newStatus: string, progress?: number) => void;
+  onStatusChange: (id: string, newStatus: string, progress?: number) => Promise<void>;
   onEdit: (incident: Incident) => void;
   onDelete: (id: string, code: string) => void;
 }
 
-export const IncidentCard = ({ incident, updating, timeAgo, onStatusChange, onEdit, onDelete }: Props) => {
+export const IncidentCard = ({ incident, updating, canManage, timeAgo, onStatusChange, onEdit, onDelete }: Props) => {
   const { t } = useTranslation();
   return (
     <div
       className="bg-white rounded-xl shadow-sm border p-6 group relative"
     >
       {/* Actions - hover */}
-      <div className="absolute top-4 end-4 flex gap-2 md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100 transition">
-        {/* ✅ NEW: Mark Resolved button */}
-        {incident.status === 'ACTIVE' && (
+      {canManage && (
+        <div className="absolute top-4 end-4 flex gap-2 md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100 transition">
+          {/* ✅ NEW: Mark Resolved button */}
+          {incident.status === 'ACTIVE' && (
+            <button
+              onClick={() =>
+                onStatusChange(incident.id, 'RESOLVED', 100)
+              }
+              disabled={updating}
+              className="p-2 text-gray-500 hover:text-green-600 hover:bg-green-50 rounded-lg transition"
+              title={t('incidents.markResolved')}
+              aria-label={t('incidents.markResolved')}
+            >
+              <CheckCircle2 size={16} />
+            </button>
+          )}
+          <button
+            onClick={() => onEdit(incident)}
+            className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+            title={t('incidents.edit')}
+            aria-label={t('incidents.edit')}
+          >
+            <Pencil size={16} />
+          </button>
           <button
             onClick={() =>
-              onStatusChange(incident.id, 'RESOLVED', 100)
+              onDelete(incident.id, incident.code)
             }
-            disabled={updating}
-            className="p-2 text-gray-500 hover:text-green-600 hover:bg-green-50 rounded-lg transition"
-            title={t('incidents.markResolved')}
-            aria-label={t('incidents.markResolved')}
+            className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+            title={t('incidents.delete')}
+            aria-label={t('incidents.delete')}
           >
-            <CheckCircle2 size={16} />
+            <Trash2 size={16} />
           </button>
-        )}
-        <button
-          onClick={() => onEdit(incident)}
-          className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
-          title={t('incidents.edit')}
-          aria-label={t('incidents.edit')}
-        >
-          <Pencil size={16} />
-        </button>
-        <button
-          onClick={() =>
-            onDelete(incident.id, incident.code)
-          }
-          className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-          title={t('incidents.delete')}
-          aria-label={t('incidents.delete')}
-        >
-          <Trash2 size={16} />
-        </button>
-      </div>
+        </div>
+      )}
 
       {/* Header */}
       <div className="flex items-start justify-between mb-3 pe-20">
@@ -151,32 +155,12 @@ export const IncidentCard = ({ incident, updating, timeAgo, onStatusChange, onEd
         </div>
       </div>
 
-      {/* ✅ NEW: Progress slider for active incidents */}
-      {incident.status === 'ACTIVE' && (
-        <div className="mt-4 pt-4 border-t border-gray-100">
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-gray-500">{t('incidents.updateProgress')}</span>
-            <input
-              aria-label={t('incidents.updateProgress')}
-              type="range"
-              min="0"
-              max="100"
-              value={incident.progress}
-              onChange={(e) =>
-                onStatusChange(
-                  incident.id,
-                  incident.status,
-                  Number(e.target.value)
-                )
-              }
-              disabled={updating}
-              className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-hospital-navy"
-            />
-            <span className="text-xs font-medium text-gray-700 w-8">
-              {incident.progress}%
-            </span>
-          </div>
-        </div>
+      {canManage && incident.status === 'ACTIVE' && (
+        <ProgressSlider
+          progress={incident.progress}
+          disabled={updating}
+          onCommit={(value) => onStatusChange(incident.id, incident.status, value)}
+        />
       )}
     </div>
   );
