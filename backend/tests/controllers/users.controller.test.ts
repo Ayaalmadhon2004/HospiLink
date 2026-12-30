@@ -205,6 +205,17 @@ describe('users.controller (ADMIN account administration)', () => {
       expect(prismaMock.user.update).not.toHaveBeenCalled();
     });
 
+    it('revokes the existing sessions so a later reactivation does not bring them back', async () => {
+      prismaMock.$transaction.mockImplementation((async (cb: any) => cb(prismaMock)) as any);
+      prismaMock.user.findFirst.mockResolvedValueOnce({ id: 'u2' } as any);
+      prismaMock.user.update.mockResolvedValue({ id: 'u2', accountStatus: 'DISABLED' } as any);
+      prismaMock.user.count.mockResolvedValue(1);
+      await deactivateUser(mockRequest({ params: { id: 'u2' } }), mockResponse());
+      expect(prismaMock.user.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { accountStatus: 'DISABLED', passwordChangedAt: expect.any(Date) } }),
+      );
+    });
+
     it('disables a user of the same hospital; 404 for another hospital', async () => {
       prismaMock.user.findFirst.mockResolvedValueOnce({ id: 'u2' } as any);
       prismaMock.user.update.mockResolvedValue({ id: 'u2', accountStatus: 'DISABLED' } as any);
