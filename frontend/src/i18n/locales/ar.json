@@ -96,6 +96,7 @@
   "sidebar": {
     "central": "المركزي",
     "clinicalOperations": "العمليات السريرية",
+    "signOut": "تسجيل الخروج",
     "notLoggedIn": "غير مسجّل الدخول",
     "tabs": {
       "Overview": "نظرة عامة",

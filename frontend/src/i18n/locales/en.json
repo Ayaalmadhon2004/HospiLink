@@ -96,6 +96,7 @@
   "sidebar": {
     "central": "Central",
     "clinicalOperations": "Clinical Operations",
+    "signOut": "Sign out",
     "notLoggedIn": "Not logged in",
     "tabs": {
       "Overview": "Overview",
