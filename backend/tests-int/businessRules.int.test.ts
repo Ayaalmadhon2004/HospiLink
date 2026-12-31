@@ -4,6 +4,7 @@ import { prisma, resetDb, closeDb } from './helpers/db';
 import { call } from './helpers/app';
 import { bearer, makeWorld, makeBed, makePatient, makeStaff, makeUser, makeMedication, makePrescription } from './helpers/factories';
 import { runReminders } from '../src/services/reminders.service';
+import { lockBeds } from '../src/services/bedAssignment';
 import { ingestReadings } from '../src/services/vitalsIngest';
 import { parseJson } from '../src/services/vitalsAdapters';
 import { attachDispatchEvents } from '../src/middlewares/dispatch.socket';
@@ -34,6 +35,7 @@ const MAX_UNIT_PRICE = 1_000_000_000;
 const BIG_QUANTITY = 1000;
 const STOCK = 5;
 const LOCK_HOLD_MS = 500;
+const QUEUE_MS = 6000; // longer than Prisma's default 5s transaction limit
 const CONFLICT = 409;
 
 const rounds = Array.from({ length: ROUNDS }, (_, i) => i);
@@ -53,6 +55,17 @@ describe('bed <-> patient invariant under concurrency', () => {
       await Promise.all([b2, b3].map((b) => call('put', `/api/patients/${patient.id}`, bearer(admin.id), { bedId: b.id })));
       expect(await inconsistentBeds()).toEqual([]);
     });
+  });
+
+  it('an edit that waits its turn behind a slow bed change succeeds instead of failing with a 500', async () => {
+    const { admin, hospital, patient } = await makeWorld();
+    let waiting: Promise<number> | undefined;
+    await prisma.$transaction(async (tx) => {
+      await lockBeds(tx, hospital.id);
+      waiting = call('put', `/api/patients/${patient.id}`, bearer(admin.id), { diagnosis: 'after the queue' }).then((r) => r.status);
+      await new Promise((resolve) => setTimeout(resolve, QUEUE_MS));
+    }, { timeout: 2 * QUEUE_MS });
+    expect(await waiting).toBe(HTTP.ok);
   });
 
   it('a discharge racing a bed move leaves no ghost bed and no discharged patient in a bed', async () => {

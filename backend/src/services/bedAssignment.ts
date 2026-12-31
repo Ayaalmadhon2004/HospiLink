@@ -14,6 +14,12 @@ export class BedRuleError extends Error {
 }
 
 /**
+ * For every transaction that takes `lockBeds`: changes of one hospital wait for each other, and with Prisma's defaults
+ * (2s to start, 5s in total) ten people saving at once against a slow database got a 500 instead of a short wait.
+ */
+export const BED_TX_OPTIONS = { maxWait: 10_000, timeout: 15_000 } as const;
+
+/**
  * Serialises every change to the bed <-> patient link of one hospital until the transaction ends. Read the patient
  * or bed you are about to change AFTER taking it, otherwise a concurrent move/discharge leaves a ghost OCCUPIED bed.
  */
