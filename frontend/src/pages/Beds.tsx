@@ -12,7 +12,7 @@ import { BedsTable } from '../components/Beds/BedsTable';
 import { getBedStatusConfig } from '../components/Beds/bedStatusConfig';
 import { apiDelete } from '../services/api';
 import { apiGetAll } from '../services/paginate';
-import type { Patient } from '../types/patient';
+import { getInpatients } from '../services/patientService';
 import { useOptimisticDelete, useCrudModal } from '../hooks/useCrud';
 import { WardsPanel } from '../components/Wards/WardsPanel';
 import { ErrorBanner } from '../components/Dashboard/Overview/StatusBlocks';
@@ -49,9 +49,9 @@ const Beds = () => {
     queryKey: UNASSIGNED_PATIENTS_KEY,
     enabled: can('clinical:read'),
     queryFn: async (): Promise<PatientOption[]> => {
-      const res = await apiGetAll<Patient>('/patients');
-      return res.data
-        .filter((p) => !p.bedId && p.status !== 'DISCHARGED')
+      const inpatients = await getInpatients();
+      return inpatients
+        .filter((p) => !p.bedId)
         .map((p) => ({ id: p.id, name: p.name, patientCode: p.patientCode }));
     },
   });
