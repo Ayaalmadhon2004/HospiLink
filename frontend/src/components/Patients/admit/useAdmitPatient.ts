@@ -13,12 +13,11 @@ interface UseAdmitPatientOptions {
   onAdd: () => void;
 }
 
-/** State and side effects of the admit dialog: free beds of the chosen department, validation, submit, Escape, reset. */
+/** State and side effects of the admit dialog: free beds (the chosen department's wards first), validation, submit, Escape, reset. */
 export const useAdmitPatient = ({ isOpen, onClose, onAdd }: UseAdmitPatientOptions) => {
   const { t } = useTranslation();
   const [state, dispatch] = useReducer(admitReducer, initialAdmitState);
   const successTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { department } = state.formData;
   const { submitting } = state;
 
   useEffect(() => {
@@ -35,7 +34,7 @@ export const useAdmitPatient = ({ isOpen, onClose, onAdd }: UseAdmitPatientOptio
     if (!isOpen) return;
     const controller = new AbortController();
     dispatch({ type: 'FETCH_BEDS_START' });
-    getAvailableBeds(department || undefined)
+    getAvailableBeds()
       .then((res) => {
         if (!controller.signal.aborted) dispatch({ type: 'FETCH_BEDS_SUCCESS', beds: extractList<AvailableBed>(res) });
       })
@@ -45,7 +44,7 @@ export const useAdmitPatient = ({ isOpen, onClose, onAdd }: UseAdmitPatientOptio
         }
       });
     return () => controller.abort();
-  }, [isOpen, department, t]);
+  }, [isOpen, t]);
 
   // Closing resets the form and cancels a pending "success" callback.
   useEffect(() => {

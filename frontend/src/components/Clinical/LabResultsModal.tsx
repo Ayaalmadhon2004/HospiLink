@@ -6,6 +6,7 @@ import { Plus, X } from 'lucide-react';
 import { submitLabResults } from '../../services/clinicalService';
 import { getErrorMessage } from '../../types/api';
 import type { LabOrder, LabResultDraft, LabTest } from '../../types/clinical';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 const EMPTY: LabResultDraft = { analyte: '', value: '', unit: '', refLow: '', refHigh: '', criticalLow: '', criticalHigh: '' };
 const INPUT = 'w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm';
@@ -17,6 +18,7 @@ export const LabResultsModal = ({ order, tests, onClose, onSaved }: { order: Lab
   const [rows, setRows] = useState<LabResultDraft[]>(() => [firstResultRow(tests, order)]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const dialogRef = useDialogFocus(saving ? undefined : onClose);
   const set = (i: number, patch: Partial<LabResultDraft>) => setRows((rs) => rs.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
 
   const submit = async (e: React.FormEvent) => {
@@ -35,7 +37,7 @@ export const LabResultsModal = ({ order, tests, onClose, onSaved }: { order: Lab
   };
 
   return (
-    <div className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="lab-results-title">
+    <div className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="lab-results-title">
       <form onSubmit={submit} className="motion-panel bg-white rounded-xl p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto space-y-4">
         <div className="flex items-center justify-between">
           <h3 id="lab-results-title" className="text-lg font-bold">{t('clinical.labs.enterResults', { test: order.testName })}</h3>

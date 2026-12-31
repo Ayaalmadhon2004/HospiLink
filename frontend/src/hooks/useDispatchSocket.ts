@@ -1,5 +1,5 @@
 // frontend/src/hooks/useDispatchSocket.ts
-import { reconnectAfterServerDisconnect } from '../utils/socketReconnect';
+import { onReconnect, reconnectAfterServerDisconnect } from '../utils/socketReconnect';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { SOCKET_URL } from '../config/env';
@@ -34,6 +34,8 @@ export const useDispatchSocket = () => {
   const [latestCall, setLatestCall] = useState<DispatchCall | null>(null);
   const [criticalAlert, setCriticalAlert] = useState<CriticalAlert | null>(null);
   const [isConnected, setIsConnected] = useState(false);
+  // Counts events after which the units or the waiting calls must be read again.
+  const [changes, setChanges] = useState(0);
 
   // Rooms joined on request are forgotten on every disconnect, so they are remembered and joined again.
   const departments = useRef(new Set<string>());
@@ -47,6 +49,7 @@ export const useDispatchSocket = () => {
       withCredentials: true,
     });
     const stopReconnect = reconnectAfterServerDisconnect(newSocket);
+    onReconnect(newSocket, () => setChanges((count) => count + 1));
 
     newSocket.on('connect', () => {
       setIsConnected(true);
@@ -83,6 +86,10 @@ export const useDispatchSocket = () => {
       setLatestUnitUpdate(data);
     });
 
+    ['new-call', 'call-assigned', 'call-completed', 'call-cancelled', 'unit-created', 'unit-updated', 'unit-deleted'].forEach(
+      (event) => newSocket.on(event, () => setChanges((count) => count + 1)),
+    );
+
     socketRef.current = newSocket;
 
     return () => {
@@ -117,6 +124,7 @@ export const useDispatchSocket = () => {
     isConnected,
     latestUnitUpdate,
     latestCall,
+    changes,
     criticalAlert,
     joinDepartment,
     leaveDepartment,

@@ -292,6 +292,16 @@ async function main() {
     }
   }
 
+  // A bed is OCCUPIED only while a patient lies in it: give each seeded occupied bed its patient.
+  const bedPatients: Record<string, string> = { 'ICU-01': 'PT-2046', 'ER-02': 'PT-2045', 'SR-01': 'PT-2048', 'MT-02': 'PT-2047' };
+  for (const [bedNumber, patientCode] of Object.entries(bedPatients)) {
+    const bed = await prisma.bed.findFirst({ where: { bedNumber, hospitalId: hospital.id, status: 'OCCUPIED', patient: { is: null } } });
+    const patientId = createdPatients[patientCode];
+    if (bed && patientId) {
+      await prisma.patient.updateMany({ where: { id: patientId, bedId: null }, data: { bedId: bed.id } });
+    }
+  }
+
   // 10. Create Appointments
   console.log('📅 Creating appointments...');
 

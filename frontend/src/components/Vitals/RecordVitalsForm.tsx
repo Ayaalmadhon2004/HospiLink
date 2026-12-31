@@ -14,9 +14,14 @@ export const RecordVitalsForm = ({ submitting, onSubmit, onCancel }: RecordVital
   const { t } = useTranslation();
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
 
+  const [empty, setEmpty] = useState(false);
+
   const handleSubmit = (event: FormEvent): void => {
     event.preventDefault();
-    onSubmit(toReading(values));
+    const reading = toReading(values);
+    const measured = METRIC_FIELDS.some((field) => reading[field.name] !== undefined);
+    setEmpty(!measured);
+    if (measured) onSubmit(reading);
   };
 
   return (
@@ -57,6 +62,9 @@ export const RecordVitalsForm = ({ submitting, onSubmit, onCancel }: RecordVital
             placeholder={t('vitals.page.notesPlaceholder')}
           />
         </div>
+        {empty && (
+          <p role="alert" className="col-span-2 md:col-span-3 text-sm text-red-600">{t('vitals.page.nothingMeasured')}</p>
+        )}
         <div className="col-span-2 md:col-span-3 flex gap-3">
           <button
             type="button"

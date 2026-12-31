@@ -7,6 +7,7 @@ import { Bell, Shield, Monitor, User, Building2 } from 'lucide-react';
 import { getTimezoneOptions } from '../utils/datetime';
 import { TwoFactorPanel } from '../components/TwoFactorPanel';
 import { Field, SectionHeader, SettingRow, Toggle } from '../components/Settings/SettingsParts';
+import { HospitalTimezone } from '../components/Settings/HospitalTimezone';
 import { ProfileForm } from '../components/Settings/ProfileForm';
 import { FIELD_GRID, INPUT_CLASS, READONLY_CLASS } from '../components/Settings/settingsStyles';
 
@@ -79,6 +80,7 @@ const SettingsPage: React.FC = () => {
             <input id="hospital-code" type="text" readOnly value={settings.hospital.code} className={`${READONLY_CLASS} font-mono tracking-wider`} />
           </Field>
           <p className="text-sm text-gray-500 mt-2">{t('settings.hospital.hint')}</p>
+          <HospitalTimezone timezone={settings.hospital.timezone ?? 'UTC'} onSaved={refresh} />
         </section>
       )}
 

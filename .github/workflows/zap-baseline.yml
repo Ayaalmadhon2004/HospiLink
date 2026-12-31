@@ -33,11 +33,11 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/hospilink_zaptest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: |
             backend/package-lock.json
@@ -75,12 +75,12 @@ jobs:
       - name: ZAP baseline - frontend
         run: |
           docker run --rm --network host -v "$PWD/.zap:/zap/wrk/.zap:ro" -v "$PWD/zap-out:/zap/wrk:rw" \
-            $ZAP_IMAGE zap-baseline.py -t http://localhost:$WEB_PORT/ -c .zap/rules.tsv \
+            $ZAP_IMAGE zap-baseline.py -t http://localhost:$WEB_PORT/ -c .zap/rules-web.tsv \
             -J web.json -r web.html -I
         continue-on-error: true
         id: web
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: zap-reports

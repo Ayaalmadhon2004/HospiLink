@@ -102,8 +102,8 @@ export type SecondFactor = { code: string } | { recoveryCode: string };
 export const verifyTwoFactor = (challengeToken: string, factor: SecondFactor) =>
   apiPost<LoginResponse>('/auth/2fa/login', { challengeToken, ...factor }).then(unwrapLogin);
 
-export const setupTwoFactor = () =>
-  apiPost<{ data: { secret: string; otpauthUrl: string } }>('/auth/2fa/setup');
+export const setupTwoFactor = (password: string) =>
+  apiPost<{ data: { secret: string; otpauthUrl: string } }>('/auth/2fa/setup', { password });
 
 export const enableTwoFactor = (code: string) =>
   apiPost<{ data: { recoveryCodes: string[] } }>('/auth/2fa/enable', { code });

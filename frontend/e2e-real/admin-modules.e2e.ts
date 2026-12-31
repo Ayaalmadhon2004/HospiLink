@@ -106,6 +106,7 @@ test.describe('user management and audit log (real backend + database)', () => {
     await expect(page.getByLabel(`Role for ${NAME}`)).toHaveValue('DOCTOR');
 
     await row(page).getByRole('button', { name: 'Deactivate' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click();
     await expect(row(page)).toHaveCount(0);
     await filter(page, 'Deactivated').click();
     await expect(row(page)).toContainText('Deactivated');
@@ -129,7 +130,7 @@ test.describe('user management and audit log (real backend + database)', () => {
     await login(page, 'admin');
     await page.goto('/audit-logs');
     // The action cell shows a translated label ("User approved"); the raw action name is its title attribute.
-    const codes = page.locator('tbody [title]');
+    const codes = page.locator('tbody span[title]');
     await expect(codes.and(page.locator('[title="APPROVE_USER"]')).first()).toBeVisible();
     await expect(codes.and(page.locator('[title="DEACTIVATE_USER"]')).first()).toBeVisible();
     await expect(codes.and(page.locator('[title="ACTIVATE_USER"]')).first()).toBeVisible();

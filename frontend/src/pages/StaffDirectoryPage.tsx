@@ -26,7 +26,7 @@ export const StaffDirectoryPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   // ✅ Shared CRUD hooks
-  const { confirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } = useOptimisticDelete<StaffMember>({
+  const { confirmDelete, setConfirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } = useOptimisticDelete<StaffMember>({
     queryKey: ['staff'],
     deleteFn: (id: string) => deleteStaff(id),
     getItemId: (member) => member.id,
@@ -35,7 +35,7 @@ export const StaffDirectoryPage = () => {
 
   const { isModalOpen, editingItem, handleAdd, handleEdit, handleModalSuccess } = useCrudModal<StaffMember>();
 
-  const latestShift = useStaffSocket(selectedDept || 'all');
+  const { latestShift, resyncs } = useStaffSocket(selectedDept || 'all');
 
   const queryClient = useQueryClient();
   const staffQuery = useQuery({
@@ -58,8 +58,8 @@ export const StaffDirectoryPage = () => {
   });
 
   useEffect(() => {
-    if (latestShift) void queryClient.invalidateQueries({ queryKey: ['staff'] });
-  }, [latestShift, queryClient]);
+    if (latestShift || resyncs) void queryClient.invalidateQueries({ queryKey: ['staff'] });
+  }, [latestShift, resyncs, queryClient]);
 
   const departments = [...new Set(staff.map((s) => s.department))];
 
@@ -83,7 +83,7 @@ export const StaffDirectoryPage = () => {
         isOpen={!!confirmDelete}
         name={confirmDelete?.name || ''}
         itemType={t('staff.itemType')}
-        onCancel={() => {}}
+        onCancel={() => setConfirmDelete(null)}
         onConfirm={handleConfirmDelete}
         isLoading={isDeleting}
       />

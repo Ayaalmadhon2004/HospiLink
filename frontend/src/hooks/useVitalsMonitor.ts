@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getPatients } from '../services/patientService';
+import { getInpatients } from '../services/patientService';
 import { getCriticalAlerts, getVitals, recordVitals } from '../services/vitalsService';
 import { useVitalsSocket } from './useVitalsSocket';
 import type { Vitals } from '../types/vitals';
@@ -23,11 +23,11 @@ export const useVitalsMonitor = (patientId: string) => {
 
   const patients = useQuery({
     queryKey: ['vitals', 'patients'],
-    queryFn: async () => (await getPatients()).data ?? [],
+    queryFn: getInpatients,
     refetchInterval: POLLING_INTERVAL,
   });
 
-  // Alerts are optional: when they fail the panel simply stays empty.
+  // A failure here must never read as "all vitals normal".
   const alerts = useQuery({
     queryKey: ['vitals', 'alerts'],
     queryFn: async () => (await getCriticalAlerts()).data ?? [],
@@ -41,7 +41,10 @@ export const useVitalsMonitor = (patientId: string) => {
     enabled: patientId !== '',
   });
 
-  const { latestVital } = useVitalsSocket(patientId);
+  const { latestVital, resyncs } = useVitalsSocket(patientId);
+  useEffect(() => {
+    if (resyncs) void queryClient.invalidateQueries({ queryKey: ['vitals', 'history'] });
+  }, [resyncs, queryClient]);
   useEffect(() => {
     if (!latestVital || latestVital.patientId !== patientId) return;
     queryClient.setQueryData<Vitals[]>(historyKey(patientId), (prev) => prependReading(prev ?? [], latestVital));
@@ -50,6 +53,7 @@ export const useVitalsMonitor = (patientId: string) => {
   const record = useMutation({
     mutationFn: recordVitals,
     onSuccess: (res, input) => {
+      void queryClient.invalidateQueries({ queryKey: ['vitals', 'latest', input.patientId] });
       if (res.data) {
         queryClient.setQueryData<Vitals[]>(historyKey(input.patientId), (prev) => prependReading(prev ?? [], res.data));
       }
@@ -61,6 +65,9 @@ export const useVitalsMonitor = (patientId: string) => {
     patients: patients.data ?? [],
     patientsLoading: patients.isPending,
     alerts: alerts.data ?? [],
+    // "No alerts" may only be claimed when the alerts were actually read.
+    alertsFailed: alerts.isError && alerts.data === undefined,
+    alertsPending: alerts.isPending,
     history: patientId ? (history.data ?? []) : [],
     refreshing: patients.isFetching || alerts.isFetching,
     /** Refetches the patient list and the alerts; resolves to false when the patient list could not be loaded. */

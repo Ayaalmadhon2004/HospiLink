@@ -11,6 +11,10 @@ import { actorOf, findTenantPatient } from '../services/clinicalAccess';
 class BillingError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) { super(message); }
 }
+// Money columns are PostgreSQL int4: a larger amount is refused, not sent to the database to fail.
+const MAX_AMOUNT_MINOR = 2_147_483_647;
+const tooLarge = () => new BillingError(400, 'VALIDATION_ERROR', 'The invoice amount is too large');
+
 const notEditable = () => new BillingError(409, 'INVOICE_NOT_EDITABLE', 'Only a draft invoice can be changed');
 
 const FULL = {
@@ -71,6 +75,7 @@ export const createInvoice = async (req: Request, res: Response) => {
       let total = 0;
       for (const d of unbilled) {
         const lineTotal = d.quantity * d.unitPriceMinor;
+        if (lineTotal > MAX_AMOUNT_MINOR) throw tooLarge();
         const line = await tx.invoiceLine.create({
           data: { invoiceId: invoice.id, description: `${d.medication.name} ${d.medication.strength} (${d.medication.form})`, quantity: d.quantity, unitPriceMinor: d.unitPriceMinor, totalMinor: lineTotal },
         });
@@ -79,6 +84,7 @@ export const createInvoice = async (req: Request, res: Response) => {
         if (count === 0) throw new BillingError(409, 'CONFLICT', 'A dispensation was billed by another invoice, please retry');
         total += lineTotal;
       }
+      if (total > MAX_AMOUNT_MINOR) throw tooLarge();
       await tx.invoice.update({ where: { id: invoice.id }, data: { totalMinor: total } });
       return invoice.id;
     });
@@ -96,10 +102,17 @@ export const addLine = async (req: Request, res: Response) => {
     const { description, quantity, unitPriceMinor } = req.body as { description: string; quantity: number; unitPriceMinor: number };
     const totalMinor = quantity * unitPriceMinor;
     if (!(await loadInvoice(id, hospitalId))) return fail(res, 404, 'NOT_FOUND', 'Invoice not found');
+    if (totalMinor > MAX_AMOUNT_MINOR) throw tooLarge();
     await prisma.$transaction(async (tx) => {
       // Locks the row and proves it is still a draft in one statement, so a concurrent issue cannot slip a line in.
-      const { count } = await tx.invoice.updateMany({ where: { id, hospitalId, status: 'DRAFT' }, data: { totalMinor: { increment: totalMinor } } });
-      if (count === 0) throw notEditable();
+      const { count } = await tx.invoice.updateMany({
+        where: { id, hospitalId, status: 'DRAFT', totalMinor: { lte: MAX_AMOUNT_MINOR - totalMinor } },
+        data: { totalMinor: { increment: totalMinor } },
+      });
+      if (count === 0) {
+        const inv = await tx.invoice.findFirst({ where: { id, hospitalId }, select: { status: true } });
+        throw inv?.status === 'DRAFT' ? tooLarge() : notEditable();
+      }
       await tx.invoiceLine.create({ data: { invoiceId: id, description, quantity, unitPriceMinor, totalMinor } });
     });
     return ok(res, await loadInvoice(id, hospitalId), {}, 201);

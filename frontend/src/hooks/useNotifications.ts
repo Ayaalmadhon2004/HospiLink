@@ -1,9 +1,12 @@
 // frontend/src/hooks/useNotifications.ts
-import { reconnectAfterServerDisconnect } from '../utils/socketReconnect';
+import { onReconnect, reconnectAfterServerDisconnect } from '../utils/socketReconnect';
 import { logger } from '../utils/logger';
 import { useEffect, useCallback, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { io } from 'socket.io-client';
+import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
+import { getErrorMessage } from '../types/api';
 import { apiGet, apiPut, apiDelete } from '../services/api';
 import type { Notification } from '../types/notification';
 import { SOCKET_URL } from '../config/env';
@@ -23,6 +26,7 @@ const POLLING_INTERVAL = 30_000;
 
 export const useNotifications = (onIncoming?: (n: Notification) => void) => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
   // Ref so a new callback identity never reconnects the socket.
   const onIncomingRef = useRef(onIncoming);
   useEffect(() => {
@@ -55,6 +59,7 @@ export const useNotifications = (onIncoming?: (n: Notification) => void) => {
       }));
     } catch (err) {
       logger.error('Failed to mark as read:', err);
+      toast.error(getErrorMessage(err, '') || t('errors.unexpectedError'));
     }
   };
 
@@ -64,6 +69,7 @@ export const useNotifications = (onIncoming?: (n: Notification) => void) => {
       patchCache((cur) => ({ ...cur, data: cur.data.map((n) => ({ ...n, read: true })), unreadCount: 0 }));
     } catch (err) {
       logger.error('Failed to mark all as read:', err);
+      toast.error(getErrorMessage(err, '') || t('errors.unexpectedError'));
     }
   };
 
@@ -77,6 +83,7 @@ export const useNotifications = (onIncoming?: (n: Notification) => void) => {
       }));
     } catch (err) {
       logger.error('Failed to delete notification:', err);
+      toast.error(getErrorMessage(err, '') || t('errors.unexpectedError'));
     }
   };
 
@@ -87,6 +94,7 @@ export const useNotifications = (onIncoming?: (n: Notification) => void) => {
       withCredentials: true,
     });
     const stopReconnect = reconnectAfterServerDisconnect(socket);
+    onReconnect(socket, () => void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY }));
 
     socket.on('new-notification', (n: Notification) => {
       patchCache((cur) =>
@@ -102,7 +110,7 @@ export const useNotifications = (onIncoming?: (n: Notification) => void) => {
       stopReconnect();
       socket.disconnect();
     };
-  }, [patchCache]);
+  }, [patchCache, queryClient]);
 
   return {
     notifications,

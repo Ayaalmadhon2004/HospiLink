@@ -10,6 +10,9 @@ import type { Bed } from '@prisma/client';
 import { AdmitError, admitPatientTx, dischargePatientRecord, softDeletePatient, updatePatientRecord, type AdmitInput, type PatientUpdateInput } from '../services/patientAdmission';
 import { getPatientFlowData, listPatients } from '../services/patientQueries';
 
+// Same roles as PUT /patients/:id/discharge.
+const DISCHARGE_ROLES: readonly string[] = ['ADMIN', 'DOCTOR'];
+
 type BedWithWard = Bed & { ward: { id: string; name: string } };
 
 // ============================================
@@ -49,6 +52,25 @@ export const getCriticalPatientCount = async (req: Request, res: Response) => {
   } catch (error) {
     logger.error({ err: error }, 'getCriticalPatientCount error:');
     res.status(500).json({ success: false, message: 'Failed to fetch critical patients count' });
+  }
+};
+
+// ============================================
+// GET /api/patients/department-load
+// Patients currently in the hospital (not discharged), per department
+// ============================================
+export const getDepartmentLoad = async (req: Request, res: Response) => {
+  try {
+    const groups = await prisma.patient.groupBy({
+      by: ['department'],
+      where: { hospitalId: hospitalIdOf(req), deletedAt: null, status: { not: 'DISCHARGED' } },
+      _count: { _all: true },
+    });
+    const departments = groups.map((g) => ({ department: g.department, count: g._count._all }));
+    res.status(200).json({ success: true, data: { total: departments.reduce((sum, d) => sum + d.count, 0), departments } });
+  } catch (error) {
+    logger.error({ err: error }, 'getDepartmentLoad error:');
+    res.status(500).json({ success: false, message: 'Failed to fetch department load' });
   }
 };
 
@@ -197,6 +219,7 @@ export const getPatientById = async (req: Request, res: Response) => {
             ward: { select: { name: true } }
           } 
         },
+        doctor: { select: { id: true, name: true } },
       }
     });
 
@@ -204,7 +227,8 @@ export const getPatientById = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, code: 'PATIENT_NOT_FOUND', message: 'Patient not found' });
     }
 
-    res.status(200).json({ success: true, data: patient });
+    const bed = patient.bed ? { ...patient.bed, wardName: patient.bed.ward?.name ?? '' } : null;
+    res.status(200).json({ success: true, data: { ...patient, bed } });
   } catch (error: unknown) {
     logger.error({ err: error }, 'Get patient error:');
     res.status(500).json({ success: false, message: 'Failed to fetch patient' });
@@ -261,12 +285,15 @@ export const updatePatient = async (req: Request, res: Response) => {
     const { id } = req.params as { id: string };
     const { bedId: requestedBedId, ...fields } = req.body as PatientUpdateInput['fields'] & { bedId?: string | null };
 
-    const outcome = await updatePatientRecord(id, hospitalIdOf(req), { fields, requestedBedId });
+    const mayDischarge = DISCHARGE_ROLES.includes(req.user?.role ?? '');
+    const outcome = await updatePatientRecord(id, hospitalIdOf(req), { fields, requestedBedId }, mayDischarge);
     switch (outcome.kind) {
       case 'not-found':
         return res.status(404).json({ success: false, code: 'PATIENT_NOT_FOUND', message: 'Patient not found' });
       case 'doctor-not-found':
         return res.status(404).json({ success: false, code: 'DOCTOR_NOT_FOUND', message: 'Doctor not found' });
+      case 'discharge-forbidden':
+        return res.status(403).json({ success: false, message: 'Only a doctor or admin can discharge or readmit a patient' });
       case 'discharged-with-bed':
         return res.status(400).json({ success: false, message: 'A discharged patient cannot be assigned a bed' });
       case 'ok':
@@ -274,7 +301,7 @@ export const updatePatient = async (req: Request, res: Response) => {
     }
   } catch (error: unknown) {
     if (error instanceof BedRuleError) {
-      return res.status(error.status).json({ success: false, message: error.message });
+      return res.status(error.status).json({ success: false, code: error.code, message: error.message });
     }
     logger.error({ err: error }, 'Update patient error:');
     res.status(500).json({ success: false, message: 'Failed to update patient' });

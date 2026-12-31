@@ -5,7 +5,7 @@ export const MINOR_PER_MAJOR = 100;
 
 export const formatMoney = (minor: number, currency = 'USD'): string => {
   try {
-    return new Intl.NumberFormat(i18n.language || 'en', { style: 'currency', currency }).format(minor / MINOR_PER_MAJOR);
+    return new Intl.NumberFormat(i18n.language || 'en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(minor / MINOR_PER_MAJOR);
   } catch {
     return `${(minor / MINOR_PER_MAJOR).toFixed(2)} ${currency}`; // unknown currency code
   }

@@ -34,6 +34,7 @@ export interface DisplaySettings {
 
 // `code` (the signup code) is only sent to ADMIN users.
 export interface HospitalInfo {
+  timezone?: string;
   name: string;
   code?: string;
 }

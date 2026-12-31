@@ -27,8 +27,11 @@ describe('TwoFactorPanel', () => {
 
     expect(screen.getByText('Not enabled')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Enable' }));
+    await user.type(screen.getByLabelText(/current password/i), 'pw-correct');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
 
     expect(await screen.findByRole('img', { name: /qr code/i })).toBeInTheDocument();
+    expect(setupTwoFactor).toHaveBeenCalledWith('pw-correct');
     expect(screen.getByText('JBSWY3DPEHPK3PXP')).toBeInTheDocument();
 
     const submit = screen.getByRole('button', { name: /verify and enable/i });
@@ -52,11 +55,26 @@ describe('TwoFactorPanel', () => {
     const user = userEvent.setup();
 
     await user.click(screen.getByRole('button', { name: 'Enable' }));
+    await user.type(screen.getByLabelText(/current password/i), 'pw-correct');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.type(await screen.findByLabelText(/6-digit code/i), '000000');
     await user.click(screen.getByRole('button', { name: /verify and enable/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid verification code');
     expect(screen.getByLabelText(/6-digit code/i)).toBeInTheDocument();
+  });
+
+  it('a wrong password keeps the setup closed', async () => {
+    vi.mocked(setupTwoFactor).mockRejectedValue(new Error('Current password is incorrect'));
+    render(<TwoFactorPanel enabled={false} onChanged={vi.fn()} />);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Enable' }));
+    await user.type(screen.getByLabelText(/current password/i), 'nope');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Current password is incorrect');
+    expect(screen.queryByRole('img', { name: /qr code/i })).not.toBeInTheDocument();
   });
 
   it('disable flow: needs the password and a code', async () => {

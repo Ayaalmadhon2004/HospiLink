@@ -184,7 +184,7 @@ describe('auth.controller', () => {
 
       expect(res.status).toHaveBeenCalledWith(401);
       expect(res.json).toHaveBeenCalledWith(
-        expect.objectContaining({ message: 'Invalid credentials' })
+        expect.objectContaining({ message: 'Invalid credentials', code: 'INVALID_CREDENTIALS' })
       );
     });
 
@@ -403,6 +403,20 @@ describe('auth.controller', () => {
   });
 
   describe('updatePassword', () => {
+    it('kills outstanding password reset links', async () => {
+      const hashed = await bcrypt.hash('real-password', 4);
+      prismaMock.user.findUnique.mockResolvedValue({ id: 'u1', email: 'a@a.com', role: 'DOCTOR', password: hashed } as any);
+      const req = mockRequest({
+        user: { id: 'u1', email: 'a@a.com', role: 'DOCTOR', hospitalId: 'hosp-1' },
+        body: { currentPassword: 'real-password', newPassword: 'newpass123' },
+      });
+      await updatePassword(req, mockResponse());
+      expect(prismaMock.authToken.updateMany).toHaveBeenCalledWith({
+        where: { userId: 'u1', type: 'PASSWORD_RESET', usedAt: null },
+        data: { usedAt: expect.any(Date) },
+      });
+    });
+
     it('يرفض لو الباسورد الحالي غلط', async () => {
       const hashed = await bcrypt.hash('real-password', 4);
       const req = mockRequest({
@@ -440,5 +454,29 @@ describe('auth.controller', () => {
       expect(await bcrypt.compare('newpass123', newHashed)).toBe(true);
       expect(res.status).toHaveBeenCalledWith(200);
     });
+  });
+});
+
+describe('auth.controller - sign-in audit trail', () => {
+  const account = async () => ({
+    id: 'u1', email: 'a@a.com', role: 'DOCTOR', hospitalId: 'hosp-1', accountStatus: 'ACTIVE',
+    emailVerifiedAt: new Date(), password: await bcrypt.hash('real-password', 4),
+  });
+  const attempt = async (password: string) => {
+    await login(mockRequest({ body: { email: 'a@a.com', password } }), mockResponse());
+  };
+
+  it.each([['real-password', 'LOGIN'], ['wrong', 'LOGIN_FAILED']])('records %s as %s', async (password, action) => {
+    prismaMock.user.findUnique.mockResolvedValue((await account()) as any);
+    await attempt(password);
+    expect(prismaMock.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ action, userId: 'u1', hospitalId: 'hosp-1' }),
+    });
+  });
+
+  it('writes nothing for an unknown email', async () => {
+    prismaMock.user.findUnique.mockResolvedValue(null);
+    await attempt('whatever');
+    expect(prismaMock.auditLog.create).not.toHaveBeenCalled();
   });
 });

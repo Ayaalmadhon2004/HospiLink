@@ -56,7 +56,7 @@ export const notifyCriticalVitals = (
   notify({
     type: 'VITALS',
     title: 'Critical vitals alert',
-    message: `${patient.name ?? 'Patient'} (${patient.department}): ${alertType ?? 'critical reading'}`,
+    message: `${patient.name ?? 'Patient'} (${patient.department}): ${alertType?.toLowerCase().replace(/_/g, ' ') ?? 'critical reading'}`,
     link: `/patients/${patient.id}`,
     recipients: {
       roles: ['DOCTOR', 'NURSE'],

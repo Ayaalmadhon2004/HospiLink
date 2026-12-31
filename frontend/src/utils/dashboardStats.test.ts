@@ -9,12 +9,12 @@ describe('dashboardStats', () => {
   });
 
   it('counts patients per department, always lists the defaults and sorts busiest first', () => {
-    const loads = buildDepartmentLoads([{ department: 'ICU' }, { department: 'ICU' }, { department: 'Cardiology' }, {}, { department: 'Dermatology' }]);
+    const loads = buildDepartmentLoads([{ department: 'ICU', count: 2 }, { department: 'Cardiology', count: 1 }, { count: 1 }, { department: 'Dermatology', count: 1 }]);
     expect(loads.slice(0, 2).map((l) => [l.name, l.current])).toEqual([['ICU', 2], ['Cardiology', 1]]);
     expect(loads.find((l) => l.name === 'General')?.current).toBe(1); // no department -> General
     expect(loads.find((l) => l.name === 'Emergency')?.current).toBe(0);
     expect(loads.find((l) => l.name === 'Dermatology')).toMatchObject({ current: 1, color: 'gray' });
-    expect(loads.find((l) => l.name === 'ICU')).toMatchObject({ color: 'orange', max: 50 });
+    expect(loads.find((l) => l.name === 'ICU')).toMatchObject({ color: 'orange', max: 5 });
   });
 
   it('picks a greeting by hour and a dot by appointment type', () => {

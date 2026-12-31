@@ -11,6 +11,8 @@ import { findDoctorConflict, isOverlapViolation } from '../services/appointmentC
 
 const CONFLICT_MESSAGE = 'Doctor has a conflicting appointment at this time';
 const DEFAULT_DURATION = 30;
+// One day of one hospital; a ceiling against runaway data, not a page size.
+const MAX_DAY_SCHEDULE = 500;
 
 const handleError = (res: Response, error: unknown, message: string) => {
   logger.error({ err: error }, message);
@@ -60,7 +62,7 @@ export const getTodaySchedule = async (req: Request, res: Response) => {
         doctor: { select: { id: true, name: true, role: true } },
       },
       orderBy: { scheduledAt: 'asc' },
-      take: 50,
+      take: MAX_DAY_SCHEDULE,
     });
 
     const schedule = groupByHour(appointments, tz);
@@ -139,7 +141,7 @@ export const createAppointment = async (req: Request, res: Response) => {
     const hospitalId = hospitalIdOf(req);
 
     // The doctor (Staff) must belong to the same hospital.
-    const doctor = await prisma.staff.findFirst({ where: { id: doctorId, hospitalId }, select: { id: true } });
+    const doctor = await prisma.staff.findFirst({ where: { id: doctorId, hospitalId }, select: { id: true, department: true } });
     if (!doctor) {
       return res.status(404).json({ success: false, code: 'DOCTOR_NOT_FOUND', message: 'Doctor not found' });
     }
@@ -175,7 +177,8 @@ export const createAppointment = async (req: Request, res: Response) => {
         scheduledAt: appointmentStart,
         type,
         status: status || 'SCHEDULED',
-        department,
+        // The column is required; an appointment without one belongs to the doctor's department.
+        department: department || doctor.department,
         room,
         notes,
         duration: duration || DEFAULT_DURATION,

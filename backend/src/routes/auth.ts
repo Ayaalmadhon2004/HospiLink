@@ -76,6 +76,6 @@ router.post('/2fa/disable', protect, logActivity('2FA_DISABLE'), twoFactorDisabl
 router.post('/2fa/recovery-codes', protect, logActivity('2FA_RECOVERY_CODES'), twoFactorRegenerateRecoveryCodes);
 
 // ✅ NEW: PUT /api/auth/password — update password (protected)
-router.put('/password', protect, updatePassword);
+router.put('/password', protect, logActivity('CHANGE_PASSWORD'), updatePassword);
 
 export default router;

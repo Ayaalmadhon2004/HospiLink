@@ -1,6 +1,7 @@
 // components/Export/ExportMenu.tsx
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { toast } from 'sonner';
 import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { useAuthPermissions } from '../../hooks/useAuthPermissions';
@@ -20,6 +21,7 @@ export const ExportMenu = ({ type }: { type: ExportType }) => {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [busy, setBusy] = useState<ExportFormat | null>(null);
+  useEscapeKey(useCallback(() => setOpen(false), []));
 
   if (!can(type === 'billing' ? 'export:billing' : 'export:clinical')) return null;
   const invalid = !!from && !!to && from > to;

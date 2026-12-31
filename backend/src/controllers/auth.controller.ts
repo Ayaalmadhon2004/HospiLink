@@ -19,6 +19,7 @@ import { issueAuthToken, consumeAuthToken } from '../services/authTokens';
 import { revokeSessionToken } from '../services/revokedTokens';
 import { sendMail, appLink } from '../services/mailer';
 import logger from '../config/logger';
+import { recordAuthEvent } from '../services/authEvents';
 import { authCookieOptions, clearCookieOptions } from '../config/cookies';
 import { disconnectSession, disconnectUser } from '../services/liveSessions';
 
@@ -92,12 +93,13 @@ export const toPublicUser = <T extends object>(user: T & SensitiveUserFields) =>
 // Sets the session cookie and answers 200. Shared by the password step and the 2FA step of login.
 export const completeLogin = (
   res: Response,
-  user: { id: string; email: string; role: string } & SensitiveUserFields,
+  user: { id: string; email: string; role: string; hospitalId: string } & SensitiveUserFields,
   rememberMe: boolean,
 ): void => {
   const ttl = rememberMe ? SESSION_TTL.remember : SESSION_TTL.default;
   const token = generateToken({ id: user.id, email: user.email, role: user.role }, ttl);
   res.cookie('token', token, authCookieOptions(ttl.cookieMs));
+  void recordAuthEvent('LOGIN', user);
   const publicUser = toPublicUser(user);
   // The JWT only travels in the httpOnly cookie (never in the body); `user` at the top level is a deprecated duplicate of `data.user`.
   res.status(200).json({ success: true, message: 'Login successful', data: { user: publicUser }, user: publicUser });
@@ -206,9 +208,12 @@ export const login = async (req: Request, res: Response) => {
 
     const isPasswordValid = await bcrypt.compare(password, user?.password ?? UNKNOWN_USER_HASH);
     if (!user || !isPasswordValid) {
+      // Not awaited: a known and an unknown email must take the same time.
+      if (user) void recordAuthEvent('LOGIN_FAILED', user);
       res.status(401).json({
         success: false,
         message: 'Invalid credentials',
+        code: 'INVALID_CREDENTIALS',
       });
       return;
     }
@@ -397,6 +402,8 @@ export const updatePassword = async (req: Request, res: Response) => {
       data: { password: hashedPassword, passwordChangedAt: new Date() },
     });
     disconnectUser(userId);
+    // A reset link requested before this change must not be able to undo it.
+    await prisma.authToken.updateMany({ where: { userId, type: 'PASSWORD_RESET', usedAt: null }, data: { usedAt: new Date() } });
 
     // Keep this device signed in with a fresh token.
     const ttl = isRememberedSession(req) ? SESSION_TTL.remember : SESSION_TTL.default;

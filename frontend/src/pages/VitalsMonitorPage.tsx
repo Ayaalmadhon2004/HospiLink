@@ -3,6 +3,7 @@ import { ExportMenu } from '../components/Export/ExportMenu';
 // pages/VitalsMonitorPage.tsx
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { Activity, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { getErrorMessage } from '../types/api';
@@ -13,12 +14,15 @@ import { PatientSelector } from '../components/Vitals/PatientSelector';
 import { RecordVitalsForm } from '../components/Vitals/RecordVitalsForm';
 import { VitalsCharts } from '../components/Vitals/VitalsCharts';
 import { useVitalsMonitor } from '../hooks/useVitalsMonitor';
+import { ErrorBanner } from '../components/Dashboard/Overview/StatusBlocks';
 
 export const VitalsMonitorPage = () => {
   const { t } = useTranslation();
-  const [selectedPatient, setSelectedPatient] = useState('');
+  const [params, setParams] = useSearchParams();
+  const selectedPatient = params.get('patient') ?? '';
+  const setSelectedPatient = (id: string): void => setParams(id ? { patient: id } : {}, { replace: true });
   const [showForm, setShowForm] = useState(false);
-  const { patients, patientsLoading, alerts, history, refreshing, refresh, record } = useVitalsMonitor(selectedPatient);
+  const { patients, patientsLoading, alerts, alertsFailed, alertsPending, history, refreshing, refresh, record } = useVitalsMonitor(selectedPatient);
 
   const latest = history[0];
 
@@ -68,7 +72,11 @@ export const VitalsMonitorPage = () => {
       </div>
 
       <div className="mb-6">
-        <AlertsPanel alerts={alerts} />
+        {alertsFailed ? (
+          <ErrorBanner message={t('vitals.alertsError')} onRetry={() => void handleRefresh()} />
+        ) : (
+          !alertsPending && <AlertsPanel alerts={alerts} />
+        )}
       </div>
 
       <PatientSelector

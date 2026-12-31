@@ -1,4 +1,5 @@
 {
+  "notFound": { "title": "Page not found", "text": "The address may be mistyped, or the page has moved." },
   "common": {
     "serverWaking": "The server is waking up, this can take up to a minute…",
     "loading": "Loading...",
@@ -25,6 +26,7 @@
     "required": "required",
     "notifications": "Notifications",
     "unexpectedError": "An unexpected error occurred",
+    "skipToContent": "Skip to content",
     "listSeparator": ", "
   },
   "auth": {
@@ -49,6 +51,7 @@
     "hospitalCodePlaceholder": "Ask your hospital admin",
     "emailAddress": "Email Address",
     "emailPlaceholder": "doctor@hospital.com",
+    "passwordHint": "At least 8 characters.",
     "passwordPlaceholder": "Create a strong password",
     "department": "Department",
     "creatingAccountWait": "Creating account, please wait",
@@ -95,6 +98,7 @@
   "sidebar": {
     "central": "Central",
     "clinicalOperations": "Clinical Operations",
+    "signOut": "Sign out",
     "notLoggedIn": "Not logged in",
     "tabs": {
       "Overview": "Overview",
@@ -129,7 +133,7 @@
     "bedOccupancy": "Bed occupancy",
     "bedsInUse": "{{occupied}} of {{total}} beds in use",
     "patients": "Patients",
-    "patientsHint": "recently admitted",
+    "patientsHint": "currently in the hospital",
     "appointments": "Appointments",
     "appointmentsHint": "scheduled today",
     "staff": "Staff",
@@ -215,6 +219,10 @@
     "forbidden": "You do not have permission to perform this action.",
     "server": "Server error. Please try again later.",
     "codes": {
+      "INVALID_CREDENTIALS": "Incorrect email or password.",
+      "INVALID_2FA_CODE": "That verification code is not correct.",
+      "INCORRECT_PASSWORD": "Current password is incorrect.",
+      "CHALLENGE_EXPIRED": "This sign-in step timed out. Please sign in again.",
       "ALREADY_DISCHARGED": "This patient is already discharged.",
       "SHIFT_OVERLAP": "This staff member already has a shift at that time.",
       "RATE_LIMITED": "Too many requests. Please try again later.",
@@ -331,8 +339,6 @@
       "role": "Role",
       "department": "Department",
       "status": "Status",
-      "shiftStart": "Shift Start",
-      "shiftEnd": "Shift End",
       "loginRole": "Login account",
       "loginRoleNone": "No login account",
       "loginRoleHelp": "Optional. Creates a login with this access level and emails a set-password link."
@@ -348,6 +354,14 @@
       "reportedByPlaceholder": "Staff name",
       "description": "Description",
       "descriptionPlaceholder": "Describe the incident in detail..."
+    },
+    "dispatchCall": {
+      "type": "Call type",
+      "typePlaceholder": "e.g. Cardiac arrest",
+      "location": "Location",
+      "locationPlaceholder": "Street, building or landmark",
+      "priority": "Priority",
+      "notes": "Notes"
     },
     "ward": {
       "name": "Ward name",
@@ -461,7 +475,6 @@
       "assignBed": "Assign Bed (Optional)",
       "loadingBeds": "Loading available beds...",
       "noBeds": "No available beds found",
-      "noBedsForDepartment": "No available beds found for this department",
       "availableBeds": "Available beds",
       "bedInWard": "Bed {{bed}} in {{ward}}",
       "bed": "Bed {{bed}}",
@@ -495,9 +508,11 @@
     "ward": "Ward",
     "noBed": "No bed assigned",
     "vitals": "Vitals",
-    "vitalsSoon": "Coming soon - vitals tracking section",
+    "vitalsError": "Could not load vitals",
+    "openVitals": "Open vitals monitor",
     "reports": "Reports ({{count}})",
     "loadingReports": "Loading reports...",
+    "reportsError": "Could not load the reports.",
     "noReports": "No reports uploaded yet",
     "reportsLabel": "Patient reports",
     "openReportError": "Failed to open report",
@@ -540,6 +555,7 @@
     "help": "PDF, JPG, PNG up to 5MB"
   },
   "beds": {
+    "loadError": "Could not load the beds.",
     "itemName": "Bed",
     "itemType": "bed",
     "loading": "Loading beds",
@@ -661,8 +677,9 @@
     "title": "Incidents",
     "subtitle": "Active emergency response",
     "report": "Report Incident",
-    "codeOrange": "Code Orange Active — Mass Casualty Protocol Engaged",
-    "regionalCommand": "Regional command linked",
+    "criticalBanner_one": "1 critical incident is active",
+    "criticalBanner_other": "{{count}} critical incidents are active",
+    "updateFailed": "Could not update the incident",
     "searchPlaceholder": "Search incidents...",
     "filterSeverity": "Filter by severity",
     "allSeverities": "All Severities",
@@ -737,7 +754,6 @@
     },
     "status": {
       "ACTIVE": "Active",
-      "ON_LEAVE": "On Leave",
       "INACTIVE": "Inactive"
     },
     "shifts": {
@@ -804,6 +820,18 @@
       "status": "STATUS",
       "actions": "Actions"
     },
+    "calls": {
+      "new": "New call",
+      "modalTitle": "Dispatch Call",
+      "create": "Create call",
+      "creating": "Creating...",
+      "waiting": "Waiting calls",
+      "hint": "Assign a call from the actions menu of an available unit.",
+      "none": "No calls are waiting",
+      "cancel": "Cancel call",
+      "cancelled": "Call cancelled",
+      "loadError": "Could not load the waiting calls"
+    },
     "unitTypes": {
       "AMBULANCE": "Ambulance",
       "PARAMEDIC": "Paramedic",
@@ -847,8 +875,10 @@
     "profileUpdated": "Profile updated",
     "title": "Settings",
     "hospital": {
-      "title": "Hospital signup code",
-      "hint": "Share this code with staff so they can sign up to your hospital. You approve each account before it can sign in."
+      "title": "Hospital",
+      "hint": "Share this code with staff so they can sign up to your hospital. You approve each account before it can sign in.",
+      "timezone": "Hospital time zone",
+      "timezoneHint": "Used for the whole hospital: what counts as today, and the times shown in notifications."
     },
     "profile": {
       "title": "Profile",
@@ -898,6 +928,7 @@
         "enable": "Enable",
         "disable": "Disable",
         "scanQr": "Scan this QR code with your authenticator app, then enter the 6-digit code it shows.",
+        "continue": "Continue",
         "qrLabel": "QR code for your authenticator app",
         "manualKey": "Can't scan? Enter this key manually:",
         "codeLabel": "6-digit code",
@@ -937,6 +968,7 @@
     }
   },
   "vitals": {
+    "alertsError": "Could not check for critical alerts.",
     "alertTypes": {
       "UNSPECIFIED": "Critical reading",
       "HEART_RATE_HIGH": "High Heart Rate",
@@ -1000,6 +1032,7 @@
       "notesPlaceholder": "Optional notes...",
       "save": "Save Vitals",
       "empty": "No vitals recorded for this patient",
+      "nothingMeasured": "Enter at least one measurement.",
       "recordFirst": "Record first vitals",
       "chartHeartRate": "Heart Rate (bpm)",
       "chartBP": "Blood Pressure (mmHg)",
@@ -1029,6 +1062,7 @@
     "updated": "Ward updated"
   },
   "audit": {
+    "outcome": {"FAILED": "{{action}} (failed)", "UNCONFIRMED": "{{action}} (unconfirmed)"},
     "title": "Audit Log",
     "subtitle": "Who did what, and when. Read-only.",
     "filters": {
@@ -1095,6 +1129,12 @@
     "reject": "Reject",
     "activate": "Activate",
     "deactivate": "Deactivate",
+    "confirm": {
+      "deactivateTitle": "Deactivate account?",
+      "deactivate": "{{name}} will be signed out everywhere and cannot sign in until you activate the account again.",
+      "rejectTitle": "Reject sign-up?",
+      "reject": "{{name}} will not be able to sign in. You can activate the account later."
+    },
     "confirmRoleTitle": "Change role?",
     "confirmRole": "Change {{name}} from {{from}} to {{to}}? They will be signed out everywhere and must sign in again.",
     "actionFailed": "The action failed",
@@ -1143,6 +1183,7 @@
       "updateFailed": "Could not update the medication"
     },
     "rx": {
+      "noMedications": "The medication list is empty. Add medications in the Medication catalogue first.",
       "add": "New prescription",
       "empty": "No prescriptions yet",
       "item": "Item {{n}}",
@@ -1370,6 +1411,12 @@
       "BROADCAST_NOTIFICATION": "Notification broadcast",
       "CANCEL_CALL": "Call cancelled",
       "CANCEL_LAB_ORDER": "Lab order cancelled",
+      "CHANGE_PASSWORD": "Password changed",
+      "CREATE_BED": "Bed created",
+      "UPDATE_BED": "Bed updated",
+      "DELETE_BED": "Bed deleted",
+      "LOGIN": "Signed in",
+      "LOGIN_FAILED": "Failed sign-in",
       "CHANGE_USER_ROLE": "User role changed",
       "CLOSE_PRESCRIPTION": "Prescription closed",
       "COMPLETE_CALL": "Call completed",

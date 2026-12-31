@@ -22,9 +22,11 @@ const sessions = new Map<Role, Cookies>();
 /** Signs in through the login form (the real flow). Use it only where the sign-in itself is under test. */
 export async function loginViaUi(page: Page, role: Role = 'admin'): Promise<void> {
   const account = ACCOUNTS[role];
+  // A signed-in visitor is sent past the login page, so drop any earlier role's session first.
+  await page.context().clearCookies();
   await page.goto('/login');
   await page.getByPlaceholder('doctor@hospital.com').fill(account.email);
-  await page.getByPlaceholder('••••••••').fill(account.password);
+  await page.getByLabel('Password', { exact: true }).fill(account.password);
   await page.getByRole('button', { name: 'Sign In' }).click();
   await expect(page).toHaveURL(DASHBOARD_URL);
   sessions.set(role, await page.context().cookies());

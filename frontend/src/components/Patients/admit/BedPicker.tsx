@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Bed, Loader2 } from 'lucide-react';
-import { groupBedsByWard, type AdmitState } from './admitState';
+import { groupBedsByWard, sortBedsForDepartment, type AdmitState } from './admitState';
 
 interface BedPickerProps {
   state: AdmitState;
@@ -14,7 +14,10 @@ export const BedPicker = ({ state, onSelect, onClear }: BedPickerProps) => {
   const { t } = useTranslation();
   const { availableBeds, bedsLoading, bedsError, submitting, formData } = state;
   const generalWard = t('patients.admitModal.generalWard');
-  const bedsByWard = useMemo(() => groupBedsByWard(availableBeds, generalWard), [availableBeds, generalWard]);
+  const bedsByWard = useMemo(
+    () => groupBedsByWard(sortBedsForDepartment(availableBeds, formData.department), generalWard),
+    [availableBeds, formData.department, generalWard],
+  );
 
   return (
     <fieldset>
@@ -29,13 +32,13 @@ export const BedPicker = ({ state, onSelect, onClear }: BedPickerProps) => {
           {t('patients.admitModal.loadingBeds')}
         </div>
       ) : bedsError ? (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-600 flex items-center gap-2" role="alert">
+        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center gap-2" role="alert">
           <AlertCircle size={16} aria-hidden="true" />
           {bedsError}
         </div>
       ) : availableBeds.length === 0 ? (
         <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-clinic-text/70">
-          {formData.department ? t('patients.admitModal.noBedsForDepartment') : t('patients.admitModal.noBeds')}
+          {t('patients.admitModal.noBeds')}
         </div>
       ) : (
         <div
@@ -66,7 +69,7 @@ export const BedPicker = ({ state, onSelect, onClear }: BedPickerProps) => {
                     />
                     <div className="flex-1">
                       <span className="text-sm font-medium text-clinic-text">{t('patients.admitModal.bed', { bed: bed.bedNumber })}</span>
-                      <span className="text-xs text-green-600 ms-2 bg-green-50 px-2 py-0.5 rounded-md">
+                      <span className="text-xs text-green-800 ms-2 bg-green-50 px-2 py-0.5 rounded-md">
                         {t('patients.admitModal.available')}
                       </span>
                     </div>

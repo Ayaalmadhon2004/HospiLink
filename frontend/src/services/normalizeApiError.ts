@@ -18,6 +18,19 @@ const DETAIL_CODES = new Set(['VALIDATION_ERROR', 'CONFLICT']);
 const HTTP_SERVER_ERROR = 500;
 const HTTP_FORBIDDEN = 403;
 
+// Server validation text is "body.age: age must be …; body.name: …": drop the request-part prefix and repeated field names.
+export const readableValidation = (message: string): string =>
+  message
+    .split('; ')
+    .map((part) => {
+      const match = /^(?:body|query|params)\.([\w.]+): (.*)$/.exec(part);
+      if (!match) return part;
+      const [, path, text] = match;
+      const field = path.split('.').pop() ?? path;
+      return text.toLowerCase().includes(field.toLowerCase()) ? text : `${field}: ${text}`;
+    })
+    .join('; ');
+
 /** Turns anything thrown by axios into an ApiError. */
 export const toApiError = (error: unknown): ApiError => {
   if (error instanceof ApiError) return error;
@@ -42,6 +55,10 @@ export const toApiError = (error: unknown): ApiError => {
     return new ApiError(i18n.t('errors.server'), { code, status });
   }
   const preferServer = code !== undefined && DETAIL_CODES.has(code);
-  const text = preferServer ? serverMessage || translated : translated || serverMessage;
+  const detail = serverMessage && readableValidation(serverMessage);
+  // Outside English the server text alone is unreadable for many users: lead with the translated sentence and
+  // keep the detail (bidi-isolated) so nobody loses which field or rule it was.
+  const both = i18n.language !== 'en' && translated && detail ? `${translated} (\u2068${detail}\u2069)` : detail || translated;
+  const text = preferServer ? both : translated || detail;
   return new ApiError(text || error.message, { code, status });
 };

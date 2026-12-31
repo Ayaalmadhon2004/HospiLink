@@ -92,7 +92,8 @@ export const sendAppointmentReminders = async (now: Date = new Date()): Promise<
   try {
     const appointments = await prisma.appointment.findMany({
       where: {
-        status: { not: 'CANCELLED' },
+        status: { in: ['SCHEDULED', 'CONFIRMED'] },
+        patient: { deletedAt: null },
         scheduledAt: { gt: now, lte: new Date(now.getTime() + REMINDER_LEAD_MS) },
       },
       include: {

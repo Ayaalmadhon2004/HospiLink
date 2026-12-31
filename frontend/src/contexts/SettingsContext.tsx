@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import i18n, { isSupported } from '../i18n';
+import i18n, { isSupported, takeLanguagePick } from '../i18n';
 import { apiGet, apiPut } from '../services/api';
 import { logout } from '../services/authService';
 import { getErrorMessage } from '../types/api';
@@ -127,8 +127,18 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
   // ── Language (lang/dir are set by the i18n languageChanged handler) and timezone ──
   const language = settings?.display.language;
   useEffect(() => {
-    if (language && isSupported(language) && i18n.language !== language) void i18n.changeLanguage(language);
-  }, [language]);
+    if (!language) return;
+    // Someone who just chose a language on the sign-in page keeps it, and it becomes the account's choice.
+    const picked = takeLanguagePick();
+    if (picked && picked !== language) {
+      queryClient.setQueryData<UserSettings>(SETTINGS_QUERY_KEY, (prev) =>
+        prev ? { ...prev, display: { ...prev.display, language: picked } } : prev,
+      );
+      apiPut('/settings/display', { language: picked }).catch((err: unknown) => logger.error('Save language error:', err));
+      return;
+    }
+    if (isSupported(language) && i18n.language !== language) void i18n.changeLanguage(language);
+  }, [language, queryClient]);
 
   const timezone = settings?.display.timezone;
   useEffect(() => {

@@ -434,7 +434,7 @@ The key is read lazily so the app still boots without it; 2FA endpoints fail wit
 
 | Route | Auth | Body | Effect |
 |---|---|---|---|
-| `POST /2fa/setup` | `protect` | none | 409 if already enabled. Generates secret, stores it encrypted, returns `{ secret, otpauthUrl }`. |
+| `POST /2fa/setup` | `protect` | `{ password }` | Needs the current password (400 `INCORRECT_PASSWORD`). 409 if already enabled. Generates secret, stores it encrypted, returns `{ secret, otpauthUrl }`. |
 | `POST /2fa/enable` | `protect` | `{ code }` | Verifies against the pending secret, sets `twoFactorEnabledAt`, returns 10 recovery codes **once** (stored as sha256). |
 | `POST /2fa/disable` | `protect` | `{ password, code }` | Needs current password and a TOTP or recovery code. Clears secret and codes. |
 | `POST /2fa/login` | public + limiter | `{ challengeToken, code }` or `{ challengeToken, recoveryCode }` | Completes login, sets the cookie. |

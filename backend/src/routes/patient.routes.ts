@@ -5,6 +5,7 @@ import {
   getRecentPatients,
   getCriticalPatientCount,
   getPatientFlow,
+  getDepartmentLoad,
   getPatients,       
   getPatientById,     
   updatePatient,      
@@ -78,6 +79,13 @@ router.get(
   authorize('DOCTOR', 'NURSE', 'ADMIN'),
   getCriticalPatientCount
 );
+
+// ============================================
+// GET /api/patients/department-load
+// Current patients per department - DOCTOR, NURSE, ADMIN (no input)
+// ⚠️ MUST be BEFORE /:id route!
+// ============================================
+router.get('/department-load', protect, authorize('DOCTOR', 'NURSE', 'ADMIN'), getDepartmentLoad);
 
 // ============================================
 // GET /api/patients/flow

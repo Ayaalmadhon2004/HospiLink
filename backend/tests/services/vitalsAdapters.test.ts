@@ -1,3 +1,4 @@
+import { ADAPTERS } from '../../src/services/vitalsAdapters';
 import { parseHl7, parseFhir, parseJson, IngestParseError } from '../../src/services/vitalsAdapters';
 
 const HL7 = [
@@ -54,5 +55,33 @@ describe('vitalsAdapters', () => {
     expect(parseJson({ readings: [{ patientCode: 'A', heartRate: 70 }, { patientCode: 'B', heartRate: 71 }] })).toHaveLength(2);
     expect(() => parseJson({ heartRate: 70 })).toThrow(/patientCode/);
     expect(() => parseJson({ readings: [] })).toThrow(IngestParseError);
+  });
+
+  const header = 'MSH|^~\\&|A|B|C|D|20260101||ORU^R01|1|P|2.5\rPID|1||P-9';
+
+  it('HL7 honours the time zone offset of OBX-14', () => {
+    const [r] = parseHl7(`${header}\rOBX|1|NM|8867-4||88|/min||||||||20260101120000+0300`);
+    expect(r.observedAt?.toISOString()).toBe('2026-01-01T09:00:00.000Z');
+  });
+
+  it('HL7 keeps two observation groups with different values as two readings', () => {
+    const readings = parseHl7(`${header}\rOBR|1\rOBX|1|NM|8867-4||180\rOBR|2\rOBX|1|NM|8867-4||80`);
+    expect(readings.map((r) => r.values.heartRate)).toEqual([180, 80]);
+  });
+
+  it('drops impossible device values instead of storing them', () => {
+    expect(parseJson({ patientCode: 'P-4', heartRate: -5, spO2: 500, respiratoryRate: 1e12, systolicBP: 120 })[0].values).toEqual({ systolicBP: 120 });
+  });
+});
+
+describe('batch size cap', () => {
+  it('refuses an HL7 message with more than 100 patients', () => {
+    const pids = Array.from({ length: 101 }, (_, i) => `PID|1||PT-${i}`).join('\r');
+    expect(() => ADAPTERS.hl7(`MSH|^~\\&|a|b|c|d|20260101||ORU^R01|1|P|2.5\r${pids}`)).toThrow('at most 100');
+  });
+
+  it('refuses a FHIR bundle with more than 100 patients', () => {
+    const entry = Array.from({ length: 101 }, (_, i) => ({ resource: { resourceType: 'Observation', subject: { reference: `Patient/PT-${i}` } } }));
+    expect(() => ADAPTERS.fhir({ resourceType: 'Bundle', entry })).toThrow('at most 100');
   });
 });

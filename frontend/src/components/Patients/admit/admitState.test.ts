@@ -1,3 +1,4 @@
+import { sortBedsForDepartment } from './admitState';
 import { describe, it, expect } from 'vitest';
 import { admitReducer, groupBedsByWard, initialAdmitState, validateAdmitForm, type AdmitFormData, type AvailableBed } from './admitState';
 
@@ -49,5 +50,16 @@ describe('groupBedsByWard', () => {
     const groups = groupBedsByWard([bed('b1', 'North'), bed('b2'), bed('b3', 'North')], 'General ward');
     expect(Object.keys(groups)).toEqual(['North', 'General ward']);
     expect(groups.North.map((b) => b.id)).toEqual(['b1', 'b3']);
+  });
+});
+
+describe('sortBedsForDepartment', () => {
+  it('puts the department ward first and keeps every free bed', () => {
+    const beds = [
+      { id: '1', bedNumber: 'A', status: 'AVAILABLE', ward: { id: 'w1', name: 'General Ward' } },
+      { id: '2', bedNumber: 'B', status: 'AVAILABLE', ward: { id: 'w2', name: 'Emergency Ward' } },
+    ];
+    expect(sortBedsForDepartment(beds, 'Emergency').map((b) => b.id)).toEqual(['2', '1']);
+    expect(sortBedsForDepartment(beds, '').map((b) => b.id)).toEqual(['1', '2']);
   });
 });

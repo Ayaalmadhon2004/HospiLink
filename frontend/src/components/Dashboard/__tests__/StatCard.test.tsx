@@ -12,7 +12,7 @@ describe('StatCard', () => {
   it('renders icon and a green trend when trendUp', () => {
     render(<StatCard title="Beds" value="40" icon="B" trend="+5%" trendUp />);
     expect(screen.getByText('B')).toBeInTheDocument();
-    expect(screen.getByText('+5%')).toHaveClass('text-green-500');
+    expect(screen.getByText('+5%')).toHaveClass('text-green-700');
   });
 
   it('renders a red trend when not trendUp', () => {

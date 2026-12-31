@@ -27,14 +27,14 @@ export const TodayAppointmentRow = ({ apt, onEdit, onDelete }: Props) => {
         <span className="text-lg font-bold text-gray-900">
           {formatTime(apt.scheduledAt)}
         </span>
-        <span className="text-xs text-gray-500">{t('appointments.minutes', { count: apt.duration })}</span>
+        <span className="text-xs text-gray-600">{t('appointments.minutes', { count: apt.duration })}</span>
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1 flex-wrap">
           <span className={`w-2 h-2 rounded-full ${typeDotColors[apt.type] || 'bg-gray-400'}`} />
           <span className="font-medium text-gray-900">{apt.patient?.name || t('common.unknown')}</span>
           {apt.patient?.patientCode && (
-            <span className="text-xs text-gray-500">{apt.patient.patientCode}</span>
+            <span className="text-xs text-gray-600">{apt.patient.patientCode}</span>
           )}
         </div>
         <div className="flex items-center gap-4 text-sm text-gray-600 flex-wrap">
