@@ -37,8 +37,8 @@ Without Docker, the equivalent manual header check (what was done for the first 
 
 The authoring sandbox had no Docker daemon, so the first review was a manual curl baseline of the same checks, not a ZAP run.
 The weekly workflow has run since then and **fails** on rule 10055: (1) the frontend's `style-src 'unsafe-inline'` (handled by `rules-web.tsv` above);
-(2) still open: the API's 404 pages for paths outside `/api` (`/robots.txt`, `/sitemap.xml`) are written by Express' default handler, which replaces the
-CSP with `default-src 'none'` and so drops `frame-ancestors` and `form-action`. Fix: add a final catch-all 404 handler in `backend/src/server.ts`.
+(2) the API's 404 pages for paths outside `/api` (`/robots.txt`, `/sitemap.xml`) were written by Express' default handler, which replaced the
+CSP with `default-src 'none'` and so dropped `frame-ancestors` and `form-action`. Fixed with a final catch-all 404 handler in `backend/src/server.ts`; the next run on GitHub has to confirm it.
 
 | Finding | Severity | Status |
 |---|---|---|
