@@ -301,7 +301,7 @@ export const updatePatient = async (req: Request, res: Response) => {
     }
   } catch (error: unknown) {
     if (error instanceof BedRuleError) {
-      return res.status(error.status).json({ success: false, message: error.message });
+      return res.status(error.status).json({ success: false, code: error.code, message: error.message });
     }
     logger.error({ err: error }, 'Update patient error:');
     res.status(500).json({ success: false, message: 'Failed to update patient' });

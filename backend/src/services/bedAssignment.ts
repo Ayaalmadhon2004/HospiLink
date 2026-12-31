@@ -3,12 +3,13 @@
 // One rule keeps beds and patients consistent: a bed is OCCUPIED if and only if a patient is assigned to it
 // (Patient.bedId). Every place that changes either side goes through these helpers, inside a transaction.
 import type { Prisma } from '@prisma/client';
+import type { ErrorCode } from '../utils/apiResponse';
 
 export type Tx = Prisma.TransactionClient;
 
 /** A business-rule failure that is safe to show to the client. */
 export class BedRuleError extends Error {
-  constructor(readonly status: 400 | 404 | 409, message: string) {
+  constructor(readonly status: 400 | 404 | 409, message: string, readonly code?: ErrorCode) {
     super(message);
   }
 }
@@ -38,7 +39,7 @@ export const claimBed = async (tx: Tx, bedId: string, hospitalId: string): Promi
   });
   if (count > 0) return;
   const exists = await tx.bed.findFirst({ where: { id: bedId, hospitalId }, select: { id: true } });
-  throw exists ? new BedRuleError(409, 'Bed is not available') : new BedRuleError(404, 'Bed not found');
+  throw exists ? new BedRuleError(409, 'Bed is not available') : new BedRuleError(404, 'Bed not found', 'BED_NOT_FOUND');
 };
 
 /** Frees a bed whose patient left (moved or discharged). */
