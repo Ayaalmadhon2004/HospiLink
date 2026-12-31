@@ -7,14 +7,14 @@ import { useAuth } from '../contexts/authContext';
 import { useTranslation } from 'react-i18next';
 import { AuthShell } from '../components/AuthShell';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { returnPath } from '../utils/returnPath';
 
 export const LoginPage = () => {
   const { t } = useTranslation();
   useDocumentTitle(t('auth.welcomeBack'));
   const { user } = useAuth();
   // Where PrivateRoute sent us from (a bookmarked or emailed page, or one the session expired on).
-  const from = (useLocation().state as { from?: { pathname: string; search: string } } | null)?.from;
-  const destination = from ? `${from.pathname}${from.search}` : '/dashboard';
+  const destination = returnPath((useLocation().state as { from?: { pathname: string; search: string } } | null)?.from);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
