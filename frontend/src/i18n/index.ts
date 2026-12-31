@@ -27,6 +27,27 @@ export const detectLanguage = (): Language => {
   return isSupported(browser) ? browser : 'en';
 };
 
+const LANGUAGE_PICK_KEY = 'hospilink_lang_pick';
+
+/** A choice made on a signed-out page. It must outlive sign-in, where the account's stored language is applied. */
+export const rememberLanguagePick = (lng: Language): void => {
+  try {
+    sessionStorage.setItem(LANGUAGE_PICK_KEY, lng);
+  } catch {
+    /* storage unavailable: the account language wins */
+  }
+};
+
+export const takeLanguagePick = (): Language | null => {
+  try {
+    const picked = sessionStorage.getItem(LANGUAGE_PICK_KEY);
+    sessionStorage.removeItem(LANGUAGE_PICK_KEY);
+    return isSupported(picked) ? picked : null;
+  } catch {
+    return null;
+  }
+};
+
 const applyDocumentLanguage = (lng: string): void => {
   const root = document.documentElement;
   root.lang = lng;

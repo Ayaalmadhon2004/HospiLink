@@ -4,6 +4,7 @@ import {
   getRecentPatients,
   getCriticalPatientCount,
   getPatientFlow,
+  getDepartmentLoad,
   admitPatient,
   getPatientById,
   getPatients,
@@ -44,6 +45,26 @@ describe('patient.controller', () => {
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({ success: true, count: 2, data: patients })
       );
+    });
+  });
+
+  describe('getDepartmentLoad', () => {
+    it('counts the hospital patients who are still admitted, per department', async () => {
+      (prismaMock.patient.groupBy as unknown as jest.Mock).mockResolvedValue([
+        { department: 'ICU', _count: { _all: 2 } },
+        { department: 'Surgery', _count: { _all: 1 } },
+      ]);
+      const res = mockResponse();
+
+      await getDepartmentLoad(mockRequest(), res);
+
+      expect(prismaMock.patient.groupBy).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { hospitalId: 'hosp-1', deletedAt: null, status: { not: 'DISCHARGED' } } }),
+      );
+      expect(res.json).toHaveBeenCalledWith({
+        success: true,
+        data: { total: 3, departments: [{ department: 'ICU', count: 2 }, { department: 'Surgery', count: 1 }] },
+      });
     });
   });
 
@@ -577,6 +598,43 @@ describe('patient.controller', () => {
     it('editing other fields never touches beds', async () => {
       await run({ diagnosis: 'Flu' }, patientRow({ bedId: 'bed-old' }));
       expect(prismaMock.bed.updateMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getPatientById details', () => {
+    it('returns the attending physician and the ward name of the bed', async () => {
+      prismaMock.patient.findFirst.mockResolvedValue({ id: 'p1', bed: { bedNumber: '1', ward: { name: 'ICU Ward' } }, doctor: { id: 'd1', name: 'Dr. A' } } as any);
+      const res = mockResponse();
+
+      await getPatientById(mockRequest({ params: { id: 'p1' } }), res);
+
+      expect(prismaMock.patient.findFirst).toHaveBeenCalledWith(expect.objectContaining({ include: expect.objectContaining({ doctor: { select: { id: true, name: true } } }) }));
+      expect(res.json).toHaveBeenCalledWith({ success: true, data: expect.objectContaining({ bed: expect.objectContaining({ wardName: 'ICU Ward' }), doctor: { id: 'd1', name: 'Dr. A' } }) });
+    });
+  });
+
+  describe('updatePatient discharge rights', () => {
+    const run = async (role: string, from: string, to: string) => {
+      prismaMock.patient.findFirst.mockResolvedValue({ id: 'p1', bedId: null, status: from } as any);
+      prismaMock.patient.update.mockResolvedValue({ id: 'p1' } as any);
+      const res = mockResponse();
+      await updatePatient(mockRequest({ params: { id: 'p1' }, body: { status: to }, user: { id: 'u1', role, hospitalId: 'hosp-1' } as any }), res);
+      return res;
+    };
+
+    it.each([['STABLE', 'DISCHARGED'], ['DISCHARGED', 'STABLE']])('refuses a nurse changing %s -> %s', async (from, to) => {
+      const res = await run('NURSE', from, to);
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(prismaMock.patient.update).not.toHaveBeenCalled();
+    });
+
+    it('lets a nurse change other statuses', async () => {
+      expect((await run('NURSE', 'STABLE', 'CRITICAL')).status).toHaveBeenCalledWith(200);
+    });
+
+    it('clears the discharge date on readmission', async () => {
+      await run('DOCTOR', 'DISCHARGED', 'STABLE');
+      expect(prismaMock.patient.update).toHaveBeenCalledWith(expect.objectContaining({ data: { status: 'STABLE', dischargeDate: null } }));
     });
   });
 

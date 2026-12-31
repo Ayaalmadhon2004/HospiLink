@@ -37,7 +37,7 @@ import { protect, authorize } from './middlewares/auth.middleware';
 import { ownsLegacyUpload } from './middlewares/legacyUpload.middleware';
 import { errorHandler } from './middlewares/error.middleware';
 import { attachDispatchEvents } from './middlewares/dispatch.socket';
-import { socketAuth, hasRole, joinUserRoom, joinClinicalRoom, socketHospitalId } from './middlewares/socket.auth';
+import { socketAuth, hasRole, joinUserRoom, joinClinicalRoom, socketHospitalId, expireWithToken } from './middlewares/socket.auth';
 import { departmentRoom } from './utils/tenant';
 import settingsRoutes from './routes/settings.routes';
 import internalRoutes from './routes/internal.routes';
@@ -52,14 +52,14 @@ dotenv.config();
 initSentry();
 
 const app = express();
-const { PORT, CORS_ORIGINS: allowedOrigins } = loadEnv();
+const { PORT, CORS_ORIGINS: allowedOrigins, TRUST_PROXY } = loadEnv();
 const server = http.createServer(app);
 
 const isDev = process.env.NODE_ENV !== 'production';
 
 // Render sits behind one reverse proxy. Without this, req.ip is the proxy's IP and every
-// client shares a single rate-limit bucket.
-app.set('trust proxy', 1);
+// client shares a single rate-limit bucket. With no proxy it must be 0 (see config/env.ts).
+app.set('trust proxy', TRUST_PROXY);
 
 // ✅ Security: Helmet (CSP, HSTS, X-Content-Type-Options...) + Permissions-Policy; see config/securityHeaders.ts
 app.use(helmetMiddleware());
@@ -108,6 +108,8 @@ io.on('connection', (socket: Socket) => {
   if (isDev) {
     logger.debug({ socketId: socket.id }, 'User connected to HospiLink stream');
   }
+
+  expireWithToken(socket);
 
   // Personal room: target of createNotification() -> 'new-notification'
   joinUserRoom(socket);
@@ -252,6 +254,8 @@ app.get('/api/health', async (req, res) => {
 
 // Unknown API routes: JSON envelope instead of Express' default HTML page ("Cannot GET ...").
 app.use('/api', (_req, res) => fail(res, 404, 'NOT_FOUND', 'Route not found'));
+// The same for every other path: Express' own 404 would replace the security headers' CSP.
+app.use((_req, res) => fail(res, 404, 'NOT_FOUND', 'Route not found'));
 
 app.use(errorHandler);
 

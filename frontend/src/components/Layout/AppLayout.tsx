@@ -20,7 +20,7 @@ export const AppLayout = () => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const item = findNavItem(pathname);
-  const title = item ? t(`sidebar.tabs.${item.id}`) : 'HospiLink';
+  const title = item ? t(`sidebar.tabs.${item.id}`) : t('notFound.title');
 
   useEffect(() => {
     document.title = `${title} | HospiLink`;

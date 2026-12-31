@@ -42,6 +42,7 @@ describe('500 responses never leak internal error messages', () => {
   beforeEach(() => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.spyOn(console, 'log').mockImplementation(() => {});
+    (prismaMock.$transaction as unknown as jest.Mock).mockImplementation((fn: (tx: unknown) => unknown) => fn(prismaMock));
   });
   afterEach(() => jest.restoreAllMocks());
 

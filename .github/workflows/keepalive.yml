@@ -1,14 +1,15 @@
 name: keepalive
 
-# Render's free tier puts the API to sleep after ~15 minutes without traffic; this pings the
-# health endpoint every 10 minutes so the first real request does not hit a cold start.
+# Render's free tier puts the API to sleep after ~15 minutes without traffic; this asks GitHub to ping the
+# health endpoint every 10 minutes.
 #
 # Setup (repository owner): Settings -> Secrets and variables -> Actions -> Variables -> New repository variable
 #   API_HEALTH_URL = https://hospilink-1bfi.onrender.com/api/health
 # Without the variable the job only prints a notice and succeeds. No secrets are used.
 #
-# Caveat: GitHub may delay scheduled runs under load, and disables scheduled workflows in a
-# repository with no activity for 60 days (re-enable them in the Actions tab).
+# Caveat: GitHub does not honour this frequency (observed runs are 4 to 8 hours apart), so it does NOT prevent cold
+# starts. For that, point an external uptime monitor at API_HEALTH_URL or use a paid instance. GitHub also disables
+# scheduled workflows in a repository with no activity for 60 days (re-enable them in the Actions tab).
 on:
   schedule:
     - cron: '*/10 * * * *'

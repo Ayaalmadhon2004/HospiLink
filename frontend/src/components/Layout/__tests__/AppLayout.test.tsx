@@ -10,6 +10,8 @@ vi.mock('../../../contexts/authContext', () => ({
 vi.mock('../../../hooks/useSidebarBadges', () => ({
   useSidebarBadges: () => ({ Patients: '3', Appointments: null, Vitals: null, Incidents: null }),
 }));
+const logout = vi.fn();
+vi.mock('../../../services/authService', () => ({ logout: () => logout() }));
 vi.mock('../../NotificationBell', () => ({ NotificationBell: () => null }));
 
 const renderAt = (path: string) =>
@@ -44,6 +46,12 @@ describe('AppLayout', () => {
     expect(screen.getByText('patients page')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^Patients/ })).toHaveAttribute('aria-current', 'page');
     expect(document.title).toBe('Patients | HospiLink');
+  });
+
+  it('offers a way to sign out', async () => {
+    renderAt('/dashboard');
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(logout).toHaveBeenCalledOnce();
   });
 
   it('keeps the parent section highlighted on nested routes and shows the badge', () => {

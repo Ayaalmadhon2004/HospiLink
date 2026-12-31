@@ -51,6 +51,17 @@ describe('api response interceptor', () => {
     await expect(apiGet('/x')).resolves.toEqual({ ok: true });
   });
 
+  it('does not treat a wrong password or code as an expired session', async () => {
+    const onExpired = vi.fn();
+    const unregister = setSessionExpiredHandler(onExpired);
+    api.defaults.adapter = failWith(401, { error: { code: 'INVALID_CREDENTIALS', message: 'Invalid credentials' } });
+    await expect(apiGet('/x')).rejects.toThrow('Incorrect email or password.');
+    api.defaults.adapter = failWith(401, { error: { code: 'INVALID_2FA_CODE', message: 'x' } });
+    await expect(apiGet('/x')).rejects.toThrow('That verification code is not correct.');
+    expect(onExpired).not.toHaveBeenCalled();
+    unregister();
+  });
+
   it('reports 401 to the session-expired handler, but not other statuses', async () => {
     const onExpired = vi.fn();
     const unregister = setSessionExpiredHandler(onExpired);

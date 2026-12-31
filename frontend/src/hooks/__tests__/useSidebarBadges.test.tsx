@@ -7,7 +7,7 @@ import * as patientService from '../../services/patientService';
 import * as appointmentsService from '../../services/appointmentsService';
 import * as api from '../../services/api';
 
-vi.mock('../../services/patientService', () => ({ getPatients: vi.fn() }));
+vi.mock('../../services/patientService', () => ({ getDepartmentLoad: vi.fn() }));
 vi.mock('../../services/appointmentsService', () => ({ getTodaySchedule: vi.fn() }));
 vi.mock('../../services/api', () => ({ apiGet: vi.fn() }));
 
@@ -50,10 +50,7 @@ describe('canSeeBadge', () => {
 describe('useSidebarBadges', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(patientService.getPatients).mockResolvedValue({
-      data: [],
-      pagination: { page: 1, limit: 1, totalCount: 1234, totalPages: 1234 },
-    });
+    vi.mocked(patientService.getDepartmentLoad).mockResolvedValue({ data: { total: 1234, departments: [] } });
     vi.mocked(appointmentsService.getTodaySchedule).mockResolvedValue({
       data: { appointments: [{}, {}, {}] as never[] },
     });
@@ -73,7 +70,7 @@ describe('useSidebarBadges', () => {
   it('does not call endpoints the role cannot access', async () => {
     const { result } = renderHook(() => useSidebarBadges('DISPATCHER'), { wrapper });
     await waitFor(() => expect(result.current.Patients).toBeNull());
-    expect(patientService.getPatients).not.toHaveBeenCalled();
+    expect(patientService.getDepartmentLoad).not.toHaveBeenCalled();
     expect(appointmentsService.getTodaySchedule).not.toHaveBeenCalled();
     expect(api.apiGet).not.toHaveBeenCalled();
     expect(result.current.Appointments).toBeNull();
@@ -92,7 +89,7 @@ describe('useSidebarBadges', () => {
   });
 
   it('renders nothing on error', async () => {
-    vi.mocked(patientService.getPatients).mockRejectedValue(new Error('boom'));
+    vi.mocked(patientService.getDepartmentLoad).mockRejectedValue(new Error('boom'));
     const { result } = renderHook(() => useSidebarBadges('ADMIN'), { wrapper });
     await waitFor(() => expect(result.current.Appointments).toBe('3'));
     expect(result.current.Patients).toBeNull();

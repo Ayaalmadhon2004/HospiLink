@@ -31,5 +31,6 @@ export const upload = multer({
   fileFilter,
   // Browsers send the file name as UTF-8; the default (latin1) garbles Arabic names.
   defParamCharset: 'utf8',
-  limits: { fileSize: 5 * 1024 * 1024 }
+  // Everything is buffered in memory: cap the text fields and file count too, not only the file size.
+  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 5, fieldSize: 1024 }
 });

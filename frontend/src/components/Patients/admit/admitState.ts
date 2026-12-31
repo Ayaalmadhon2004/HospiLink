@@ -1,6 +1,7 @@
 export const DEPARTMENTS = [
   'Cardiology',
   'Emergency',
+  'ICU',
   'Pediatrics',
   'Surgery',
   'Maternity',
@@ -104,7 +105,7 @@ const MAX_AGE = 150;
 export const validateAdmitForm = (form: AdmitFormData): string | null => {
   if (!form.name.trim()) return 'patients.admitModal.nameRequired';
   const age = Number(form.age);
-  if (!form.age || Number.isNaN(age) || age < 0 || age > MAX_AGE) return 'patients.admitModal.ageRequired';
+  if (!form.age || !Number.isInteger(age) || age < 0 || age > MAX_AGE) return 'patients.admitModal.ageRequired';
   if (!form.department) return 'patients.admitModal.departmentRequired';
   if (!form.diagnosis.trim()) return 'patients.admitModal.diagnosisRequired';
   return null;
@@ -117,3 +118,11 @@ export const groupBedsByWard = (beds: readonly AvailableBed[], fallbackWard: str
     (groups[ward] ??= []).push(bed);
     return groups;
   }, {});
+
+/** Beds whose ward is named after the chosen department come first; the others stay selectable. */
+export const sortBedsForDepartment = (beds: readonly AvailableBed[], department: string): AvailableBed[] => {
+  if (!department) return [...beds];
+  const wanted = department.toLowerCase();
+  const rank = (bed: AvailableBed): number => ((bed.ward?.name || bed.wardName || '').toLowerCase().includes(wanted) ? 0 : 1);
+  return [...beds].sort((a, b) => rank(a) - rank(b));
+};

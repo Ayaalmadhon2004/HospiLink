@@ -50,10 +50,10 @@ jobs:
         working-directory: backend
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
@@ -62,7 +62,7 @@ jobs:
         run: |
           npx prisma migrate deploy
           npx tsx prisma/seed.e2e.ts
-      - uses: grafana/setup-k6-action@v1
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
 
       - name: "Start the API (raised per-IP limits, test-only overrides)"
         run: |
@@ -95,7 +95,7 @@ jobs:
 
       - name: Upload k6 summaries
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: k6-summaries
           path: ${{ runner.temp }}/k6/*.json

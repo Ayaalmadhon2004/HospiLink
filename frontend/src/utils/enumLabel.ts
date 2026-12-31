@@ -35,10 +35,18 @@ export const ENUM_KEYS = {
   authTokenType: 'enums.authTokenType',
 } as const;
 
+const AUDIT_OUTCOME = /^(.+)_(FAILED|UNCONFIRMED)$/;
+
 export type EnumGroup = keyof typeof ENUM_KEYS;
 
 /** Translated label of an enum value; null/undefined -> '' and unknown values -> the raw value. */
 export const enumLabel = (t: TFunction, group: EnumGroup, value: string | null | undefined): string => {
   if (!value) return '';
+  // The audit trail stores how a request ended as a suffix (`CREATE_WARD_FAILED`): label the action, then the outcome.
+  const outcome = group === 'auditAction' && value !== 'LOGIN_FAILED' ? AUDIT_OUTCOME.exec(value) : null;
+  if (outcome) {
+    const [, action = '', suffix = ''] = outcome;
+    return t(`audit.outcome.${suffix}`, { action: enumLabel(t, group, action) });
+  }
   return t(`${ENUM_KEYS[group]}.${value}`, { defaultValue: value });
 };

@@ -48,8 +48,8 @@ Collector rules (unauthenticated by nature, so deliberately strict):
 - Success is `204 No Content`. The sample is logged as a pino `web-vital` line (no IP, user agent, cookies) and added to a bounded
   in-memory aggregate (count/sum/max per metric+route+rating, at most 500 keys). Errors never reach `errorHandler` or crash the API.
 - CORS: it uses the global `CORS_ORIGINS` allowlist; nothing to change. `text/plain` needs no preflight.
-- CSP: `frontend/vercel.json` sets no Content-Security-Policy, so no `connect-src` change is needed today. If a CSP is added
-  later, include the API origin in `connect-src` (the beacon is a connect request to that origin).
+- CSP: `connect-src` in `frontend/vercel.json` allows only the API host (the Docker image derives it from `VITE_API_URL`). A collector on
+  any other origin must be added there, because the beacon is a connect request.
 
 ## Privacy
 

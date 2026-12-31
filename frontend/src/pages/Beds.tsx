@@ -10,12 +10,12 @@ import { BedModal } from '../components/BedModal';
 import { BedStatsCards } from '../components/Beds/BedStatsCards';
 import { BedsTable } from '../components/Beds/BedsTable';
 import { getBedStatusConfig } from '../components/Beds/bedStatusConfig';
-import { apiGet, apiDelete } from '../services/api';
+import { apiDelete } from '../services/api';
 import { apiGetAll } from '../services/paginate';
-import type { ApiResponse } from '../types/api';
-import type { Patient } from '../types/patient';
+import { getInpatients } from '../services/patientService';
 import { useOptimisticDelete, useCrudModal } from '../hooks/useCrud';
 import { WardsPanel } from '../components/Wards/WardsPanel';
+import { ErrorBanner } from '../components/Dashboard/Overview/StatusBlocks';
 import { ConfirmDeleteDialog } from '../components/ConfirmDeleteDialog';
 import type { BedStatus, BedWithDetails, PatientOption } from "../types/bed";
 
@@ -30,7 +30,7 @@ const Beds = () => {
 
   // ✅ Shared CRUD hooks
   const { can } = useAuthPermissions();
-  const { confirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } = useOptimisticDelete<BedWithDetails>({
+  const { confirmDelete, setConfirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } = useOptimisticDelete<BedWithDetails>({
     queryKey: ['beds'],
     deleteFn: (id: string) => apiDelete(`/beds/${id}`),
     getItemId: (bed) => bed.id,
@@ -39,7 +39,7 @@ const Beds = () => {
 
   const { isModalOpen, editingItem, handleAdd, handleEdit, handleModalSuccess } = useCrudModal<BedWithDetails>();
 
-  const { data: beds = [], isPending: loading } = useQuery({
+  const { data: beds = [], isPending: loading, isError, refetch } = useQuery({
     queryKey: BEDS_KEY,
     queryFn: async () => (await apiGetAll<BedWithDetails>('/beds')).data,
   });
@@ -49,8 +49,10 @@ const Beds = () => {
     queryKey: UNASSIGNED_PATIENTS_KEY,
     enabled: can('clinical:read'),
     queryFn: async (): Promise<PatientOption[]> => {
-      const res = await apiGet<ApiResponse<Patient[]>>('/patients?status=OBSERVATION');
-      return res.data.filter((p) => !p.bedId).map((p) => ({ id: p.id, name: p.name, patientCode: p.patientCode }));
+      const inpatients = await getInpatients();
+      return inpatients
+        .filter((p) => !p.bedId)
+        .map((p) => ({ id: p.id, name: p.name, patientCode: p.patientCode }));
     },
   });
 
@@ -72,7 +74,7 @@ const Beds = () => {
         isOpen={!!confirmDelete}
         name={confirmDelete?.name || ''}
         itemType={t('beds.itemType')}
-        onCancel={() => {}}
+        onCancel={() => setConfirmDelete(null)}
         onConfirm={handleConfirmDelete}
         isLoading={isDeleting}
       />
@@ -82,16 +84,18 @@ const Beds = () => {
           <h1 className="lg:sr-only text-2xl font-bold text-gray-900">{t('beds.title')}</h1>
           <p className="text-gray-500 text-sm mt-1">{t('beds.subtitle')}</p>
         </div>
-        <button
+        {can('beds:manage') && <button
           onClick={handleAdd}
           className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg transition flex items-center gap-2 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           {t('beds.add')}
-        </button>
+        </button>}
       </div>
 
-      <BedStatsCards beds={beds} />
+      {isError && <ErrorBanner message={t('beds.loadError')} onRetry={() => void refetch()} />}
+
+      {!isError && <BedStatsCards beds={beds} />}
 
       <WardsPanel />
 
@@ -123,7 +127,11 @@ const Beds = () => {
         </div>
       </section>
 
-      <BedsTable beds={filteredBeds} onEdit={handleEdit} onDelete={handleDeleteClick} />
+      <BedsTable
+        beds={filteredBeds}
+        onEdit={can('beds:manage') ? handleEdit : undefined}
+        onDelete={can('beds:delete') ? handleDeleteClick : undefined}
+      />
 
       {isModalOpen && (
         <BedModal

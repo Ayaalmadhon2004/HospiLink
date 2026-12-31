@@ -3,16 +3,25 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getPatientById, updatePatient } from '../services/patientService';
-import { getResponseData } from '../types/api';
+import { getStaff } from '../services/staffService';
+import { DEPARTMENTS, GENDERS } from '../components/Patients/admit/admitState';
+import { useAuthPermissions } from '../hooks/useAuthPermissions';
+import { getErrorMessage } from '../types/api';
+import { isPhysician } from '../utils/staffRoles';
 import { ArrowLeft, Save, User } from 'lucide-react';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
-const DEPARTMENTS = ['Emergency', 'ICU', 'Surgery', 'Pediatrics', 'Cardiology', 'General'];
-const GENDERS = ['MALE', 'FEMALE'];
+const STATUSES = ['STABLE', 'OBSERVATION', 'CRITICAL', 'DISCHARGED'] as const;
 
 export const EditPatientPage = () => {
   const { t } = useTranslation();
+  useDocumentTitle(t('editPatient.title'));
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { can } = useAuthPermissions();
+  const [doctors, setDoctors] = useState<ReadonlyArray<{ id: string; name: string }>>([]);
+  const [assignedDoctor, setAssignedDoctor] = useState<{ id: string; name: string } | null>(null);
+  const [savedStatus, setSavedStatus] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -23,6 +32,7 @@ export const EditPatientPage = () => {
     department: 'General',
     diagnosis: '',
     status: 'STABLE',
+    doctorId: '',
   });
 
   useEffect(() => {
@@ -39,15 +49,33 @@ export const EditPatientPage = () => {
           department: p.department || 'General',
           diagnosis: p.diagnosis || '',
           status: p.status || 'STABLE',
+          // `doctorId` is always sent; an API without the `doctor` relation must not make saving remove the physician.
+          doctorId: p.doctorId ?? '',
         });
+        setAssignedDoctor(p.doctor ?? null);
+        setSavedStatus(p.status);
       } catch (err: unknown) {
-        setError(getResponseData(err)?.message || t('patientDetail.loadError'));
+        setError(getErrorMessage(err, t('patientDetail.loadError')));
       } finally {
         setLoading(false);
       }
     };
-    fetchPatient();
+    void fetchPatient();
   }, [id, t]);
+
+  useEffect(() => {
+    // The form stays usable without the list; the physician already assigned is kept.
+    getStaff()
+      .then((res) => setDoctors((res.data ?? []).filter((s) => isPhysician(s.role))))
+      .catch(() => setDoctors([]));
+  }, []);
+
+  // The assigned person is always listed, also when they are not in the loaded list (e.g. it failed to load).
+  const { doctorId } = formData;
+  const doctorOptions =
+    doctorId && !doctors.some((doctor) => doctor.id === doctorId)
+      ? [{ id: doctorId, name: assignedDoctor?.name ?? t('common.unknown') }, ...doctors]
+      : doctors;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -61,11 +89,12 @@ export const EditPatientPage = () => {
     try {
       await updatePatient(id, {
         ...formData,
-        age: parseInt(formData.age),
+        age: Number(formData.age),
+        doctorId: formData.doctorId || null,
       });
       navigate(`/patients/${id}`);
     } catch (err: unknown) {
-      setError(getResponseData(err)?.message || t('editPatient.updateError'));
+      setError(getErrorMessage(err, t('editPatient.updateError')));
     } finally {
       setSaving(false);
     }
@@ -78,7 +107,7 @@ export const EditPatientPage = () => {
   if (error && !formData.name) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-clinic-bg">
-        <div className="bg-red-50 text-red-600 px-6 py-4 rounded-xl">
+        <div className="bg-red-50 text-red-700 px-6 py-4 rounded-xl">
           {error}
           <button onClick={() => navigate(-1)} className="block mt-4 text-hospital-navy hover:underline">
             {t('common.back')}
@@ -108,16 +137,18 @@ export const EditPatientPage = () => {
           </div>
 
           {error && (
-            <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl mb-4 text-sm">
+            <div className="bg-red-50 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
-              <label className="block text-sm font-medium text-clinic-text mb-1">{t('editPatient.fullName')}</label>
+              <label htmlFor="edit-name" className="block text-sm font-medium text-clinic-text mb-1">{t('editPatient.fullName')}</label>
               <input
+                id="edit-name"
                 name="name"
+                maxLength={100}
                 value={formData.name}
                 onChange={handleChange}
                 className="w-full border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-medical-teal outline-none"
@@ -127,10 +158,14 @@ export const EditPatientPage = () => {
 
             <div className="flex gap-4">
               <div className="flex-1">
-                <label className="block text-sm font-medium text-clinic-text mb-1">{t('editPatient.age')}</label>
+                <label htmlFor="edit-age" className="block text-sm font-medium text-clinic-text mb-1">{t('editPatient.age')}</label>
                 <input
+                  id="edit-age"
                   name="age"
                   type="number"
+                  min={0}
+                  max={150}
+                  step={1}
                   value={formData.age}
                   onChange={handleChange}
                   className="w-full border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-medical-teal outline-none"
@@ -138,8 +173,9 @@ export const EditPatientPage = () => {
                 />
               </div>
               <div className="flex-1">
-                <label className="block text-sm font-medium text-clinic-text mb-1">{t('editPatient.gender')}</label>
+                <label htmlFor="edit-gender" className="block text-sm font-medium text-clinic-text mb-1">{t('editPatient.gender')}</label>
                 <select
+                  id="edit-gender"
                   name="gender"
                   value={formData.gender}
                   onChange={handleChange}
@@ -151,21 +187,24 @@ export const EditPatientPage = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-clinic-text mb-1">{t('editPatient.department')}</label>
+              <label htmlFor="edit-department" className="block text-sm font-medium text-clinic-text mb-1">{t('editPatient.department')}</label>
               <select
+                id="edit-department"
                 name="department"
                 value={formData.department}
                 onChange={handleChange}
                 className="w-full border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-medical-teal outline-none"
               >
-                {DEPARTMENTS.map(d => <option key={d} value={d}>{t(`departments.${d}`, { defaultValue: d })}</option>)}
+                {[...new Set([...DEPARTMENTS, formData.department])].map(d => <option key={d} value={d}>{t(`departments.${d}`, { defaultValue: d })}</option>)}
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-clinic-text mb-1">{t('editPatient.diagnosis')}</label>
+              <label htmlFor="edit-diagnosis" className="block text-sm font-medium text-clinic-text mb-1">{t('editPatient.diagnosis')}</label>
               <textarea
+                id="edit-diagnosis"
                 name="diagnosis"
+                maxLength={1000}
                 value={formData.diagnosis}
                 onChange={handleChange}
                 rows={3}
@@ -175,17 +214,34 @@ export const EditPatientPage = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-clinic-text mb-1">{t('editPatient.status')}</label>
+              <label htmlFor="edit-status" className="block text-sm font-medium text-clinic-text mb-1">{t('editPatient.status')}</label>
               <select
+                id="edit-status"
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
                 className="w-full border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-medical-teal outline-none"
               >
-                <option value="STABLE">{t('status.STABLE')}</option>
-                <option value="OBSERVATION">{t('status.OBSERVATION')}</option>
-                <option value="CRITICAL">{t('status.CRITICAL')}</option>
-                <option value="DISCHARGED">{t('status.DISCHARGED')}</option>
+                {STATUSES.filter(
+                  // Moving a patient into or out of DISCHARGED is for doctors and admins.
+                  (status) => can('patients:discharge') || status === savedStatus || (status !== 'DISCHARGED' && savedStatus !== 'DISCHARGED'),
+                ).map((status) => (
+                  <option key={status} value={status}>{t(`status.${status}`)}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="edit-doctor" className="block text-sm font-medium text-clinic-text mb-1">{t('patientDetail.attendingPhysician')}</label>
+              <select
+                id="edit-doctor"
+                name="doctorId"
+                value={formData.doctorId}
+                onChange={handleChange}
+                className="w-full border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-medical-teal outline-none"
+              >
+                <option value="">{t('patientDetail.notAssigned')}</option>
+                {doctorOptions.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.name}</option>)}
               </select>
             </div>
 

@@ -53,10 +53,12 @@ export function useOptimisticDelete<T>(config: CrudConfig<T>): UseDeleteResult {
         return old.filter((item) => config.getItemId(item) !== id);
       });
 
-      // Show success toast immediately
-      toast.success(t('crud.deleted', { item: config.itemName }));
-
       return { previousData };
+    },
+
+    // Only the server's answer may claim the record is gone.
+    onSuccess: () => {
+      toast.success(t('crud.deleted', { item: config.itemName }));
     },
 
     onError: (err: unknown, _id: string, context?: { previousData?: T[] }) => {

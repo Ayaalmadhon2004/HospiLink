@@ -2,12 +2,19 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { login, resendVerification, verifyTwoFactor } from '../services/authService';
 import { getErrorCode, getErrorMessage } from '../types/api';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../contexts/authContext';
 import { useTranslation } from 'react-i18next';
 import { AuthShell } from '../components/AuthShell';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { returnPath } from '../utils/returnPath';
 
 export const LoginPage = () => {
   const { t } = useTranslation();
+  useDocumentTitle(t('auth.welcomeBack'));
+  const { user } = useAuth();
+  // Where PrivateRoute sent us from (a bookmarked or emailed page, or one the session expired on).
+  const destination = returnPath((useLocation().state as { from?: { pathname: string; search: string } } | null)?.from);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -43,8 +50,8 @@ export const LoginPage = () => {
       } else if (data.user) {
         // الجلسة بتنحفظ بكوكي httpOnly (ما في token بالـ localStorage)
 
-        // ✅ توجيه للـ Dashboard
-        window.location.href = '/dashboard';
+        // ✅ توجيه للصفحة المطلوبة أو الـ Dashboard
+        window.location.href = destination;
       } else {
         setError(data.message || t('auth.loginFailed'));
       }
@@ -68,7 +75,7 @@ export const LoginPage = () => {
     try {
       const data = await verifyTwoFactor(challenge, useRecovery ? { recoveryCode: secondFactor } : { code: secondFactor });
       if (data.user) {
-        window.location.href = '/dashboard';
+        window.location.href = destination;
       } else {
         setError(data.message || t('auth.loginFailed'));
       }
@@ -96,6 +103,9 @@ export const LoginPage = () => {
     setResent(true);
   };
 
+  // Someone who is already signed in (bookmark, Back button) goes straight to work.
+  if (user) return <Navigate to={destination} replace />;
+
   return (
     <AuthShell>
         <h1 className="lg:sr-only text-lg font-bold text-gray-900 mb-6">HospiLink</h1>
@@ -107,7 +117,7 @@ export const LoginPage = () => {
               {useRecovery ? t('auth.recoveryCodeHint') : t('auth.twoFactorSubtitle')}
             </p>
             {error && (
-              <div role="alert" className="bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3 rounded-lg mb-4">
+              <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg mb-4">
                 {error}
               </div>
             )}
@@ -164,7 +174,7 @@ export const LoginPage = () => {
             </p>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3 rounded-lg mb-4">
+              <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg mb-4">
                 {error}
                 {needsVerification && (
                   <div className="mt-2">
@@ -192,6 +202,7 @@ export const LoginPage = () => {
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
                   placeholder="doctor@hospital.com"
+                  autoComplete="email"
                   required
                 />
               </div>
@@ -206,7 +217,7 @@ export const LoginPage = () => {
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
-                  placeholder="••••••••"
+                  autoComplete="current-password"
                   required
                 />
               </div>
@@ -222,7 +233,7 @@ export const LoginPage = () => {
                   />
                   <span className="text-sm text-gray-600">{t('auth.rememberMe')}</span>
                 </label>
-                <Link to="/forgot-password" className="text-sm text-teal-700 font-medium hover:underline">
+                <Link to="/forgot-password" className="inline-block py-0.5 text-sm text-teal-700 font-medium hover:underline">
                   {t('auth.forgotPassword')}
                 </Link>
               </div>

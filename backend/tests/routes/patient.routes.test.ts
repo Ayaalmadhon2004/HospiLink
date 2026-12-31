@@ -22,6 +22,7 @@ jest.mock('../../src/controllers/patient.controller', () => {
     getRecentPatients: echo(),
     getCriticalPatientCount: echo(),
     getPatientFlow: echo(),
+    getDepartmentLoad: echo(),
     getPatients: echo(),
     getPatientById: echo(),
     updatePatient: echo(),

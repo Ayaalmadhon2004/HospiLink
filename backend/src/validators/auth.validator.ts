@@ -50,6 +50,8 @@ const factorMessage = { message: 'Provide either a code or a recovery code' };
 export const twoFactorLoginSchema = z
   .object({ challengeToken: z.string().min(20).max(1000), ...secondFactor })
   .refine(exactlyOneFactor, factorMessage);
+// Starting the setup needs the password: a stolen session must not be able to enrol its own authenticator.
+export const twoFactorSetupSchema = z.object({ password: z.string().min(1, 'Password is required').max(128) });
 export const twoFactorEnableSchema = z.object({ code: totpCode });
 export const twoFactorDisableSchema = z
   .object({ password: z.string().min(1, 'Password is required').max(128), ...secondFactor })

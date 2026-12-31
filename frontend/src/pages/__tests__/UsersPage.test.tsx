@@ -59,6 +59,7 @@ describe('UsersPage', () => {
     await user.click(within(gone).getByRole('button', { name: 'Activate' }));
     await waitFor(() => expect(apiPut).toHaveBeenCalledWith('/users/x1/activate', { role: 'NURSE' }));
     await user.click(within(screen.getByText('Dr Sami').closest('tr')!).getByRole('button', { name: 'Deactivate' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Deactivate' }));
     await waitFor(() => expect(apiPut).toHaveBeenCalledWith('/users/d1/deactivate'));
   });
 

@@ -15,7 +15,7 @@ jest.mock('../../src/utils/socket', () => ({
   initIO: jest.fn(),
   getIO: () => ({
     emit: (...args: unknown[]) => mockEmit(...args),
-    to: (room: string) => ({
+    to: (room: string | string[]) => ({
       emit: (...args: unknown[]) => mockRoomEmit(room, ...args),
     }),
     in: (room: string) => ({

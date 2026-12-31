@@ -9,6 +9,7 @@ import { apiGet } from '../services/api';
 import type { ApiResponse } from '../types/api';
 import { useAuthPermissions } from '../hooks/useAuthPermissions';
 import UnitActions from '../components/Dashboard/UnitActions';
+import PendingCalls from '../components/Dashboard/PendingCalls';
 import {
   computeUnitStats,
   getStatusStyle,
@@ -25,7 +26,7 @@ const UNITS_KEY = ['dispatch-units'] as const;
 const DispatchDashboard: React.FC = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { isConnected, latestUnitUpdate, criticalAlert } = useDispatchSocket();
+  const { isConnected, latestUnitUpdate, criticalAlert, changes } = useDispatchSocket();
   // Re-evaluates time-based alarms (prolonged on-scene, delayed) between polls
   const now = useNow(CLOCK_TICK_MS);
   const canDispatch = useAuthPermissions().can('dispatch:operate');
@@ -56,6 +57,12 @@ const DispatchDashboard: React.FC = () => {
     if (criticalAlert) toast.warning(`🚨 ${criticalAlert.message}`, { duration: ALERT_TOAST_MS });
   }, [criticalAlert]);
 
+  useEffect(() => {
+    if (!changes) return;
+    void queryClient.invalidateQueries({ queryKey: UNITS_KEY });
+    void queryClient.invalidateQueries({ queryKey: ['dispatch-calls'] });
+  }, [changes, queryClient]);
+
   const stats = useMemo(() => computeUnitStats(units, now), [units, now]);
 
   return (
@@ -81,6 +88,8 @@ const DispatchDashboard: React.FC = () => {
         <StatCard title={t('dispatch.stats.alarms')} value={stats.alarms} alarm={stats.alarms > 0} />
       </div>
 
+      {canDispatch && <PendingCalls />}
+
       <div className="bg-white rounded-xl shadow-sm p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
@@ -93,8 +102,8 @@ const DispatchDashboard: React.FC = () => {
           </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full">
+        <div className="relative overflow-x-auto">
+          <table className="w-full min-w-[40rem]">
             <thead>
               <tr className="text-start text-gray-500 text-sm border-b">
                 <th scope="col" className="pb-3 font-medium text-start">{t('dispatch.columns.unit')}</th>
@@ -128,10 +137,10 @@ const DispatchDashboard: React.FC = () => {
                     </div>
                   </td>
                   <td className="py-4">
-                    <p className="text-gray-700">{unit.currentCall?.type ?? t('dispatch.noCall')}</p>
+                    <p className="max-w-64 text-gray-700 wrap-anywhere">{unit.currentCall?.type ?? t('dispatch.noCall')}</p>
                   </td>
                   <td className="py-4">
-                    <p className="text-gray-700">{unit.currentCall?.location ?? t('dispatch.noCall')}</p>
+                    <p className="max-w-64 text-gray-700 wrap-anywhere">{unit.currentCall?.location ?? t('dispatch.noCall')}</p>
                   </td>
                   <td className="py-4">
                     <p className="text-gray-700">{unit.crew.map((member) => member.name).join(t('common.listSeparator'))}</p>
@@ -172,7 +181,7 @@ const DispatchDashboard: React.FC = () => {
 };
 
 const StatCard: React.FC<{ title: string; value: number; alarm?: boolean }> = ({ title, value, alarm }) => (
-  <div className={`rounded-xl shadow-sm p-6 ${alarm ? 'bg-red-50 ring-2 ring-red-300 motion-alarm' : 'bg-white'}`}>
+  <div className={`rounded-xl shadow-sm p-6 last:col-span-2 lg:last:col-span-1 ${alarm ? 'bg-red-50 ring-2 ring-red-300 motion-alarm' : 'bg-white'}`}>
     <p className="text-sm text-gray-500 mb-2">{title}</p>
     <p className={`text-3xl font-bold ${alarm ? 'text-red-700' : 'text-gray-800'}`}>{value}</p>
   </div>

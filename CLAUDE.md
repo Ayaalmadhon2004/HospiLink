@@ -68,6 +68,7 @@ Backend `.env` (never commit; `.env.example` must contain placeholders only):
 - `PORT`          default 5000
 - `CORS_ORIGINS`  required, comma separated frontend origins for CORS + Socket.io (production frontend: `https://hospi-link-two.vercel.app`; no built-in defaults; validated with zod in `config/env.ts`, the API refuses to boot without it)
 - `NODE_ENV`      `production` disables dev logging
+- `TRUST_PROXY`   optional, number of reverse proxies in front of the API (default 1, Render). Set 0 when clients connect directly (docker-compose does), or rate limits can be spoofed with `X-Forwarded-For`
 - `COOKIE_DOMAIN` optional; shared parent domain (e.g. `.example.com`) switches the auth cookie to SameSite=Lax (default: SameSite=None)
 - `APP_URL`, `SMTP_URL`, `MAIL_FROM`  frontend URL used in emailed links and the SMTP transport for password reset / email verification
                  (without `SMTP_URL` mails are only logged in dev, never sent)
@@ -95,6 +96,8 @@ Frontend: `VITE_API_URL` required, API base incl. `/api` (validated in `src/conf
 - Shifts never overlap per staff member (`services/shiftRules.ts`, 409 `SHIFT_OVERLAP`); a patient is discharged once (409 `ALREADY_DISCHARGED`).
 - Uploads: `matchesDeclaredType` checks the file's first bytes against the declared mimetype. Legacy `/uploads` files are served only when a report of a patient in the caller's hospital points at them.
 - Roles: ADMIN, DOCTOR, NURSE, DISPATCHER (see `Role` enum in schema.prisma).
+- Discharge and readmission are DOCTOR/ADMIN on every route (also `PUT /patients/:id`). Admit, update, discharge and soft delete run under the per-hospital bed lock (`lockBeds`); soft delete cancels the patient's upcoming appointments.
+- Deactivating a user revokes their sessions; sockets disconnect when their token expires; a password change voids pending reset links; `POST /auth/2fa/setup` requires the current password.
 - Password reset / email verification: `POST /api/auth/{forgot-password,reset-password,verify-email,resend-verification}`; single-use hashed tokens in `AuthToken`
   (`services/authTokens.ts`), links carry the token in the URL fragment. New signups must verify their email before login (403 `EMAIL_NOT_VERIFIED`); admin-invited
   users and pre-existing users are verified. `User.passwordChangedAt` revokes older tokens in `protect` and `socketAuth`.
@@ -214,10 +217,14 @@ Open:
 - The lab test catalogue starts empty: clinicians must enter and approve its limits; results for unlisted tests still take limits typed by hand. Migration `20261226000000_lab_test_catalogue` must be applied to production before the catalogue works.
 - Staff emails and `User already exists` on the ADMIN invite are visible to admins by design.
 - Frontend dev dependencies keep 4 moderate findings (glob/minimatch through vite-plugin-pwa); production dependencies are clean in both apps.
-- Security scanning: `.github/workflows/zap-baseline.yml` (ZAP passive baseline, `.zap/rules.tsv`, `docs/SECURITY_SCANNING.md`) has not had a first real run yet (authoring sandbox had no Docker); header fixes came from a manual curl review. A custom API domain must be added to `connect-src` in `frontend/vercel.json`.
+- Security scanning: `.github/workflows/zap-baseline.yml` (ZAP passive baseline, `.zap/rules.tsv`, `.zap/rules-web.tsv`, `docs/SECURITY_SCANNING.md`) failed weekly from 2026-10-26; the fixes have not yet run on GitHub. A custom API domain must be added to `connect-src` in `frontend/vercel.json`.
 - Migrations are NOT applied automatically on deploy (Dockerfile note); CI applies them only when the `MIGRATE_DATABASE_URL` secret is set. The latest, `20261103000000_revoked_token`, must be applied before logout revocation works (logout still answers 200 and clears the cookie if the write fails).
 - Dependency audit: `npm audit --omit=dev` is clean in both apps. The backend pins patched transitive versions with `overrides` (effect, mysql2, unzipper, uuid); drop each one when prisma/exceljs require it themselves.
-- CI: `ci-cd.yml` is green on `main`. `secret-scan` (gitleaks) fails with exactly one finding, `JWT_SECRET` in `backend/.env.example` at commit `52ba5af` (fingerprint `52ba5af1fe4f2e4b01302cb1848253e1aaed6e1b:backend/.env.example:generic-api-key:2`). Rotate `JWT_SECRET` on Render first, then add that fingerprint to `.gitleaksignore` with a `# rotated <date>` comment (see `docs/ROADMAP.md` section 3); never ignore it before. `db-backup` fails only because the `BACKUP_*`/`AWS_*` repository secrets are not set (the preflight step names the missing ones; see `docs/BACKUP_AND_RETENTION.md`). `load-test` was repaired in #136 and passed on its branch; it has not run on `main` since.
+- CI: `ci-cd.yml` is green on `main`. `.gitleaksignore` already lists the old `JWT_SECRET` finding (commit `52ba5af`); rotation on Render is not confirmed. `db-backup` fails because the `BACKUP_*`/`AWS_*` repository secrets are not set: there are no production backups (see `docs/BACKUP_AND_RETENTION.md`).
+- Production operations: `RENDER_DEPLOY_HOOK_URL` and `MIGRATE_DATABASE_URL` are unset, so CI does not gate what Render deploys and migrations are not applied. The `keepalive` schedule runs every few hours in practice, not every 10 minutes: use an external monitor.
+- Missing UI: create/edit/delete shifts, add/edit dispatch units and a map, invite a user, reset a user's 2FA, vital thresholds.
+- `backend/prisma/seed.ts` creates an ADMIN with a published password: never run it against production.
+- Data written before the bed-lock fix may hold OCCUPIED beds without a patient; check production once.
 - `prisma/migrations` holds the baseline (`00000000000000_baseline`) and `20261020000000_report_file_data` (adds `Report.fileData`); production must run `migrate resolve --applied` for the baseline once (see `docs/MIGRATIONS.md`) before `migrate deploy` is used.
 - Legacy uploads under `/uploads` live on Render's ephemeral disk (new ones are stored in the DB). Frontend has unit tests, a mocked-API Playwright suite and a real-backend suite (`npm run test:e2e:real`); broader page coverage is still welcome.
 - i18n (en/ar, RTL) covers every page; free text from the API and enum values stay English (see `docs/I18N.md`). PWA (`docs/PWA.md`): icons are generated from `public/icons/logo.svg` by `npm run icons` (`scripts/generate-icons.cjs`). Web Vitals (`docs/WEB_VITALS.md`) report only in production builds when `VITE_VITALS_ENDPOINT` is set; the backend collector is the public, strictly validated, rate-limited `POST /api/telemetry/web-vitals` (204, text/plain beacon).

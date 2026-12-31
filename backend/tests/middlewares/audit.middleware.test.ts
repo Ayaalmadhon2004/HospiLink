@@ -50,7 +50,7 @@ describe('audit.middleware - logActivity', () => {
     expect(next).toHaveBeenCalledTimes(1);
   });
 
-  it('يفضل ياخد entityId من body.patientId لو موجود قبل params.id', async () => {
+  it('ياخد entityId من الرابط: الـ body ما بقدر يزوّر السجل', async () => {
     const req = mockRequest({
       user: { id: 'user-1', email: 'a@a.com', role: 'DOCTOR' },
       body: { patientId: 'patient-from-body' },
@@ -65,8 +65,21 @@ describe('audit.middleware - logActivity', () => {
     await run('CREATE_PATIENT', req, res, next);
 
     expect(prismaMock.auditLog.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ entityId: 'patient-from-body' }),
+      data: expect.objectContaining({ entityId: 'patient-from-params' }),
     });
+  });
+
+  it('بدون id في الرابط يستخدم body.patientId', async () => {
+    prismaMock.auditLog.create.mockResolvedValue({} as any);
+    const req = mockRequest({
+      user: { id: 'user-1', email: 'a@a.com', role: 'NURSE' },
+      body: { patientId: 'patient-from-body' },
+      originalUrl: '/api/vitals',
+    } as any);
+
+    await run('RECORD_VITALS', req);
+
+    expect(prismaMock.auditLog.create).toHaveBeenCalledWith({ data: expect.objectContaining({ entityId: 'patient-from-body' }) });
   });
 
   it('ما بيسجل شي وبينده next لو ما في مستخدم بالطلب', async () => {

@@ -22,7 +22,7 @@ const renderPage = () =>
 const fill = async () => {
   const user = userEvent.setup();
   await user.type(screen.getByPlaceholderText('doctor@hospital.com'), 'dr@hospital.com');
-  await user.type(screen.getByPlaceholderText('••••••••'), 'secret123');
+  await user.type(screen.getByLabelText('Password'), 'secret123');
   return user;
 };
 

@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, X } from 'lucide-react';
 import { clinicalKeys, getMedications, createPrescription } from '../../services/clinicalService';
 import { getErrorMessage } from '../../types/api';
+import { useEscape } from '../../hooks/useEscape';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface Row { medicationId: string; dose: string; frequency: string; route: string; durationDays: string; instructions: string }
 const EMPTY: Row = { medicationId: '', dose: '', frequency: '', route: '', durationDays: '', instructions: '' };
@@ -12,11 +14,14 @@ const INPUT = 'w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm';
 
 export const PrescriptionModal = ({ patientId, onClose, onSaved }: { patientId: string; onClose: () => void; onSaved: () => void }) => {
   const { t } = useTranslation();
-  const { data: meds = [] } = useQuery({ queryKey: [...clinicalKeys.medications, 'active'], queryFn: () => getMedications(true) });
+  const dialogRef = useDialogFocus();
+  const { data: meds = [], isSuccess: medsLoaded } = useQuery({ queryKey: [...clinicalKeys.medications, 'active'], queryFn: () => getMedications(true) });
   const [rows, setRows] = useState<Row[]>([EMPTY]);
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+
+  useEscape(() => { if (!saving) onClose(); });
 
   const set = (i: number, patch: Partial<Row>) => setRows((rs) => rs.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
   const valid = rows.every((r) => r.medicationId && r.dose.trim() && r.frequency.trim());
@@ -45,13 +50,14 @@ export const PrescriptionModal = ({ patientId, onClose, onSaved }: { patientId: 
   };
 
   return (
-    <div className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="rx-title">
+    <div className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="rx-title">
       <form onSubmit={submit} className="motion-panel bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4">
         <div className="flex items-center justify-between">
           <h3 id="rx-title" className="text-lg font-bold">{t('clinical.rx.add')}</h3>
           <button type="button" onClick={onClose} aria-label={t('common.close')}><X className="w-5 h-5" aria-hidden="true" /></button>
         </div>
         {error && <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-2">{error}</p>}
+        {medsLoaded && meds.length === 0 && <p role="status" className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">{t('clinical.rx.noMedications')}</p>}
         {rows.map((r, i) => (
           <fieldset key={i} className="border border-slate-200 rounded-lg p-3 grid grid-cols-2 gap-2">
             <legend className="px-1 text-xs text-gray-500">{t('clinical.rx.item', { n: i + 1 })}</legend>

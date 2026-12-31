@@ -200,12 +200,17 @@ describe('two-factor authentication', () => {
   });
 
   describe('twoFactorSetup', () => {
+    const request = (body: object = { password: 'correct-password' }) => mockRequest({ body });
+    const row = async (over: object = {}) => ({
+      id: 'user-1', email: 'user@test.com', twoFactorEnabledAt: null, password: await bcrypt.hash('correct-password', 4), ...over,
+    });
+
     it('stores the secret encrypted and returns the otpauth URL', async () => {
-      prismaMock.user.findUnique.mockResolvedValue({ id: 'user-1', email: 'user@test.com', twoFactorEnabledAt: null });
+      prismaMock.user.findUnique.mockResolvedValue(await row());
       prismaMock.user.update.mockResolvedValue({});
       const res = mockResponse();
 
-      await twoFactorSetup(mockRequest(), res);
+      await twoFactorSetup(request(), res);
 
       const { data } = (res.json as jest.Mock).mock.calls[0][0];
       expect(data.otpauthUrl).toMatch(/^otpauth:\/\/totp\/HospiLink:user%40test\.com\?/);
@@ -214,10 +219,23 @@ describe('two-factor authentication', () => {
       expect(decryptSecret(stored)).toBe(data.secret);
     });
 
+    it('400 without a password, and 400 with a wrong one: a stolen session cannot enrol an authenticator', async () => {
+      prismaMock.user.findUnique.mockResolvedValue(await row());
+      const missing = mockResponse();
+      await twoFactorSetup(request({}), missing);
+      expect(missing.status).toHaveBeenCalledWith(400);
+
+      const wrong = mockResponse();
+      await twoFactorSetup(request({ password: 'guess' }), wrong);
+      expect(wrong.status).toHaveBeenCalledWith(400);
+      expect(wrong.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'INCORRECT_PASSWORD' }));
+      expect(prismaMock.user.update).not.toHaveBeenCalled();
+    });
+
     it('409 when already enabled; 401 without a user', async () => {
-      prismaMock.user.findUnique.mockResolvedValue({ id: 'user-1', email: 'x', twoFactorEnabledAt: new Date() });
+      prismaMock.user.findUnique.mockResolvedValue(await row({ twoFactorEnabledAt: new Date() }));
       const res = mockResponse();
-      await twoFactorSetup(mockRequest(), res);
+      await twoFactorSetup(request(), res);
       expect(res.status).toHaveBeenCalledWith(409);
       expect(prismaMock.user.update).not.toHaveBeenCalled();
 

@@ -16,7 +16,7 @@ test.describe('authentication', () => {
     await page.goto('/login');
 
     await page.getByPlaceholder('doctor@hospital.com').fill('sara@hospital.com');
-    await page.getByPlaceholder('••••••••').fill('wrong-password');
+    await page.getByLabel('Password', { exact: true }).fill('wrong-password');
     await page.getByRole('button', { name: 'Sign In' }).click();
 
     await expect(page.getByText('Invalid credentials')).toBeVisible();
@@ -28,7 +28,7 @@ test.describe('authentication', () => {
     await page.goto('/login');
 
     await page.getByPlaceholder('doctor@hospital.com').fill(doctor.email);
-    await page.getByPlaceholder('••••••••').fill('correct-horse');
+    await page.getByLabel('Password', { exact: true }).fill('correct-horse');
     await page.getByRole('button', { name: 'Sign In' }).click();
 
     await expect(page).toHaveURL(/\/dashboard$/);

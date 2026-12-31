@@ -69,6 +69,8 @@ export interface FormModalProps<T = Record<string, unknown>> {
   isOpen: boolean;
   onClose: () => void;
   title: string;
+  /** The title already names the action ("Add note"), so it is shown as is instead of "Add {title}". */
+  titleIsComplete?: boolean;
   subtitle?: string;
   fields: FieldConfig<T>[];
   initialValues?: Partial<T>;

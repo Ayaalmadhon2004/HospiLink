@@ -79,7 +79,7 @@ export const listPatients = async (hospitalId: string, q: PatientListQuery) => {
       where,
       skip: (pageNum - 1) * limitNum,
       take: limitNum,
-      orderBy: { admissionDate: 'desc' },
+      orderBy: [{ admissionDate: 'desc' }, { id: 'desc' }],
       select: {
         id: true,
         patientCode: true,

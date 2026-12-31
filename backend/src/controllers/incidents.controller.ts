@@ -38,23 +38,35 @@ const FIRST_CODE = 91;
 const CODE_ATTEMPTS = 5;
 const formatCode = (n: number) => `INC-${String(n).padStart(4, '0')}`;
 
-const highestCodeNumber = async (hospitalId: string): Promise<number> => {
-  const rows = await prisma.incident.findMany({ where: { hospitalId }, select: { code: true } });
+const highestCodeNumber = async (tx: Prisma.TransactionClient, hospitalId: string): Promise<number> => {
+  const rows = await tx.incident.findMany({ where: { hospitalId }, select: { code: true } });
   return rows.reduce((max, r) => Math.max(max, Number(r.code.replace(/\D/g, '')) || 0), 0);
 };
 
-// The row count is the cheap guess. It collides once an incident was deleted (or two are created at once);
-// then continue from the highest existing number.
+// The row count is the cheap guess. It collides once an incident was deleted; then continue from the highest existing
+// number. The per-hospital lock makes simultaneous reports wait their turn instead of picking the same number.
 const createWithFreeCode = async (data: Omit<Prisma.IncidentUncheckedCreateInput, 'code'>) => {
-  let next = (await prisma.incident.count({ where: { hospitalId: data.hospitalId } })) + FIRST_CODE;
   for (let attempt = 1; ; attempt++) {
     try {
-      return await prisma.incident.create({ data: { ...data, code: formatCode(next) } });
+      return await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`incidents:${data.hospitalId}`}))`;
+        const next =
+          attempt === 1
+            ? (await tx.incident.count({ where: { hospitalId: data.hospitalId } })) + FIRST_CODE
+            : (await highestCodeNumber(tx, data.hospitalId)) + 1;
+        return tx.incident.create({ data: { ...data, code: formatCode(next) } });
+      });
     } catch (error) {
       if ((error as { code?: unknown }).code !== 'P2002' || attempt === CODE_ATTEMPTS) throw error;
-      next = (await highestCodeNumber(data.hospitalId)) + 1;
     }
   }
+};
+
+// resolvedAt is stamped when the incident BECOMES resolved and cleared when it is reopened; editing keeps it.
+const resolutionTime = (from: IncidentStatus, to?: IncidentStatus): Date | null | undefined => {
+  if (!to || to === from) return undefined;
+  if (to === 'RESOLVED') return new Date();
+  return from === 'RESOLVED' ? null : undefined;
 };
 
 // GET /api/incidents
@@ -82,14 +94,11 @@ export const getIncidents = async (req: Request, res: Response) => {
 // GET /api/incidents/active
 export const getActiveIncidents = async (req: Request, res: Response) => {
   try {
-    const incidents = await prisma.incident.findMany({
-      where: { status: 'ACTIVE', hospitalId: hospitalIdOf(req) },
-      orderBy: [
-        { severity: 'asc' },
-        { createdAt: 'desc' },
-      ],
-      take: 50,
-    });
+    const where: Prisma.IncidentWhereInput = { status: 'ACTIVE', hospitalId: hospitalIdOf(req) };
+    const [incidents, total] = await Promise.all([
+      prisma.incident.findMany({ where, orderBy: [{ severity: 'asc' }, { createdAt: 'desc' }], take: 50 }),
+      prisma.incident.count({ where }), // the badge counts every active incident, not only the listed ones
+    ]);
 
     const critical = incidents.filter((i) => i.severity === 'CRITICAL');
     const elevated = incidents.filter((i) => i.severity === 'ELEVATED');
@@ -102,7 +111,7 @@ export const getActiveIncidents = async (req: Request, res: Response) => {
         critical,
         elevated,
         moderate,
-        total: incidents.length,
+        total,
       },
     });
   } catch (error: unknown) {
@@ -165,10 +174,6 @@ export const updateIncident = async (req: Request, res: Response) => {
     const { id } = req.params as { id: string };
     const updateData = req.body;
 
-    if (updateData.status === 'RESOLVED' && !updateData.resolvedAt) {
-      updateData.resolvedAt = new Date();
-    }
-
     if (updateData.patientId === '') updateData.patientId = null;
     if (updateData.actionTaken === '') updateData.actionTaken = null;
 
@@ -180,7 +185,7 @@ export const updateIncident = async (req: Request, res: Response) => {
 
     const incident = await prisma.incident.update({
       where: { id },
-      data: updateData,
+      data: { ...updateData, resolvedAt: updateData.resolvedAt ?? resolutionTime(previous.status, updateData.status) },
     });
 
     getIO().to(clinicalRoom(hospitalId)).emit('incident-updated', incident);
@@ -210,12 +215,13 @@ export const updateIncidentStatus = async (req: Request, res: Response) => {
     const { status, progress } = req.body;
     const hospitalId = hospitalIdOf(req);
 
-    const existing = await prisma.incident.findFirst({ where: { id, hospitalId }, select: { id: true } });
+    const existing = await prisma.incident.findFirst({ where: { id, hospitalId }, select: { status: true } });
     if (!existing) return res.status(404).json({ success: false, code: 'INCIDENT_NOT_FOUND', message: 'Incident not found' });
 
     const updateData: Prisma.IncidentUpdateInput = { status };
     if (progress !== undefined) updateData.progress = progress;
-    if (status === 'RESOLVED') updateData.resolvedAt = new Date();
+    const resolvedAt = resolutionTime(existing.status, status);
+    if (resolvedAt !== undefined) updateData.resolvedAt = resolvedAt;
 
     const incident = await prisma.incident.update({
       where: { id },
@@ -225,7 +231,7 @@ export const updateIncidentStatus = async (req: Request, res: Response) => {
     getIO().to(clinicalRoom(hospitalId)).emit('incident-status-updated', incident);
 
     // Notify when incident is resolved
-    if (status === 'RESOLVED') {
+    if (status === 'RESOLVED' && existing.status !== 'RESOLVED') {
       await notifyResolved(incident, hospitalId, req.user?.id);
     }
 

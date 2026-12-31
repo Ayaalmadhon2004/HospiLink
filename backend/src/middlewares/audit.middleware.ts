@@ -23,7 +23,8 @@ export const logActivity = (action: string) => {
   return (req: Request, res: Response, next: NextFunction): void => {
     if (req.user?.id) {
       // Read now: handlers may rewrite the request.
-      const entityId = String(req.body?.patientId || req.params.id || 'N/A');
+      // The record named in the URL wins: a body is client-chosen (and unvalidated on body-less routes).
+      const entityId = String(req.params.id || req.body?.patientId || 'N/A');
       const settle = () => {
         let outcome = action;
         if (!res.writableFinished) outcome = `${action}_UNCONFIRMED`;

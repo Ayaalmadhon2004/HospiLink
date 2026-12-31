@@ -12,6 +12,6 @@ export const broadcastSchema = z.object({
   title: nonEmpty('title', 120),
   message: nonEmpty('message', 1000),
   role: z.enum(['ADMIN', 'DOCTOR', 'NURSE', 'DISPATCHER']).optional(),
-  // Accepts internal paths only: "/incidents" matches, "//evil.com" and "https://x" are rejected.
-  link: z.string().trim().max(200).regex(/^\/(?!\/)/, 'link must be an internal path starting with /').optional(),
+  // Internal paths only. Browsers read "\" as "/" and drop tabs/newlines, so "/\evil.com" is another site too.
+  link: z.string().trim().max(200).regex(/^\/(?!\/)[^\\\s]*$/, 'link must be an internal path starting with /').optional(),
 });

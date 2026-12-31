@@ -1,4 +1,6 @@
+import { useEscape } from '../../hooks/useEscape';
 import { useTranslation, Trans } from 'react-i18next';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface Props {
   patientName: string;
@@ -10,10 +12,12 @@ interface Props {
 
 export const DischargeModal = ({ patientName, error, discharging, onCancel, onConfirm }: Props) => {
   const { t } = useTranslation();
+  const dialogRef = useDialogFocus();
+  useEscape(() => { if (!discharging) onCancel(); });
   return (
     <div
-      className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50"
-      role="dialog"
+      className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4"
+      ref={dialogRef} role="dialog"
       aria-modal="true"
       aria-labelledby="discharge-title"
     >
@@ -27,7 +31,7 @@ export const DischargeModal = ({ patientName, error, discharging, onCancel, onCo
           />
         </p>
         {error && (
-          <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl mb-4 text-sm" role="alert">{error}</div>
+          <div className="bg-red-50 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm" role="alert">{error}</div>
         )}
         <div className="flex justify-end gap-3">
           <button

@@ -138,9 +138,18 @@ cp .env.example .env     # VITE_API_URL=http://localhost:5000/api
 npm run dev              # http://localhost:5173
 ```
 
-Set `CORS_ORIGINS=http://localhost:5173` in the backend `.env`. After seeding you can sign in as `dr.rivera@curesync.com` with the password `Password123!`. This account is for local demo data only.
+Set `CORS_ORIGINS=http://localhost:5173` in the backend `.env`. After seeding you can sign in as `dr.rivera@curesync.com` (an admin, despite the "Dr.") with the password `Password123!`. This account is for local demo data only.
 
-With Docker: `docker compose --env-file .env.docker up --build`. Details are in [docs/DOCKER.md](docs/DOCKER.md).
+With Docker (frontend on http://localhost:8080). The database starts empty, so apply the migrations once:
+
+```bash
+cp .env.docker.example .env.docker      # set POSTGRES_PASSWORD and JWT_SECRET
+docker compose --env-file .env.docker up --build -d
+docker compose --env-file .env.docker --profile tools run --rm tools npx prisma migrate deploy
+docker compose --env-file .env.docker --profile tools run --rm tools npx prisma db seed   # optional demo data
+```
+
+Details are in [docs/DOCKER.md](docs/DOCKER.md).
 
 <details>
 <summary>Environment variables</summary>
@@ -167,9 +176,9 @@ Mocks cannot show what a database enforces, so the tests come in layers.
 
 | Tests | What they cover | Command |
 |---|---|---|
-| Backend unit (895) | Controllers, validators and middleware | `cd backend && npm test` |
+| Backend unit | Controllers, validators and middleware | `cd backend && npm test` |
 | Backend integration | Constraints, race conditions, separation between hospitals, devices and sockets, on a real PostgreSQL | `cd backend && npm run test:int` |
-| Frontend unit (396) | Components, hooks and permissions | `cd frontend && npm test` |
+| Frontend unit | Components, hooks and permissions | `cd frontend && npm test` |
 | Browser, mocked API | Sign in, protected pages and the main flows | `cd frontend && npm run test:e2e` |
 | Browser, real backend | Full journeys for each role | `cd frontend && npm run test:e2e:real` |
 | Load (k6) | Contention, rate limits and exports | [docs/LOAD_TESTS.md](docs/LOAD_TESTS.md) |
@@ -182,7 +191,7 @@ GitHub Actions runs lint, build and tests on pushes and pull requests.
 
 ## Deployment
 
-The frontend runs on Vercel (root `frontend`, build `npm run build`, output `dist`, with `VITE_API_URL` set). The API runs on Render (root `backend`, build `npm install && npx prisma generate && npm run build`, start `npm start`). Migrations are applied with `npx prisma migrate deploy`. The database is on Neon, and a scheduled GitHub Actions job pings the API so the free Render instance stays awake.
+The frontend runs on Vercel (root `frontend`, build `npm run build`, output `dist`, with `VITE_API_URL` set). The API runs on Render (root `backend`, build `npm install && npx prisma generate && npm run build`, start `npm start`). Migrations are applied with `npx prisma migrate deploy`. The database is on Neon, and a scheduled GitHub Actions job pings the API. GitHub delays frequent schedules by hours, so this alone does not keep a free Render instance awake; the first request after a quiet period can take about a minute.
 
 ## What is missing
 

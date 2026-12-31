@@ -1,3 +1,4 @@
+import { broadcastSchema } from '../../src/validators/notification.validator';
 import { idSchema } from '../../src/validators/common.validator';
 import { createAppointmentSchema, updateAppointmentSchema } from '../../src/validators/appointment.validator';
 import { createBedSchema, updateBedSchema } from '../../src/validators/bed.validator';
@@ -71,6 +72,7 @@ describe('vitals', () => {
     expect(recordVitalsSchema.safeParse({ patientId: U1, spO2: 150 }).success).toBe(false);
     expect(recordVitalsSchema.safeParse({ patientId: U1, heartRate: 'abc' }).success).toBe(false);
     expect(recordVitalsSchema.safeParse({ heartRate: 80 }).success).toBe(false);
+    expect(recordVitalsSchema.safeParse({ patientId: U1, notes: 'nothing measured' }).success).toBe(false);
   });
   it('update cannot change patientId', () => {
     expect(updateVitalsSchema.parse({ patientId: U1, heartRate: 70 })).toEqual({ heartRate: 70 });
@@ -209,4 +211,12 @@ describe('native enum fields', () => {
     expect(incidentQuerySchema.safeParse({ status: 'DONE' }).success).toBe(false);
   });
 });
+});
+
+describe('broadcast link stays inside the app', () => {
+  const parse = (link: string) => broadcastSchema.safeParse({ title: 't', message: 'm', link }).success;
+  it.each(['//evil.example', '/\\evil.example', '/\t/evil.example', '/\n/evil.example', 'https://evil.example'])('rejects %j', (link) => {
+    expect(parse(link)).toBe(false);
+  });
+  it.each(['/incidents', '/patients/1?tab=vitals'])('accepts %s', (link) => expect(parse(link)).toBe(true));
 });

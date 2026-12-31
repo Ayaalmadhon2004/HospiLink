@@ -59,7 +59,7 @@ describe('draft editing', () => {
     prismaMock.invoiceLine.create.mockResolvedValue({} as any);
     const res = mockResponse();
     await addLine(as({ params: { id: 'inv1' }, body: { description: 'Consultation', quantity: 3, unitPriceMinor: 4000 } }), res);
-    expect(prismaMock.invoice.updateMany).toHaveBeenCalledWith({ where: { id: 'inv1', hospitalId: 'hosp-1', status: 'DRAFT' }, data: { totalMinor: { increment: 12000 } } });
+    expect(prismaMock.invoice.updateMany).toHaveBeenCalledWith({ where: { id: 'inv1', hospitalId: 'hosp-1', status: 'DRAFT', totalMinor: { lte: 2_147_483_647 - 12000 } }, data: { totalMinor: { increment: 12000 } } });
     expect(prismaMock.invoiceLine.create.mock.calls[0][0].data).toMatchObject({ quantity: 3, unitPriceMinor: 4000, totalMinor: 12000 });
     expect(res.status).toHaveBeenCalledWith(201);
   });

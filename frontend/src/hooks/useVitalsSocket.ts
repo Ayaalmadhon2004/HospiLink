@@ -1,5 +1,5 @@
 // frontend/src/hooks/useVitalsSocket.ts
-import { reconnectAfterServerDisconnect } from '../utils/socketReconnect';
+import { onReconnect, reconnectAfterServerDisconnect } from '../utils/socketReconnect';
 import { useEffect, useState, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 import type { Vitals } from '../types/vitals';
@@ -8,6 +8,8 @@ import { SOCKET_URL } from '../config/env';
 
 export const useVitalsSocket = (patientId: string) => {
   const [latestVital, setLatestVital] = useState<Vitals | null>(null);
+  // Grows on every reconnection: what happened in between has to be read again.
+  const [resyncs, setResyncs] = useState(0);
   const [isConnected, setIsConnected] = useState(false);
   const socketRef = useRef<Socket | null>(null);
 
@@ -20,6 +22,7 @@ export const useVitalsSocket = (patientId: string) => {
       withCredentials: true,
     });
     const stopReconnect = reconnectAfterServerDisconnect(socket);
+    onReconnect(socket, () => setResyncs((count) => count + 1));
 
     socketRef.current = socket;
 
@@ -52,5 +55,5 @@ export const useVitalsSocket = (patientId: string) => {
     };
   }, [patientId]);
 
-  return { latestVital, isConnected };
+  return { latestVital, isConnected, resyncs };
 };

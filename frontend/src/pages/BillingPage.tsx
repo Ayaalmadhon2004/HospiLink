@@ -54,7 +54,7 @@ export const BillingPage = () => {
       ) : invoices.data.items.length === 0 ? (
         <p className="text-sm text-gray-500 py-8 text-center">{t('billing.empty')}</p>
       ) : (
-        <div className="overflow-x-auto bg-white rounded-xl shadow-sm border border-slate-200">
+        <div className="relative overflow-x-auto bg-white rounded-xl shadow-sm border border-slate-200">
           <table className="min-w-full text-sm">
             <thead className="bg-slate-50 text-gray-600"><tr>
               {(['number', 'patient', 'status', 'total', 'paid', 'date'] as const).map((c) => <th key={c} scope="col" className="px-4 py-3 text-start font-medium">{t(`billing.cols.${c}`)}</th>)}
@@ -62,7 +62,7 @@ export const BillingPage = () => {
             <tbody className="divide-y divide-slate-100">
               {invoices.data.items.map((inv) => (
                 <tr key={inv.id}>
-                  <td className="px-4 py-3"><Link className="text-blue-700 underline" to={`/billing/${inv.id}`}>{inv.number ?? t('billing.draft')}</Link></td>
+                  <td className="px-4 py-3"><Link className="inline-block py-1 text-blue-700 underline" to={`/billing/${inv.id}`}>{inv.number ?? t('billing.draft')}</Link></td>
                   <td className="px-4 py-3">{inv.patient.name}</td>
                   <td className="px-4 py-3"><InvoiceStatusBadge status={inv.status} /></td>
                   <td className="px-4 py-3">{formatMoney(inv.totalMinor, inv.currency)}</td>

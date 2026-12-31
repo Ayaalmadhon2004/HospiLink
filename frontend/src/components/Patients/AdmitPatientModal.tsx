@@ -6,6 +6,7 @@ import { AdmitField, ADMIT_INPUT_CLASS } from './admit/AdmitField';
 import { BedPicker } from './admit/BedPicker';
 import { DEPARTMENTS, GENDERS } from './admit/admitState';
 import { useAdmitPatient } from './admit/useAdmitPatient';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface AdmitPatientModalProps {
   isOpen: boolean;
@@ -18,6 +19,7 @@ export const AdmitPatientModal = ({ isOpen, onClose, onAdd }: AdmitPatientModalP
   const { state, setField, clearBed, submit } = useAdmitPatient({ isOpen, onClose, onAdd });
   const firstInputRef = useRef<HTMLInputElement>(null);
   const { formData, submitting, error, errorDetails, success } = state;
+  const dialogRef = useDialogFocus(submitting ? undefined : onClose);
 
   useEffect(() => {
     if (isOpen) firstInputRef.current?.focus();
@@ -33,7 +35,7 @@ export const AdmitPatientModal = ({ isOpen, onClose, onAdd }: AdmitPatientModalP
         if (event.target === event.currentTarget && !submitting) onClose();
       }}
     >
-      <div role="dialog" aria-modal="true" aria-labelledby="admit-modal-title" className="motion-panel bg-white rounded-2xl w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="admit-modal-title" className="motion-panel bg-white rounded-2xl w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-slate-100 sticky top-0 bg-white rounded-t-2xl z-10">
           <h2 id="admit-modal-title" className="text-xl font-bold text-hospital-navy">
             {t('patients.admitModal.title')}
@@ -51,18 +53,18 @@ export const AdmitPatientModal = ({ isOpen, onClose, onAdd }: AdmitPatientModalP
 
         <form onSubmit={submit} className="p-6 space-y-4" noValidate>
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm" role="alert" aria-live="assertive">
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm" role="alert" aria-live="assertive">
               <div className="flex items-center gap-2 mb-1">
                 <AlertCircle size={16} aria-hidden="true" />
                 <span className="font-medium">{error}</span>
               </div>
-              {errorDetails && <p className="text-xs text-red-400 ms-6">{errorDetails}</p>}
+              {errorDetails && <p className="text-xs text-red-700 ms-6">{errorDetails}</p>}
             </div>
           )}
 
           {success && (
             <div
-              className="bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-xl text-sm flex items-center gap-2"
+              className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2"
               role="status"
               aria-live="polite"
             >
@@ -84,6 +86,7 @@ export const AdmitPatientModal = ({ isOpen, onClose, onAdd }: AdmitPatientModalP
               aria-required="true"
               aria-invalid={!!error && !formData.name.trim()}
               name="patient-name"
+              maxLength={100}
               autoComplete="off"
             />
           </AdmitField>
@@ -94,6 +97,7 @@ export const AdmitPatientModal = ({ isOpen, onClose, onAdd }: AdmitPatientModalP
                 id="patient-age"
                 type="number"
                 min="0"
+                step="1"
                 max="150"
                 value={formData.age}
                 onChange={(event) => setField('age', event.target.value)}
@@ -144,6 +148,7 @@ export const AdmitPatientModal = ({ isOpen, onClose, onAdd }: AdmitPatientModalP
               value={formData.diagnosis}
               onChange={(event) => setField('diagnosis', event.target.value)}
               placeholder={t('patients.admitModal.diagnosisPlaceholder')}
+              maxLength={1000}
               className={ADMIT_INPUT_CLASS}
               disabled={submitting}
               aria-required="true"

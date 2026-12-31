@@ -22,7 +22,7 @@ export const TodayScheduleSection = ({ loading, appointments }: TodayScheduleSec
         <h2 id="schedule-heading" className="text-base font-semibold text-gray-900">{t('dashboard.todaysSchedule')}</h2>
         <Link
           to="/appointments"
-          className="text-teal-600 text-sm hover:underline focus:outline-none focus:ring-2 focus:ring-teal-500 rounded px-1"
+          className="text-teal-600 text-sm hover:underline focus:outline-none focus:ring-2 focus:ring-teal-500 rounded px-1 py-0.5"
           aria-label={t('dashboard.viewAllLabel')}
         >
           {t('dashboard.viewAll')}
@@ -40,7 +40,7 @@ export const TodayScheduleSection = ({ loading, appointments }: TodayScheduleSec
                 <p className="text-sm font-medium text-gray-900 truncate">{apt.patient?.name || t('common.unknown')}</p>
                 <p className="text-xs text-gray-500">
                   {enumLabel(t, 'appointmentType', apt.type)} ·{' '}
-                  {t('dashboard.doctorPrefix', { name: apt.doctor?.name || t('common.unknown') })}
+                  {t('dashboard.doctorPrefix', { name: apt.doctor?.name.replace(/^dr\.?\s+/i, '') || t('common.unknown') })}
                   {apt.room && ` · ${apt.room}`}
                 </p>
               </div>

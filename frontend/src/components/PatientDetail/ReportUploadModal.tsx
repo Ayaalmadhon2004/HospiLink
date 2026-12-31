@@ -1,6 +1,8 @@
+import { useEscape } from '../../hooks/useEscape';
 import { useTranslation } from 'react-i18next';
 import type { RefObject } from 'react';
 import { Upload, FileText, X, CheckCircle } from 'lucide-react';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface Props {
   patientName: string;
@@ -18,10 +20,12 @@ export const ReportUploadModal = ({
   patientName, fileInputRef, selectedFile, uploading, uploadError, uploadSuccess, onFileSelect, onUpload, onClose,
 }: Props) => {
   const { t } = useTranslation();
+  const dialogRef = useDialogFocus();
+  useEscape(() => { if (!uploading) onClose(); });
   return (
     <div
-      className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50"
-      role="dialog"
+      className="motion-overlay fixed inset-0 bg-hospital-navy/50 flex items-center justify-center z-50 p-4"
+      ref={dialogRef} role="dialog"
       aria-modal="true"
       aria-labelledby="upload-title"
     >
@@ -75,7 +79,7 @@ export const ReportUploadModal = ({
         {/* Error Message */}
         {uploadError && (
           <div
-            className="bg-red-50 text-red-600 px-4 py-3 rounded-xl mb-4 text-sm"
+            className="bg-red-50 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm"
             role="alert"
             aria-live="assertive"
           >
@@ -86,7 +90,7 @@ export const ReportUploadModal = ({
         {/* Success Message */}
         {uploadSuccess && (
           <div
-            className="bg-green-50 text-green-600 px-4 py-3 rounded-xl mb-4 text-sm flex items-center gap-2"
+            className="bg-green-50 text-green-800 px-4 py-3 rounded-xl mb-4 text-sm flex items-center gap-2"
             role="alert"
             aria-live="polite"
           >

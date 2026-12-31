@@ -94,7 +94,7 @@ describe('reminders.service', () => {
   it('sends a due appointment reminder to the doctor, excluding cancelled', async () => {
     prismaMock.appointment.findMany.mockResolvedValue([appt] as any);
     expect(await sendAppointmentReminders(now)).toBe(1);
-    expect(prismaMock.appointment.findMany.mock.calls[0][0].where.status).toEqual({ not: 'CANCELLED' });
+    expect(prismaMock.appointment.findMany.mock.calls[0][0].where.status).toEqual({ in: ['SCHEDULED', 'CONFIRMED'] });
     expect(prismaMock.notification.createManyAndReturn).toHaveBeenCalledWith({
       data: [expect.objectContaining({ type: 'APPOINTMENT', link: `/appointments?reminder=a1-${appt.scheduledAt.getTime()}` })],
     });

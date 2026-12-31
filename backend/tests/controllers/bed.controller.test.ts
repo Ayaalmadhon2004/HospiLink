@@ -232,6 +232,10 @@ describe('bed.controller', () => {
   });
 
   describe('deleteBed', () => {
+    beforeEach(() => {
+      (prismaMock.$transaction as unknown as jest.Mock).mockImplementation((fn: (tx: unknown) => unknown) => fn(prismaMock));
+    });
+
     it('يحذف السرير ويرجع رسالة نجاح', async () => {
       const req = mockRequest({ params: { id: 'b1' } });
       const res = mockResponse();
@@ -292,12 +296,14 @@ describe('bed.controller', () => {
     });
 
     it('updateBedStatus never writes hospital and 404s for a foreign bed', async () => {
+      (prismaMock.$transaction as unknown as jest.Mock).mockImplementation((fn: (tx: unknown) => unknown) => fn(prismaMock));
       const res = mockResponse();
       prismaMock.bed.findFirst.mockResolvedValue(null);
 
       await updateBedStatus(mockRequest({ params: { id: 'foreign' }, body: { status: 'CLEANING', hospitalId: 'x' } }), res);
 
       expect(res.status).toHaveBeenCalledWith(404);
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'BED_NOT_FOUND' }));
       expect(prismaMock.bed.update).not.toHaveBeenCalled();
     });
 
@@ -328,12 +334,14 @@ describe('bed.controller', () => {
     });
 
     it('deleteBed returns 404 for a bed of another hospital', async () => {
+      (prismaMock.$transaction as unknown as jest.Mock).mockImplementation((fn: (tx: unknown) => unknown) => fn(prismaMock));
       const res = mockResponse();
       prismaMock.bed.findFirst.mockResolvedValue(null);
 
       await deleteBed(mockRequest({ params: { id: 'foreign' } }), res);
 
       expect(res.status).toHaveBeenCalledWith(404);
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'BED_NOT_FOUND' }));
       expect(prismaMock.bed.delete).not.toHaveBeenCalled();
     });
   });

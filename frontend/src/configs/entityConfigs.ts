@@ -157,9 +157,8 @@ export interface StaffFormValues {
   phone: string;
   role: string;
   department: string;
-  status: 'ACTIVE' | 'ON_LEAVE' | 'INACTIVE';
-  shiftStart: string;
-  shiftEnd: string;
+  // Staff only store active / inactive; shifts are separate records, not part of this form.
+  status: 'ACTIVE' | 'INACTIVE';
   /** Create mode only: also creates a login with this system role and emails a set-password link. */
   loginRole?: string;
 }
@@ -185,7 +184,6 @@ const STAFF_LOGIN_ROLE_OPTIONS = [
 
 const STAFF_STATUS_OPTIONS = [
   { label: 'staff.status.ACTIVE', value: 'ACTIVE' },
-  { label: 'staff.status.ON_LEAVE', value: 'ON_LEAVE' },
   { label: 'staff.status.INACTIVE', value: 'INACTIVE' },
 ];
 
@@ -196,8 +194,6 @@ export const staffFields: FieldConfig<StaffFormValues>[] = [
   { name: 'role', label: 'forms.staff.role', type: 'select', required: true, options: STAFF_ROLE_OPTIONS },
   { name: 'department', label: 'forms.staff.department', type: 'select', required: true, options: DEPARTMENT_OPTIONS },
   { name: 'status', label: 'forms.staff.status', type: 'select', required: true, options: STAFF_STATUS_OPTIONS },
-  { name: 'shiftStart', label: 'forms.staff.shiftStart', type: 'time', colSpan: 1 },
-  { name: 'shiftEnd', label: 'forms.staff.shiftEnd', type: 'time', colSpan: 1 },
   {
     name: 'loginRole',
     label: 'forms.staff.loginRole',
@@ -215,9 +211,7 @@ export const staffValidationSchema = z.object({
   phone: z.string().optional(),
   role: requiredString('Role'),
   department: requiredString('Department'),
-  status: z.enum(['ACTIVE', 'ON_LEAVE', 'INACTIVE']),
-  shiftStart: z.string().optional(),
-  shiftEnd: z.string().optional(),
+  status: z.enum(['ACTIVE', 'INACTIVE']),
   loginRole: z.enum(['ADMIN', 'DOCTOR', 'NURSE', 'DISPATCHER']).optional().or(z.literal('')),
 });
 
@@ -264,6 +258,24 @@ export const incidentValidationSchema = z.object({
   reportedBy: requiredString('Reported by'),
   description: requiredString('Description'),
 });
+
+// ─── DISPATCH CALL CONFIG ──────────────────────────────────────────
+export interface DispatchCallFormValues {
+  type: string;
+  location: string;
+  priority: string;
+  notes?: string;
+}
+
+export const dispatchCallFields: FieldConfig<DispatchCallFormValues>[] = [
+  { name: 'type', label: 'forms.dispatchCall.type', type: 'text', required: true, colSpan: 2, placeholder: 'forms.dispatchCall.typePlaceholder' },
+  { name: 'location', label: 'forms.dispatchCall.location', type: 'text', required: true, colSpan: 2, placeholder: 'forms.dispatchCall.locationPlaceholder' },
+  {
+    name: 'priority', label: 'forms.dispatchCall.priority', type: 'select', required: true, colSpan: 2,
+    options: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].map((v) => ({ label: `enums.priority.${v}`, value: v })),
+  },
+  { name: 'notes', label: 'forms.dispatchCall.notes', type: 'textarea', rows: 3, colSpan: 2 },
+];
 
 // ─── WARD CONFIG ───────────────────────────────────────────────────
 export interface WardFormValues {

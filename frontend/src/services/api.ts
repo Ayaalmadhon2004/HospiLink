@@ -5,6 +5,9 @@ import { toApiError } from './normalizeApiError';
 import { API_URL } from '../config/env';
 import { notifySessionExpired } from './sessionExpiry';
 
+// 401 answers that are about what was just typed, not about the signed-in session.
+const CREDENTIAL_CODES = new Set(['INVALID_CREDENTIALS', 'INVALID_2FA_CODE', 'CHALLENGE_EXPIRED']);
+
 // ============================================
 // CORE AXIOS INSTANCE
 // ============================================
@@ -39,7 +42,7 @@ api.interceptors.response.use(
   (error: unknown) => {
     const apiError = toApiError(error);
     // An expired/invalid session surfaces as 401 on any request: let the auth layer sign the user out once.
-    if (apiError.status === 401) notifySessionExpired();
+    if (apiError.status === 401 && !CREDENTIAL_CODES.has(apiError.code ?? '')) notifySessionExpired();
     return Promise.reject(apiError);
   },
 );

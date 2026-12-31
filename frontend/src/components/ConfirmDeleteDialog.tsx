@@ -1,6 +1,7 @@
 
 import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface ConfirmDeleteDialogProps {
   isOpen: boolean;
@@ -22,11 +23,12 @@ export const ConfirmDeleteDialog = ({
   isLoading = false,
 }: ConfirmDeleteDialogProps) => {
   const { t } = useTranslation();
+  const dialogRef = useDialogFocus(isLoading ? undefined : onCancel);
   if (!isOpen) return null;
 
   return (
     <div className="motion-overlay fixed inset-0 bg-hospital-navy/40 flex items-center justify-center z-50 p-4">
-      <div 
+      <div ref={dialogRef} 
         className="motion-panel bg-white rounded-2xl shadow-2xl border border-gray-100 p-6 w-full max-w-sm"
         role="alertdialog"
         aria-modal="true"
@@ -63,7 +65,7 @@ export const ConfirmDeleteDialog = ({
           <button
             onClick={onConfirm}
             disabled={isLoading}
-            className="px-4 py-2 text-sm font-medium text-white bg-rose-500 hover:bg-rose-600 rounded-xl transition shadow-sm disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition shadow-sm disabled:opacity-50 flex items-center gap-2"
           >
             {isLoading && (
               <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

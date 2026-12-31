@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import i18n from '../i18n';
-import { apiGet } from '../services/api';
+import { fetchCurrentUser } from './fetchCurrentUser';
 import { setSessionExpiredHandler } from '../services/sessionExpiry';
 import { AuthContext, type AuthUser } from './authContext';
 
@@ -25,13 +25,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     // الجلسة بتعتمد على كوكي httpOnly — بنسأل السيرفر مين المستخدم
-    apiGet<{ user?: AuthUser; data?: { user?: AuthUser } }>('/auth/me')
-      .then((res) => {
-        userRef.current = res.data?.user || res.user || null;
-        setUser(userRef.current);
-      })
-      .catch(() => {
-        setUser(null);
+    void fetchCurrentUser()
+      .then((current) => {
+        userRef.current = current;
+        setUser(current);
       })
       .finally(() => setLoading(false));
   }, []);

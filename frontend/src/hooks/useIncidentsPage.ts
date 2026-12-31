@@ -2,6 +2,8 @@ import { logger } from '../utils/logger';
 import { useState, useEffect, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { getErrorMessage } from '../types/api';
 import { getIncidents, deleteIncident, updateIncidentStatus } from '../services/incidentsService';
 import { useIncidentsSocket } from './useIncidentsSocket';
 import { useNow } from './useNow';
@@ -22,7 +24,7 @@ export const useIncidentsPage = () => {
   const now = useNow(RELATIVE_TIME_TICK_MS);
 
   // Shared CRUD hooks
-  const { confirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } =
+  const { confirmDelete, setConfirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting } =
     useOptimisticDelete<Incident>({
       queryKey: ['incidents'],
       deleteFn: (id: string) => deleteIncident(id),
@@ -33,7 +35,7 @@ export const useIncidentsPage = () => {
   const { isModalOpen, editingItem, handleAdd, handleEdit, handleModalSuccess } =
     useCrudModal<Incident>();
 
-  const latestUpdate = useIncidentsSocket();
+  const { latestUpdate, resyncs } = useIncidentsSocket();
 
   const { data: incidents = [], isPending: loading } = useQuery({
     queryKey: INCIDENTS_KEY,
@@ -46,8 +48,8 @@ export const useIncidentsPage = () => {
 
   // A socket update (created / changed / resolved elsewhere) refetches the list.
   useEffect(() => {
-    if (latestUpdate) void refreshIncidents();
-  }, [latestUpdate, refreshIncidents]);
+    if (latestUpdate || resyncs) void refreshIncidents();
+  }, [latestUpdate, resyncs, refreshIncidents]);
 
   const handleModalSuccessWithRefresh = () => {
     handleModalSuccess();
@@ -63,9 +65,10 @@ export const useIncidentsPage = () => {
     setUpdatingStatus(id);
     try {
       await updateIncidentStatus(id, newStatus, progress);
-      void refreshIncidents();
+      await refreshIncidents();
     } catch (err) {
       logger.error('Failed to update status:', err);
+      toast.error(getErrorMessage(err, '') || t('incidents.updateFailed'));
     } finally {
       setUpdatingStatus(null);
     }
@@ -91,7 +94,7 @@ export const useIncidentsPage = () => {
 
   return {
     incidents, loading, filteredIncidents, searchQuery, setSearchQuery, filterSeverity, setFilterSeverity,
-    updatingStatus, handleStatusChange, timeAgo, confirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting,
+    updatingStatus, handleStatusChange, timeAgo, confirmDelete, setConfirmDelete, handleDeleteClick, handleConfirmDelete, isDeleting,
     isModalOpen, editingItem, handleAdd, handleEdit, handleModalSuccess, handleModalSuccessWithRefresh,
   };
 };

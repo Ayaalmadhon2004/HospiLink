@@ -24,7 +24,8 @@ const Dashboard = () => {
   const now = new Date();
   const greeting = t(getGreetingKey(now));
   const firstName = user?.name?.replace(/^dr\.?\s+/i, '').split(' ')[0] ?? '';
-  const count = (value: number): string => (loading ? '...' : String(value));
+  // A failed load is unknown, not zero.
+  const count = (value: number): string => (loading ? '...' : data.error && data.totalBeds === 0 ? '—' : String(value));
 
   return (
     <div className="space-y-6">
@@ -38,11 +39,11 @@ const Dashboard = () => {
       {data.error && <ErrorBanner message={t(data.error)} onRetry={() => void data.refetch()} />}
 
       {/* Bed occupancy leads, the rest support it */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr] gap-px bg-line border border-line rounded-lg overflow-hidden" aria-label={t('dashboard.keyStats')}>
-        <BedOccupancyCard loading={loading} percent={data.bedOccupancy} occupied={data.occupiedBeds} total={data.totalBeds} />
+      <section className={`grid grid-cols-1 ${data.clinical ? 'sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]' : ''} gap-px bg-line border border-line rounded-lg overflow-hidden`} aria-label={t('dashboard.keyStats')}>
+        <BedOccupancyCard loading={loading} unknown={Boolean(data.error) && data.totalBeds === 0} percent={data.bedOccupancy} occupied={data.occupiedBeds} total={data.totalBeds} />
         {data.clinical && (
           <>
-            <StatCard title={t('dashboard.patients')} value={count(data.patients.length)} hint={t('dashboard.patientsHint')} />
+            <StatCard title={t('dashboard.patients')} value={count(data.patientCount)} hint={t('dashboard.patientsHint')} />
             <StatCard title={t('dashboard.appointments')} value={count(data.todaySchedule.length)} hint={t('dashboard.appointmentsHint')} />
             <StatCard title={t('dashboard.staff')} value={count(data.staffCount)} hint={t('dashboard.staffHint')} />
           </>

@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
+import { isPhysician } from '../utils/staffRoles';
+import { fromZonedInput, toZonedInput } from '../utils/datetime';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { createAppointment, updateAppointment } from '../services/appointmentsService';
 import type { Appointment } from '../services/appointmentsService';
 import { apiGet } from '../services/api';
-import { extractList, getResponseData } from '../types/api';
+import { extractList, getErrorMessage } from '../types/api';
 
 export interface AppointmentPatient {
   id: string;
@@ -39,11 +41,10 @@ interface CreateAppointmentData {
   patientId?: string;
 }
 
-const SLOT_LENGTH = 16; // "YYYY-MM-DDTHH:mm", the value format of <input type="datetime-local">
 const DEFAULT_LEAD_MINUTES = 30;
 
 /** A new appointment starts half an hour from now unless the user picks another time. */
-const defaultSlot = (): string => new Date(Date.now() + DEFAULT_LEAD_MINUTES * 60_000).toISOString().slice(0, SLOT_LENGTH);
+const defaultSlot = (): string => toZonedInput(new Date(Date.now() + DEFAULT_LEAD_MINUTES * 60_000));
 
 /** State, lookups and submit handler of the new/edit appointment form. */
 export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: AppointmentFormOptions) => {
@@ -60,7 +61,7 @@ export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: A
 
   const [doctorId, setDoctorId] = useState(editingAppointment?.doctorId ?? '');
   const [scheduledAt, setScheduledAt] = useState(() =>
-    editingAppointment?.scheduledAt ? new Date(editingAppointment.scheduledAt).toISOString().slice(0, SLOT_LENGTH) : defaultSlot(),
+    editingAppointment?.scheduledAt ? toZonedInput(new Date(editingAppointment.scheduledAt)) : defaultSlot(),
   );
   const [type, setType] = useState(editingAppointment?.type || 'CONSULTATION');
   const [department, setDepartment] = useState(editingAppointment?.department || 'General');
@@ -100,8 +101,8 @@ export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: A
   useEffect(() => {
     const fetchDoctors = async () => {
       try {
-        const res = await apiGet('/staff', { role: 'DOCTOR', limit: '50' });
-        setDoctors(extractList<AppointmentDoctor>(res));
+        const res = await apiGet('/staff', { limit: '200' });
+        setDoctors(extractList<AppointmentDoctor>(res).filter((doctor) => isPhysician(doctor.role)));
       } catch {
         // Doctor list stays empty on failure
       }
@@ -154,7 +155,7 @@ export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: A
 
       const data: CreateAppointmentData = {
         doctorId,
-        scheduledAt: new Date(scheduledAt).toISOString(),
+        scheduledAt: fromZonedInput(scheduledAt),
         type,
         department,
         room: room || undefined,
@@ -177,7 +178,7 @@ export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: A
       onSuccess();
       onClose();
     } catch (err: unknown) {
-      toast.error(getResponseData(err)?.message || t('appointments.modal.saveFailed'));
+      toast.error(getErrorMessage(err, t('appointments.modal.saveFailed')));
     } finally {
       setLoading(false);
     }

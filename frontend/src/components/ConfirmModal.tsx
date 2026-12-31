@@ -1,8 +1,9 @@
 // components/ConfirmModal.tsx
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, Loader2, AlertTriangle } from 'lucide-react';
 import type { ConfirmModalProps } from './Form/types';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 export const ConfirmModal = ({
   isOpen,
@@ -17,6 +18,8 @@ export const ConfirmModal = ({
 }: ConfirmModalProps) => {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
+  const titleId = useId();
+  const dialogRef = useDialogFocus(confirming ? undefined : onClose);
 
   if (!isOpen) return null;
 
@@ -46,7 +49,7 @@ export const ConfirmModal = ({
         if (e.target === e.currentTarget && !confirming) onClose();
       }}
     >
-      <div role="dialog" aria-modal="true" className="motion-panel bg-white rounded-2xl w-full max-w-md shadow-xl p-6">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="motion-panel bg-white rounded-2xl w-full max-w-md shadow-xl p-6">
         <div className="flex items-start gap-4">
           <div className={`p-3 rounded-xl ${tone === 'danger' ? 'bg-red-50' : 'bg-slate-50'}`}>
             <AlertTriangle
@@ -55,7 +58,7 @@ export const ConfirmModal = ({
             />
           </div>
           <div className="flex-1">
-            <h3 className="text-lg font-bold text-hospital-navy">{title}</h3>
+            <h3 id={titleId} className="text-lg font-bold text-hospital-navy">{title}</h3>
             <div className="text-sm text-clinic-text/70 mt-1">{message}</div>
           </div>
           <button

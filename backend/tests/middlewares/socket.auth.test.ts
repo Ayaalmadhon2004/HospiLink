@@ -1,7 +1,7 @@
 import { prismaMock } from '../mocks/prisma';
 import jwt from 'jsonwebtoken';
 import { JWT_SECRET } from '../../src/config/jwt';
-import { socketAuth, extractSocketToken, hasRole, joinUserRoom } from '../../src/middlewares/socket.auth';
+import { socketAuth, extractSocketToken, hasRole, joinUserRoom, expireWithToken } from '../../src/middlewares/socket.auth';
 import { attachDispatchEvents } from '../../src/middlewares/dispatch.socket';
 
 const makeSocket = (handshake: any = {}, data: any = {}) =>
@@ -145,6 +145,8 @@ describe('dispatch socket handlers', () => {
   it('broadcasts the new position to the dispatch room and the unit room (tracking), not to other hospitals', async () => {
     const { handlers, rooms, emitted } = setup('DISPATCHER');
     prismaMock.dispatchUnit.updateMany.mockResolvedValue({ count: 1 } as any);
+    (prismaMock.$transaction as unknown as jest.Mock).mockImplementation((fn: (tx: unknown) => unknown) => fn(prismaMock));
+    prismaMock.dispatchUnit.findUniqueOrThrow.mockResolvedValue({ id: 'u1', currentCallId: null } as any);
 
     await handlers['unit-location-update']({ unitId: 'u1', lat: 31.9, lng: 35.9, status: 'EN_ROUTE' });
 
@@ -163,6 +165,8 @@ describe('dispatch socket handlers', () => {
 
   it('a location ping can never free a unit: AVAILABLE / OFF_DUTY / unknown statuses are ignored', async () => {
     const { handlers } = setup('DISPATCHER');
+    (prismaMock.$transaction as unknown as jest.Mock).mockImplementation((fn: (tx: unknown) => unknown) => fn(prismaMock));
+    prismaMock.dispatchUnit.findUniqueOrThrow.mockResolvedValue({ id: 'u1', currentCallId: null } as any);
     prismaMock.dispatchUnit.updateMany.mockResolvedValue({ count: 1 } as any);
     for (const status of ['AVAILABLE', 'OFF_DUTY', 'HACKED', 5]) {
       await handlers['unit-location-update']({ unitId: 'u1', lat: 1, lng: 2, status });
@@ -220,5 +224,28 @@ describe('joinClinicalRoom', () => {
     const s = sockWith('DISPATCHER');
     expect(joinClinicalRoom(s)).toBe(false);
     expect(s.join).not.toHaveBeenCalled();
+  });
+});
+
+describe('expireWithToken', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('disconnects the socket when its token expires', () => {
+    jest.useFakeTimers();
+    const socket = { data: { expiresAt: Date.now() + 5000 }, on: jest.fn(), disconnect: jest.fn() } as any;
+    expireWithToken(socket);
+    jest.advanceTimersByTime(4999);
+    expect(socket.disconnect).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    expect(socket.disconnect).toHaveBeenCalledWith(true);
+  });
+
+  it('clears the timer when the client leaves first', () => {
+    jest.useFakeTimers();
+    const socket = { data: { expiresAt: Date.now() + 5000 }, on: jest.fn(), disconnect: jest.fn() } as any;
+    expireWithToken(socket);
+    socket.on.mock.calls[0][1]();
+    jest.advanceTimersByTime(10_000);
+    expect(socket.disconnect).not.toHaveBeenCalled();
   });
 });

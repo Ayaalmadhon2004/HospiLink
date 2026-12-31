@@ -29,6 +29,7 @@ export const WardModal = ({ isOpen, ward, onClose, onSuccess }: WardModalProps) 
       isOpen={isOpen}
       onClose={onClose}
       title={ward ? t('wards.modalEdit') : t('wards.modalAdd')}
+      titleIsComplete
       subtitle={ward ? t('wards.modalEditSubtitle') : t('wards.modalAddSubtitle')}
       fields={wardFields}
       initialValues={ward ? { name: ward.name, floor: ward.floor === null ? undefined : String(ward.floor) } : undefined}
