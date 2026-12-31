@@ -20,6 +20,7 @@ export const EditPatientPage = () => {
   const navigate = useNavigate();
   const { can } = useAuthPermissions();
   const [doctors, setDoctors] = useState<ReadonlyArray<{ id: string; name: string }>>([]);
+  const [assignedDoctor, setAssignedDoctor] = useState<{ id: string; name: string } | null>(null);
   const [savedStatus, setSavedStatus] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -48,8 +49,10 @@ export const EditPatientPage = () => {
           department: p.department || 'General',
           diagnosis: p.diagnosis || '',
           status: p.status || 'STABLE',
-          doctorId: p.doctor?.id ?? '',
+          // `doctorId` is always sent; an API without the `doctor` relation must not make saving remove the physician.
+          doctorId: p.doctorId ?? '',
         });
+        setAssignedDoctor(p.doctor ?? null);
         setSavedStatus(p.status);
       } catch (err: unknown) {
         setError(getErrorMessage(err, t('patientDetail.loadError')));
@@ -66,6 +69,13 @@ export const EditPatientPage = () => {
       .then((res) => setDoctors((res.data ?? []).filter((s) => isPhysician(s.role))))
       .catch(() => setDoctors([]));
   }, []);
+
+  // The assigned person is always listed, also when they are not in the loaded list (e.g. it failed to load).
+  const { doctorId } = formData;
+  const doctorOptions =
+    doctorId && !doctors.some((doctor) => doctor.id === doctorId)
+      ? [{ id: doctorId, name: assignedDoctor?.name ?? t('common.unknown') }, ...doctors]
+      : doctors;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -231,7 +241,7 @@ export const EditPatientPage = () => {
                 className="w-full border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-medical-teal outline-none"
               >
                 <option value="">{t('patientDetail.notAssigned')}</option>
-                {doctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.name}</option>)}
+                {doctorOptions.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.name}</option>)}
               </select>
             </div>
 
