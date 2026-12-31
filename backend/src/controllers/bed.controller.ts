@@ -134,7 +134,7 @@ export const updateBedStatus = async (req: Request, res: Response) => {
         where: { id, hospitalId },
         select: { id: true, patient: { select: { id: true } } },
       });
-      if (!existing) throw new BedRuleError(404, 'Bed not found');
+      if (!existing) throw new BedRuleError(404, 'Bed not found', 'BED_NOT_FOUND');
       if (patientId === undefined && status === 'OCCUPIED' && !existing.patient) {
         throw new BedRuleError(400, 'Assign a patient to mark the bed as occupied');
       }
@@ -149,7 +149,7 @@ export const updateBedStatus = async (req: Request, res: Response) => {
       if (assigning) {
         if (existing.patient?.id !== patientId) {
           const patient = await tx.patient.findFirst({ where: { id: patientId, hospitalId, deletedAt: null }, select: { id: true, bedId: true, status: true } });
-          if (!patient) throw new BedRuleError(404, 'Patient not found');
+          if (!patient) throw new BedRuleError(404, 'Patient not found', 'PATIENT_NOT_FOUND');
           if (patient.status === 'DISCHARGED') throw new BedRuleError(400, 'A discharged patient cannot be assigned a bed');
           if (existing.patient) throw new BedRuleError(409, 'The bed is already occupied by another patient');
           await claimBed(tx, id, hospitalId); // atomic: only a free AVAILABLE bed
@@ -169,7 +169,7 @@ export const updateBedStatus = async (req: Request, res: Response) => {
     res.status(200).json({ success: true, data: bed });
   } catch (error: unknown) {
     if (error instanceof BedRuleError) {
-      return res.status(error.status).json({ success: false, message: error.message });
+      return res.status(error.status).json({ success: false, code: error.code, message: error.message });
     }
     if (isUniqueViolation(error)) {
       return res.status(409).json({ success: false, message: 'A bed with this number already exists in the ward' });
@@ -191,14 +191,14 @@ export const deleteBed = async (req: Request, res: Response) => {
         where: { id, hospitalId },
         select: { id: true, patient: { select: { id: true } } },
       });
-      if (!existing) throw new BedRuleError(404, 'Bed not found');
+      if (!existing) throw new BedRuleError(404, 'Bed not found', 'BED_NOT_FOUND');
       if (existing.patient) throw new BedRuleError(409, 'The bed has a patient: move or discharge the patient first');
       await tx.bed.delete({ where: { id } });
     }, BED_TX_OPTIONS);
     res.status(200).json({ success: true, message: 'Bed deleted' });
   } catch (error: unknown) {
     if (error instanceof BedRuleError) {
-      return res.status(error.status).json({ success: false, message: error.message });
+      return res.status(error.status).json({ success: false, code: error.code, message: error.message });
     }
     logger.error({ err: error }, 'Delete bed error:');
     res.status(500).json({ success: false, message: 'Internal server error' });

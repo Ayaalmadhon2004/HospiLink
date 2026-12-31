@@ -303,6 +303,7 @@ describe('bed.controller', () => {
       await updateBedStatus(mockRequest({ params: { id: 'foreign' }, body: { status: 'CLEANING', hospitalId: 'x' } }), res);
 
       expect(res.status).toHaveBeenCalledWith(404);
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'BED_NOT_FOUND' }));
       expect(prismaMock.bed.update).not.toHaveBeenCalled();
     });
 
@@ -340,6 +341,7 @@ describe('bed.controller', () => {
       await deleteBed(mockRequest({ params: { id: 'foreign' } }), res);
 
       expect(res.status).toHaveBeenCalledWith(404);
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'BED_NOT_FOUND' }));
       expect(prismaMock.bed.delete).not.toHaveBeenCalled();
     });
   });
