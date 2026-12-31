@@ -4,7 +4,7 @@ import prisma from '../config/db';
 import logger from '../config/logger';
 import { hospitalIdOf } from '../utils/tenant';
 import { pageParams, pageInfo } from '../utils/pagination';
-import { BedRuleError, claimBed, lockBeds, releaseBed } from '../services/bedAssignment';
+import { BED_TX_OPTIONS, BedRuleError, claimBed, lockBeds, releaseBed } from '../services/bedAssignment';
 import type { Prisma } from '@prisma/client';
 
 const isUniqueViolation = (error: unknown): boolean => (error as { code?: unknown })?.code === 'P2002';
@@ -165,7 +165,7 @@ export const updateBedStatus = async (req: Request, res: Response) => {
       }
 
       return tx.bed.update({ where: { id }, data, include: BED_INCLUDE });
-    });
+    }, BED_TX_OPTIONS);
     res.status(200).json({ success: true, data: bed });
   } catch (error: unknown) {
     if (error instanceof BedRuleError) {
@@ -194,7 +194,7 @@ export const deleteBed = async (req: Request, res: Response) => {
       if (!existing) throw new BedRuleError(404, 'Bed not found');
       if (existing.patient) throw new BedRuleError(409, 'The bed has a patient: move or discharge the patient first');
       await tx.bed.delete({ where: { id } });
-    });
+    }, BED_TX_OPTIONS);
     res.status(200).json({ success: true, message: 'Bed deleted' });
   } catch (error: unknown) {
     if (error instanceof BedRuleError) {

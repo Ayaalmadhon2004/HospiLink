@@ -1,7 +1,7 @@
 // backend/src/services/patientAdmission.ts
 // Admit / update / discharge / delete transactions for patients (extracted from patient.controller).
 import prisma from '../config/db';
-import { claimBed, lockBeds, releaseBed, type Tx } from './bedAssignment';
+import { BED_TX_OPTIONS, claimBed, lockBeds, releaseBed, type Tx } from './bedAssignment';
 import type { AppointmentStatus, PatientStatus, Prisma } from '@prisma/client';
 
 const PATIENT_CODE_BASE = 2040;
@@ -83,7 +83,7 @@ export const admitPatientTx = async (input: AdmitInput, hospitalId: string) => {
         if (doctorId) patientData.doctorId = doctorId;
 
         return tx.patient.create({ data: patientData });
-      });
+      }, BED_TX_OPTIONS);
     } catch (error) {
       // Concurrent admits can pick the same number; the unique index rejects one, so retry with the next.
       if (isPatientCodeConflict(error) && attempt < MAX_CODE_ATTEMPTS - 1) continue;
@@ -158,7 +158,7 @@ export const updatePatientRecord = async (
 
     const patient = await applyPatientUpdate(tx, id, hospitalId, fields, existing.bedId, targetBedId, dischargeDate);
     return { kind: 'ok', patient };
-  });
+  }, BED_TX_OPTIONS);
 
 // Appointments that have not happened yet cannot take place for a deleted patient (and would block the doctor's slot).
 const UPCOMING_STATUSES: AppointmentStatus[] = ['SCHEDULED', 'CONFIRMED'];
@@ -177,7 +177,7 @@ export const softDeletePatient = async (id: string, hospitalId: string): Promise
     });
     await tx.patient.update({ where: { id }, data: { deletedAt: new Date(), bedId: null } });
     return true;
-  });
+  }, BED_TX_OPTIONS);
 
 /** Returns null when the patient does not exist in the hospital. */
 export const dischargePatientRecord = async (id: string, hospitalId: string) =>
@@ -196,4 +196,4 @@ export const dischargePatientRecord = async (id: string, hospitalId: string) =>
       where: { id },
       data: { status: 'DISCHARGED', dischargeDate: new Date(), bedId: null },
     });
-  });
+  }, BED_TX_OPTIONS);
