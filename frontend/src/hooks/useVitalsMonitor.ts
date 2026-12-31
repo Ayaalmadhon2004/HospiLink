@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiGetAll } from '../services/paginate';
-import type { Patient } from '../types/patient';
+import { getInpatients } from '../services/patientService';
 import { getCriticalAlerts, getVitals, recordVitals } from '../services/vitalsService';
 import { useVitalsSocket } from './useVitalsSocket';
 import type { Vitals } from '../types/vitals';
@@ -24,8 +23,7 @@ export const useVitalsMonitor = (patientId: string) => {
 
   const patients = useQuery({
     queryKey: ['vitals', 'patients'],
-    // Every patient still in the hospital, not just the first page of the list.
-    queryFn: async () => ((await apiGetAll<Patient>('/patients')).data ?? []).filter((p) => p.status !== 'DISCHARGED'),
+    queryFn: getInpatients,
     refetchInterval: POLLING_INTERVAL,
   });
 
