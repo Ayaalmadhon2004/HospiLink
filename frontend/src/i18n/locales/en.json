@@ -395,6 +395,17 @@
       "unitPricePlaceholder": "e.g. 2.50",
       "reorderLevel": "Reorder level",
       "reorderHint": "Stock at or below this is flagged as low"
+    },
+    "shift": {
+      "staff": "Staff member",
+      "type": "Shift type",
+      "department": "Department",
+      "start": "Starts",
+      "end": "Ends",
+      "notes": "Notes",
+      "zoneHint": "Hospital time ({{zone}})",
+      "endHint": "A night shift ends on the next day",
+      "endBeforeStart": "The shift must end after it starts."
     }
   },
   "patients": {
@@ -793,6 +804,22 @@
       "NURSE": "Nurse",
       "DISPATCHER": "Dispatcher",
       "ADMIN": "Administrator"
+    },
+    "rota": {
+      "title": "Shifts",
+      "subtitle": "Times are hospital time ({{zone}})",
+      "day": "Day",
+      "add": "Add shift",
+      "addTitle": "Add shift",
+      "editTitle": "Edit shift",
+      "save": "Save changes",
+      "empty": "No shifts on this day",
+      "loadError": "Could not load the shifts.",
+      "itemName": "Shift",
+      "itemType": "shift",
+      "edit": "Edit shift of {{name}}",
+      "delete": "Delete shift of {{name}}",
+      "deleteName": "the shift of {{name}}"
     }
   },
   "dispatch": {
