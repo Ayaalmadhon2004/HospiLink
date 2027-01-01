@@ -393,11 +393,33 @@ describe('appointments.controller', () => {
       await deleteAppointment(req, res);
 
       expect(prismaMock.appointment.update).toHaveBeenCalledWith({
-        where: { id: 'apt-1' },
+        where: { id: 'apt-1', status: { not: 'COMPLETED' } },
         data: { status: 'CANCELLED' },
       });
       expect(mockRoomEmit).toHaveBeenCalledWith('h-hosp-1:clinical-staff', 'appointment-cancelled', { id: 'apt-1' });
       expect(res.status).toHaveBeenCalledWith(200);
+    });
+
+    it.each(['delete', 'update'])('refuses to cancel a completed appointment (%s)', async (way) => {
+      prismaMock.appointment.findFirst.mockResolvedValue({ id: 'apt-1', status: 'COMPLETED', doctorId: 'doc-1' } as any);
+      const res = mockResponse();
+
+      if (way === 'delete') await deleteAppointment(mockRequest({ params: { id: 'apt-1' } }), res);
+      else await updateAppointment(mockRequest({ params: { id: 'apt-1' }, body: { status: 'CANCELLED' } }), res);
+
+      expect(res.status).toHaveBeenCalledWith(409);
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'APPOINTMENT_COMPLETED' }));
+      expect(prismaMock.appointment.update).not.toHaveBeenCalled();
+    });
+
+    it('answers 409 when it was completed between the read and the write', async () => {
+      prismaMock.appointment.findFirst.mockResolvedValue({ id: 'apt-1', status: 'SCHEDULED' } as any);
+      prismaMock.appointment.update.mockRejectedValue({ code: 'P2025' });
+      const res = mockResponse();
+
+      await deleteAppointment(mockRequest({ params: { id: 'apt-1' } }), res);
+
+      expect(res.status).toHaveBeenCalledWith(409);
     });
   });
 });

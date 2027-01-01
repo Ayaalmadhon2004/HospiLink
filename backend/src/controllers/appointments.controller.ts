@@ -11,6 +11,10 @@ import { findDoctorConflict, isOverlapViolation } from '../services/appointmentC
 
 const CONFLICT_MESSAGE = 'Doctor has a conflicting appointment at this time';
 const DEFAULT_DURATION = 30;
+const COMPLETED_MESSAGE = 'A completed appointment cannot be cancelled';
+const completed = (res: Response) => res.status(409).json({ success: false, code: 'APPOINTMENT_COMPLETED', message: COMPLETED_MESSAGE });
+// The update matched no row: the appointment was completed (or removed) after it was read.
+const isRecordGone = (error: unknown): boolean => (error as { code?: unknown })?.code === 'P2025';
 const INACTIVE_MESSAGE = 'This staff member is inactive and cannot be booked';
 // One day of one hospital; a ceiling against runaway data, not a page size.
 const MAX_DAY_SCHEDULE = 500;
@@ -219,6 +223,9 @@ export const updateAppointment = async (req: Request, res: Response) => {
     if (!existing) {
       return res.status(404).json({ success: false, code: 'APPOINTMENT_NOT_FOUND', message: 'Appointment not found' });
     }
+    // A visit that happened stays on record: it cannot be turned into a cancellation.
+    const cancelling = updateData.status === 'CANCELLED';
+    if (cancelling && existing.status === 'COMPLETED') return completed(res);
     if (updateData.patientId && !(await prisma.patient.findFirst({ where: { id: updateData.patientId, hospitalId, deletedAt: null }, select: { id: true } }))) {
       return res.status(404).json({ success: false, code: 'PATIENT_NOT_FOUND', message: 'Patient not found' });
     }
@@ -258,7 +265,7 @@ export const updateAppointment = async (req: Request, res: Response) => {
     }
 
     const appointment = await prisma.appointment.update({
-      where: { id },
+      where: cancelling ? { id, status: { not: 'COMPLETED' } } : { id },
       data: updateData,
       include: {
         patient: { select: { id: true, name: true } },
@@ -276,6 +283,7 @@ export const updateAppointment = async (req: Request, res: Response) => {
     res.status(200).json({ success: true, data: appointment });
   } catch (error: unknown) {
     if (isOverlapViolation(error)) return res.status(409).json({ success: false, message: CONFLICT_MESSAGE });
+    if (isRecordGone(error) && req.body?.status === 'CANCELLED') return completed(res);
     handleError(res, error, 'Failed to update appointment');
   }
 };
@@ -287,14 +295,15 @@ export const deleteAppointment = async (req: Request, res: Response) => {
 
     const existing = await prisma.appointment.findFirst({
       where: { id, patient: { hospitalId: hospitalIdOf(req), deletedAt: null } },
-      select: { id: true },
+      select: { id: true, status: true },
     });
     if (!existing) {
       return res.status(404).json({ success: false, code: 'APPOINTMENT_NOT_FOUND', message: 'Appointment not found' });
     }
+    if (existing.status === 'COMPLETED') return completed(res);
 
     const appointment = await prisma.appointment.update({
-      where: { id },
+      where: { id, status: { not: 'COMPLETED' } },
       data: { status: 'CANCELLED' },
     });
 
@@ -304,6 +313,7 @@ export const deleteAppointment = async (req: Request, res: Response) => {
 
     res.status(200).json({ success: true, message: 'Appointment cancelled', data: appointment });
   } catch (error: unknown) {
+    if (isRecordGone(error)) return completed(res);
     handleError(res, error, 'Failed to cancel appointment');
   }
 };
