@@ -271,3 +271,21 @@ describe('BillingPage', () => {
     expect(await screen.findByText('detail page')).toBeInTheDocument();
   });
 });
+
+describe('BillingPage paging', () => {
+  it('asks for the next page and goes back to page 1 when the filter changes', async () => {
+    useAuth.mockReturnValue({ user: { role: 'ADMIN' } });
+    vi.mocked(apiGet).mockReset().mockImplementation((async (_url: string, params: { page: number }) => ({
+      success: true, data: [inv({ number: `INV-page-${params.page}` })],
+      pagination: { page: params.page, limit: 50, totalCount: 60, totalPages: 2, hasNextPage: params.page < 2, hasPrevPage: params.page > 1 },
+    })) as never);
+    const user = userEvent.setup();
+    render(<MemoryRouter><BillingPage /></MemoryRouter>, { wrapper: QueryWrapper });
+    await screen.findByText('INV-page-1');
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(await screen.findByText('INV-page-2')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Paid' }));
+    await waitFor(() => expect(apiGet).toHaveBeenLastCalledWith('/billing/invoices', { status: 'PAID', page: 1, limit: 50 }));
+  });
+});
