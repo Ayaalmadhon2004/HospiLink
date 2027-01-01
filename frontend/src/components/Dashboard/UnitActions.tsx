@@ -1,10 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { MoreVertical } from 'lucide-react';
 import { apiPost, apiPut } from '../../services/api';
 import { apiGetAll } from '../../services/paginate';
+import { menuPosition } from '../../utils/menuPosition';
 import { useMenuKeyboard } from '../../hooks/useMenuKeyboard';
 import { STATUS_ORDER, type DispatchCallInfo, type DispatchUnit, type UnitStatus } from '../../utils/dispatchUnits';
 
@@ -16,16 +18,18 @@ interface Props {
 const UnitActions: React.FC<Props> = ({ unit }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
+  // Where the menu hangs while open; null when closed.
+  const [position, setPosition] = useState<CSSProperties | null>(null);
+  const open = position !== null;
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useMenuKeyboard(triggerRef, () => setOpen(false));
+  const menuRef = useMenuKeyboard(triggerRef, () => setPosition(null));
   // The button is disabled while a change is saving, which drops focus: give it back once it is enabled again.
   const refocus = useRef(false);
   const choose = (run: () => void): void => {
     refocus.current = true;
     triggerRef.current?.focus();
-    setOpen(false);
+    setPosition(null);
     run();
   };
 
@@ -66,14 +70,30 @@ const UnitActions: React.FC<Props> = ({ unit }) => {
     onError: (err: Error) => toast.error(err.message),
   });
 
+  const measure = useCallback((): CSSProperties | null => {
+    const rect = triggerRef.current?.getBoundingClientRect();
+    if (!rect) return null;
+    return menuPosition(rect, { width: window.innerWidth, height: window.innerHeight }, document.documentElement.dir === 'rtl');
+  }, []);
+  const toggle = (): void => setPosition(open ? null : measure());
+
+  // A fixed menu does not move with its button by itself: follow it, and close on a click elsewhere.
   useEffect(() => {
     if (!open) return;
+    const follow = (): void => setPosition(measure());
     const closeOutside = (e: MouseEvent): void => {
-      if (e.target instanceof Node && !ref.current?.contains(e.target)) setOpen(false);
+      const inside = e.target instanceof Element && (ref.current?.contains(e.target) || e.target.closest(`[data-unit-menu="${unit.id}"]`));
+      if (!inside) setPosition(null);
     };
     document.addEventListener('mousedown', closeOutside);
-    return () => document.removeEventListener('mousedown', closeOutside);
-  }, [open]);
+    window.addEventListener('scroll', follow, true);
+    window.addEventListener('resize', follow);
+    return () => {
+      document.removeEventListener('mousedown', closeOutside);
+      window.removeEventListener('scroll', follow, true);
+      window.removeEventListener('resize', follow);
+    };
+  }, [open, measure, unit.id]);
 
   const busy = mutation.isPending || assign.isPending || closeCall.isPending;
   useEffect(() => {
@@ -87,7 +107,7 @@ const UnitActions: React.FC<Props> = ({ unit }) => {
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         disabled={busy}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -96,8 +116,8 @@ const UnitActions: React.FC<Props> = ({ unit }) => {
       >
         <MoreVertical size={16} aria-hidden="true" />
       </button>
-      {open && (
-        <ul ref={menuRef} role="menu" className="motion-pop absolute end-0 z-20 mt-1 w-56 rounded-xl border border-gray-100 bg-white py-1 shadow-lg">
+      {position && createPortal(
+        <ul ref={menuRef} role="menu" data-unit-menu={unit.id} style={position} className="motion-pop z-50 w-56 overflow-y-auto rounded-xl border border-gray-100 bg-white py-1 text-start shadow-lg">
           {canAssign && (
             <>
               <li role="presentation" className="px-3 py-1 text-xs font-medium text-gray-500">
@@ -161,7 +181,8 @@ const UnitActions: React.FC<Props> = ({ unit }) => {
               </button>
             </li>
           ))}
-        </ul>
+        </ul>,
+        document.body,
       )}
     </div>
   );
