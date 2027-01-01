@@ -129,6 +129,7 @@ Frontend: `VITE_API_URL` required, API base incl. `/api` (validated in `src/conf
 - Vitals: a critical reading escalates `Patient.status` to CRITICAL (never downgrades, never touches DISCHARGED; emits `patient-status-changed`). Thresholds are per hospital + department (`VitalThresholds.hospitalId`),
   managed with `GET/PUT /api/vitals/thresholds` and `DELETE /api/vitals/thresholds/:id` (PUT/DELETE: DOCTOR/ADMIN); any (department, vital type) without a row uses the built-in adult defaults in `services/vitalThresholds.ts`,
   and a failed threshold lookup is logged as an error and also falls back to the defaults. A reading can therefore never be silently judged "not critical" for lack of configuration.
+  The UI colours readings from the same rules (`hooks/useThresholds` + `utils/vitalThresholds.ts`; no limits in the frontend): a value with no loaded rule shows "Not checked", never normal. Managed on the Vitals Monitor ("Alert limits", `vitals:thresholds`).
 - Patient codes: `admitPatient` allocates `PT-<n>` under `pg_advisory_xact_lock` inside its transaction (via `$executeRaw`; `$queryRaw` cannot read a `void` result). Lost serializable/deadlock races are recognised with `utils/dbErrors.ts` `isSerializationFailure` (the pg adapter reports `TransactionWriteConflict`/40001, not P2034) and answered 409.
 - Beds <-> patients: a bed is OCCUPIED if and only if a patient is assigned to it (`Patient.bedId`). Everything that changes either side goes through `services/bedAssignment.ts` (`claimBed` is an atomic
   AVAILABLE-and-empty -> OCCUPIED update, `releaseBed` frees it) inside a transaction: admit, `PUT /patients/:id` (bedId change, or status DISCHARGED which frees the bed), discharge, `PUT /beds/:id` (patientId assign/unassign;
@@ -222,7 +223,7 @@ Open:
 - Dependency audit: `npm audit --omit=dev` is clean in both apps. The backend pins patched transitive versions with `overrides` (effect, mysql2, unzipper, uuid); drop each one when prisma/exceljs require it themselves.
 - CI: `ci-cd.yml` is green on `main`. `.gitleaksignore` already lists the old `JWT_SECRET` finding (commit `52ba5af`); rotation on Render is not confirmed. `db-backup` fails because the `BACKUP_*`/`AWS_*` repository secrets are not set: there are no production backups (see `docs/BACKUP_AND_RETENTION.md`).
 - Production operations: `RENDER_DEPLOY_HOOK_URL` and `MIGRATE_DATABASE_URL` are unset, so CI does not gate what Render deploys and migrations are not applied. The `keepalive` schedule runs every few hours in practice, not every 10 minutes: use an external monitor.
-- Missing UI: a dispatch map (unit positions are shown as coordinates; an external map provider needs a CSP and privacy decision), invite a user, reset a user's 2FA, vital thresholds.
+- Missing UI: a dispatch map (unit positions are shown as coordinates; an external map provider needs a CSP and privacy decision).
 - `backend/prisma/seed.ts` creates an ADMIN with a published password: never run it against production.
 - Data written before the bed-lock fix may hold OCCUPIED beds without a patient; check production once.
 - `prisma/migrations` holds the baseline (`00000000000000_baseline`) and `20261020000000_report_file_data` (adds `Report.fileData`); production must run `migrate resolve --applied` for the baseline once (see `docs/MIGRATIONS.md`) before `migrate deploy` is used.
