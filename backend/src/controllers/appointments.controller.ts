@@ -175,7 +175,7 @@ export const createAppointment = async (req: Request, res: Response) => {
       durationMin: duration || DEFAULT_DURATION,
     });
     if (conflict) {
-      return res.status(409).json({ success: false, message: CONFLICT_MESSAGE });
+      return res.status(409).json({ success: false, code: 'APPOINTMENT_CONFLICT', message: CONFLICT_MESSAGE });
     }
 
     const appointment = await prisma.appointment.create({
@@ -204,7 +204,7 @@ export const createAppointment = async (req: Request, res: Response) => {
     res.status(201).json({ success: true, data: appointment });
   } catch (error: unknown) {
     // Lost a race against a concurrent booking: the database exclusion constraint caught it.
-    if (isOverlapViolation(error)) return res.status(409).json({ success: false, message: CONFLICT_MESSAGE });
+    if (isOverlapViolation(error)) return res.status(409).json({ success: false, code: 'APPOINTMENT_CONFLICT', message: CONFLICT_MESSAGE });
     handleError(res, error, 'Failed to create appointment');
   }
 };
@@ -260,7 +260,7 @@ export const updateAppointment = async (req: Request, res: Response) => {
         excludeId: id,
       });
       if (conflict) {
-        return res.status(409).json({ success: false, message: CONFLICT_MESSAGE });
+        return res.status(409).json({ success: false, code: 'APPOINTMENT_CONFLICT', message: CONFLICT_MESSAGE });
       }
     }
 
@@ -282,7 +282,7 @@ export const updateAppointment = async (req: Request, res: Response) => {
 
     res.status(200).json({ success: true, data: appointment });
   } catch (error: unknown) {
-    if (isOverlapViolation(error)) return res.status(409).json({ success: false, message: CONFLICT_MESSAGE });
+    if (isOverlapViolation(error)) return res.status(409).json({ success: false, code: 'APPOINTMENT_CONFLICT', message: CONFLICT_MESSAGE });
     if (isRecordGone(error) && req.body?.status === 'CANCELLED') return completed(res);
     handleError(res, error, 'Failed to update appointment');
   }

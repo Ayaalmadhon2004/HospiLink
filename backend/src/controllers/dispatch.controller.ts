@@ -116,7 +116,7 @@ export const updateUnitStatus = async (req: Request, res: Response) => {
     res.status(200).json({ success: true, data: unit });
   } catch (error: unknown) {
     if (error instanceof LifecycleError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
+      return res.status(error.statusCode).json({ success: false, code: error.code, message: error.message });
     }
     handleError(res, error, 'Failed to update unit status');
   }
@@ -143,7 +143,7 @@ export const createUnit = async (req: Request, res: Response) => {
     res.status(201).json({ success: true, data: unit });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return res.status(409).json({ success: false, message: 'A unit with this code already exists' });
+      return res.status(409).json({ success: false, code: 'UNIT_CODE_TAKEN', message: 'A unit with this code already exists' });
     }
     handleError(res, error, 'Failed to create unit');
   }
@@ -175,7 +175,7 @@ export const updateUnit = async (req: Request, res: Response) => {
     res.status(200).json({ success: true, data: unit });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return res.status(409).json({ success: false, message: 'A unit with this code already exists' });
+      return res.status(409).json({ success: false, code: 'UNIT_CODE_TAKEN', message: 'A unit with this code already exists' });
     }
     handleError(res, error, 'Failed to update unit');
   }
@@ -284,7 +284,7 @@ export const assignUnitToCall = async (req: Request, res: Response) => {
     res.status(200).json({ success: true, data: { call: updatedCall, unit: updatedUnit } });
   } catch (error: unknown) {
     if (error instanceof LifecycleError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
+      return res.status(error.statusCode).json({ success: false, code: error.code, message: error.message });
     }
     handleError(res, error, 'Failed to assign unit');
   }
@@ -308,7 +308,7 @@ const closeCall = (target: 'COMPLETED' | 'CANCELLED') => async (req: Request, re
     res.status(200).json({ success: true, data: { call, unit } });
   } catch (error: unknown) {
     if (error instanceof LifecycleError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
+      return res.status(error.statusCode).json({ success: false, code: error.code, message: error.message });
     }
     handleError(res, error, target === 'COMPLETED' ? 'Failed to complete call' : 'Failed to cancel call');
   }

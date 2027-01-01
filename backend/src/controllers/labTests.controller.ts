@@ -36,7 +36,7 @@ export const createLabTest = async (req: Request, res: Response) => {
     });
     return ok(res, test, {}, 201);
   } catch (error: unknown) {
-    if (duplicate(error)) return fail(res, 409, 'CONFLICT', DUPLICATE_MESSAGE);
+    if (duplicate(error)) return fail(res, 409, 'LAB_TEST_EXISTS', DUPLICATE_MESSAGE);
     logger.error({ err: error }, 'Create lab test error:');
     return fail(res, 500, 'INTERNAL_ERROR', 'Failed to create lab test');
   }
@@ -49,11 +49,11 @@ export const updateLabTest = async (req: Request, res: Response) => {
     const existing = await prisma.labTest.findFirst({ where: { id, hospitalId: hospitalIdOf(req) } });
     if (!existing) return fail(res, 404, 'NOT_FOUND', 'Lab test not found');
     // The order rule applies to the row as it will be, not only to the fields sent.
-    if (!limitsOrdered({ ...existing, ...req.body })) return fail(res, 400, 'VALIDATION_ERROR', LIMIT_ORDER_MESSAGE);
+    if (!limitsOrdered({ ...existing, ...req.body })) return fail(res, 400, 'LIMITS_ORDER', LIMIT_ORDER_MESSAGE);
     const test = await prisma.labTest.update({ where: { id }, data: req.body });
     return ok(res, test);
   } catch (error: unknown) {
-    if (duplicate(error)) return fail(res, 409, 'CONFLICT', DUPLICATE_MESSAGE);
+    if (duplicate(error)) return fail(res, 409, 'LAB_TEST_EXISTS', DUPLICATE_MESSAGE);
     logger.error({ err: error }, 'Update lab test error:');
     return fail(res, 500, 'INTERNAL_ERROR', 'Failed to update lab test');
   }

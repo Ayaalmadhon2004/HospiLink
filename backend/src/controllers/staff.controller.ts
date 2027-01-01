@@ -75,10 +75,10 @@ export const createStaff = async (req: Request, res: Response) => {
   try {
     const outcome = await createStaffRecord(req.body as CreateStaffInput, hospitalIdOf(req));
     if (outcome.kind === 'email-other-hospital') {
-      return res.status(409).json({ success: false, message: 'This email is already used by another account' });
+      return res.status(409).json({ success: false, code: 'EMAIL_IN_USE', message: 'This email is already used by another account' });
     }
     if (outcome.kind === 'login-already-linked') {
-      return res.status(409).json({ success: false, message: 'A login with this email is already linked to another staff member' });
+      return res.status(409).json({ success: false, code: 'LOGIN_ALREADY_LINKED', message: 'A login with this email is already linked to another staff member' });
     }
     const { staff, newUserId } = outcome;
 
@@ -88,7 +88,7 @@ export const createStaff = async (req: Request, res: Response) => {
     res.status(201).json({ success: true, data: toStaffDto(staff) });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return res.status(409).json({ success: false, message: 'A staff member with this email already exists' });
+      return res.status(409).json({ success: false, code: 'STAFF_EMAIL_TAKEN', message: 'A staff member with this email already exists' });
     }
     handleError(res, error, 'Failed to create staff');
   }
@@ -116,7 +116,7 @@ export const updateStaff = async (req: Request, res: Response) => {
     res.status(200).json({ success: true, data: toStaffDto(staff) });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return res.status(409).json({ success: false, message: 'A staff member with this email already exists' });
+      return res.status(409).json({ success: false, code: 'STAFF_EMAIL_TAKEN', message: 'A staff member with this email already exists' });
     }
     handleError(res, error, 'Failed to update staff');
   }
@@ -135,14 +135,14 @@ export const setStaffLogin = async (req: Request, res: Response) => {
       case 'user-not-found':
         return res.status(404).json({ success: false, code: 'USER_NOT_FOUND', message: 'User not found' });
       case 'already-linked':
-        return res.status(409).json({ success: false, message: 'This login is already linked to another staff member' });
+        return res.status(409).json({ success: false, code: 'LOGIN_ALREADY_LINKED', message: 'This login is already linked to another staff member' });
       case 'ok':
         announceStaff(hospitalIdOf(req), id, outcome.staff.department);
         return res.status(200).json({ success: true, data: toStaffDto(outcome.staff) });
     }
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return res.status(409).json({ success: false, message: 'This login is already linked to another staff member' });
+      return res.status(409).json({ success: false, code: 'LOGIN_ALREADY_LINKED', message: 'This login is already linked to another staff member' });
     }
     handleError(res, error, 'Failed to link staff login');
   }
@@ -164,7 +164,7 @@ export const deleteStaff = async (req: Request, res: Response) => {
   } catch (error: unknown) {
     // Appointments keep their doctor (ON DELETE RESTRICT): history is never orphaned.
     if (isForeignKeyViolation(error)) {
-      return res.status(409).json({ success: false, message: 'Staff member has appointments: reassign or cancel them first' });
+      return res.status(409).json({ success: false, code: 'STAFF_HAS_APPOINTMENTS', message: 'Staff member has appointments: reassign or cancel them first' });
     }
     handleError(res, error, 'Failed to delete staff');
   }

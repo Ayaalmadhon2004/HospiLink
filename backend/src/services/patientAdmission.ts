@@ -3,6 +3,7 @@
 import prisma from '../config/db';
 import { BED_TX_OPTIONS, claimBed, lockBeds, releaseBed, type Tx } from './bedAssignment';
 import type { AppointmentStatus, PatientStatus, Prisma } from '@prisma/client';
+import type { ErrorCode } from '../utils/apiResponse';
 
 const PATIENT_CODE_BASE = 2040;
 const MAX_CODE_ATTEMPTS = 10;
@@ -11,7 +12,7 @@ const PATIENT_CODE_LOCK_KEY = 4204001;
 
 // Business-rule failure inside the admit transaction: safe to show to the client.
 export class AdmitError extends Error {
-  constructor(message: string, readonly status: number) {
+  constructor(message: string, readonly status: number, readonly code: ErrorCode) {
     super(message);
   }
 }
@@ -57,7 +58,7 @@ export const admitPatientTx = async (input: AdmitInput, hospitalId: string) => {
 
         if (doctorId) {
           const doctor = await tx.staff.findFirst({ where: { id: doctorId, hospitalId }, select: { id: true } });
-          if (!doctor) throw new AdmitError('Doctor not found', 404);
+          if (!doctor) throw new AdmitError('Doctor not found', 404, 'DOCTOR_NOT_FOUND');
         }
 
         if (bedId) {

@@ -214,7 +214,7 @@ describe('patient.controller', () => {
       await admitPatient(req, res);
 
       expect(res.status).toHaveBeenCalledWith(404);
-      expect(res.json).toHaveBeenCalledWith({ success: false, message: 'Bed not found' });
+      expect(res.json).toHaveBeenCalledWith({ success: false, code: 'BED_NOT_FOUND', message: 'Bed not found' });
     });
 
     it('يرفض إدخال المريض لو السرير مش متاح', async () => {
@@ -229,7 +229,7 @@ describe('patient.controller', () => {
       await admitPatient(req, res);
 
       expect(res.status).toHaveBeenCalledWith(409);
-      expect(res.json).toHaveBeenCalledWith({ success: false, message: 'Bed is not available' });
+      expect(res.json).toHaveBeenCalledWith({ success: false, code: 'BED_NOT_AVAILABLE', message: 'Bed is not available' });
       expect(prismaMock.patient.create).not.toHaveBeenCalled();
     });
 

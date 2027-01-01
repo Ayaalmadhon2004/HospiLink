@@ -121,7 +121,7 @@ export const register = async (req: Request, res: Response) => {
     // The hospital comes from its signup code, never from a client-supplied id.
     const hospital = await prisma.hospital.findUnique({ where: { code: hospitalCode }, select: { id: true } });
     if (!hospital) {
-      res.status(400).json({ success: false, message: 'Invalid hospital code' });
+      res.status(400).json({ success: false, code: 'INVALID_HOSPITAL_CODE', message: 'Invalid hospital code' });
       return;
     }
     const hospitalId = hospital.id;
@@ -389,6 +389,7 @@ export const updatePassword = async (req: Request, res: Response) => {
     if (!isValid) {
       res.status(400).json({
         success: false,
+        code: 'INCORRECT_PASSWORD',
         message: 'Current password is incorrect',
       });
       return;
@@ -464,7 +465,7 @@ export const resetPassword = async (req: Request, res: Response) => {
     }
     const userId = await consumeAuthToken(parsed.data.token, 'PASSWORD_RESET');
     if (!userId) {
-      res.status(400).json({ success: false, message: 'Invalid or expired link' });
+      res.status(400).json({ success: false, code: 'INVALID_LINK', message: 'Invalid or expired link' });
       return;
     }
     const now = new Date();
@@ -497,7 +498,7 @@ export const verifyEmail = async (req: Request, res: Response) => {
     }
     const userId = await consumeAuthToken(parsed.data.token, 'EMAIL_VERIFY');
     if (!userId) {
-      res.status(400).json({ success: false, message: 'Invalid or expired link' });
+      res.status(400).json({ success: false, code: 'INVALID_LINK', message: 'Invalid or expired link' });
       return;
     }
     await prisma.user.update({ where: { id: userId }, data: { emailVerifiedAt: new Date() } });

@@ -39,7 +39,7 @@ export const claimBed = async (tx: Tx, bedId: string, hospitalId: string): Promi
   });
   if (count > 0) return;
   const exists = await tx.bed.findFirst({ where: { id: bedId, hospitalId }, select: { id: true } });
-  throw exists ? new BedRuleError(409, 'Bed is not available') : new BedRuleError(404, 'Bed not found', 'BED_NOT_FOUND');
+  throw exists ? new BedRuleError(409, 'Bed is not available', 'BED_NOT_AVAILABLE') : new BedRuleError(404, 'Bed not found', 'BED_NOT_FOUND');
 };
 
 /** Frees a bed whose patient left (moved or discharged). */

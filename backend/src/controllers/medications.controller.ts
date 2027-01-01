@@ -36,7 +36,7 @@ export const createMedication = async (req: Request, res: Response) => {
     const med = await prisma.medication.create({ data: { hospitalId: hospitalIdOf(req), name, genericName: genericName ?? null, form, strength, reorderLevel: reorderLevel ?? 0, unitPriceMinor: unitPriceMinor ?? 0 } });
     return ok(res, med, {}, 201);
   } catch (error: unknown) {
-    if (duplicate(error)) return fail(res, 409, 'CONFLICT', 'This medication (name, form, strength) already exists');
+    if (duplicate(error)) return fail(res, 409, 'MEDICATION_EXISTS', 'This medication (name, form, strength) already exists');
     logger.error({ err: error }, 'Create medication error:');
     return fail(res, 500, 'INTERNAL_ERROR', 'Failed to create medication');
   }
@@ -51,7 +51,7 @@ export const updateMedication = async (req: Request, res: Response) => {
     const med = await prisma.medication.update({ where: { id }, data: req.body });
     return ok(res, med);
   } catch (error: unknown) {
-    if (duplicate(error)) return fail(res, 409, 'CONFLICT', 'This medication (name, form, strength) already exists');
+    if (duplicate(error)) return fail(res, 409, 'MEDICATION_EXISTS', 'This medication (name, form, strength) already exists');
     logger.error({ err: error }, 'Update medication error:');
     return fail(res, 500, 'INTERNAL_ERROR', 'Failed to update medication');
   }

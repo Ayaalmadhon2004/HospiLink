@@ -99,7 +99,7 @@ export const approveUser = async (req: Request, res: Response) => {
     });
     if (!target) return res.status(404).json({ success: false, code: 'USER_NOT_FOUND', message: 'User not found' });
     if (target.accountStatus !== 'PENDING') {
-      return res.status(409).json({ success: false, message: 'User is not pending approval' });
+      return res.status(409).json({ success: false, code: 'USER_NOT_PENDING', message: 'User is not pending approval' });
     }
 
     const user = await prisma.user.update({
@@ -125,7 +125,7 @@ export const rejectUser = async (req: Request, res: Response) => {
     });
     if (!target) return res.status(404).json({ success: false, code: 'USER_NOT_FOUND', message: 'User not found' });
     if (target.accountStatus !== 'PENDING') {
-      return res.status(409).json({ success: false, message: 'User is not pending approval' });
+      return res.status(409).json({ success: false, code: 'USER_NOT_PENDING', message: 'User is not pending approval' });
     }
 
     const user = await prisma.user.update({
@@ -144,7 +144,7 @@ export const deactivateUser = async (req: Request, res: Response) => {
   try {
     const { id } = req.params as { id: string };
     if (id === req.user?.id) {
-      return res.status(400).json({ success: false, message: 'You cannot deactivate your own account' });
+      return res.status(400).json({ success: false, code: 'SELF_DEACTIVATE', message: 'You cannot deactivate your own account' });
     }
 
     const target = await prisma.user.findFirst({
@@ -172,7 +172,7 @@ export const deactivateUser = async (req: Request, res: Response) => {
       return res.status(409).json({ success: false, code: 'LAST_ADMIN', message: 'The hospital must keep at least one active admin' });
     }
     if (isSerializationFailure(error)) {
-      return res.status(409).json({ success: false, code: 'CONFLICT', message: 'Concurrent change, please retry' });
+      return res.status(409).json({ success: false, code: 'CONCURRENT_CHANGE', message: 'Concurrent change, please retry' });
     }
     handleError(res, error, 'Failed to deactivate user');
   }
@@ -188,13 +188,13 @@ export const changeUserRole = async (req: Request, res: Response) => {
     const { role } = req.body as { role: Role };
     const hospitalId = hospitalIdOf(req);
     if (id === req.user?.id) {
-      return res.status(400).json({ success: false, message: 'You cannot change your own role' });
+      return res.status(400).json({ success: false, code: 'SELF_ROLE_CHANGE', message: 'You cannot change your own role' });
     }
 
     const target = await prisma.user.findFirst({ where: { id, hospitalId }, select: { id: true, email: true, role: true, accountStatus: true } });
     if (!target) return res.status(404).json({ success: false, code: 'USER_NOT_FOUND', message: 'User not found' });
     if (target.accountStatus === 'PENDING') {
-      return res.status(409).json({ success: false, message: 'Approve the user to give them a role' });
+      return res.status(409).json({ success: false, code: 'USER_NEEDS_APPROVAL', message: 'Approve the user to give them a role' });
     }
     if (target.role === role) return res.status(200).json({ success: true, data: target });
 
@@ -221,7 +221,7 @@ export const changeUserRole = async (req: Request, res: Response) => {
     }
     // A concurrent serializable transaction won (40001 / P2034); the admin can simply retry.
     if (isSerializationFailure(error)) {
-      return res.status(409).json({ success: false, code: 'CONFLICT', message: 'Concurrent change, please retry' });
+      return res.status(409).json({ success: false, code: 'CONCURRENT_CHANGE', message: 'Concurrent change, please retry' });
     }
     handleError(res, error, 'Failed to change user role');
   }
@@ -239,7 +239,7 @@ export const activateUser = async (req: Request, res: Response) => {
     });
     if (!target) return res.status(404).json({ success: false, code: 'USER_NOT_FOUND', message: 'User not found' });
     if (target.accountStatus !== 'DISABLED') {
-      return res.status(409).json({ success: false, message: 'Only a deactivated user can be activated' });
+      return res.status(409).json({ success: false, code: 'USER_NOT_DISABLED', message: 'Only a deactivated user can be activated' });
     }
 
     const user = await prisma.user.update({
@@ -261,7 +261,7 @@ export const resetUserTwoFactor = async (req: Request, res: Response) => {
   try {
     const { id } = req.params as { id: string };
     if (id === req.user?.id) {
-      return res.status(400).json({ success: false, message: 'Manage your own two-factor authentication from your settings' });
+      return res.status(400).json({ success: false, code: 'SELF_2FA_RESET', message: 'Manage your own two-factor authentication from your settings' });
     }
 
     const target = await prisma.user.findFirst({
@@ -270,7 +270,7 @@ export const resetUserTwoFactor = async (req: Request, res: Response) => {
     });
     if (!target) return res.status(404).json({ success: false, code: 'USER_NOT_FOUND', message: 'User not found' });
     if (!target.twoFactorEnabledAt) {
-      return res.status(409).json({ success: false, message: 'Two-factor authentication is not enabled for this user' });
+      return res.status(409).json({ success: false, code: 'TWO_FACTOR_NOT_ENABLED', message: 'Two-factor authentication is not enabled for this user' });
     }
 
     await prisma.$transaction([
