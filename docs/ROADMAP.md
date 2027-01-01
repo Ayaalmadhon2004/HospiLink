@@ -1,6 +1,6 @@
 # Remaining roadmap
 
-Status of the five areas requested. "Done" items ship in this branch; the rest are sized and ordered. Per `CLAUDE.md` each line below should be its own branch/PR from `main`.
+Status of the five areas requested. "Done" items ship in this branch; the rest are sized and ordered. Per the project conventions each line below should be its own branch/PR from `main`.
 
 ## Done in this branch
 - Vitals ingestion layer (HL7 v2 / FHIR / JSON, MQTT via bridge), `DeviceKey` management → `docs/VITALS_INTEGRATION.md`
@@ -21,7 +21,7 @@ Status of the five areas requested. "Done" items ship in this branch; the rest a
 ## 2. Real-database tests (CI job `backend-integration`): DONE, see `docs/INTEGRATION_TESTS.md`
 Playwright real-suite flows for the new modules: DONE (`docs/E2E_REAL.md`). k6 load scripts: DONE (`docs/LOAD_TESTS.md`). OWASP ZAP baseline: workflow + rules + manual header review DONE (`docs/SECURITY_SCANNING.md`); the weekly run was failing on the API 404 pages outside `/api`; fixed, to be confirmed by the next run (see `docs/SECURITY_SCANNING.md`).
 - Add `backend/tests-int/` with its own `jest.int.config.ts`, no Prisma mock, a `services: postgres:17` container, `prisma migrate deploy`, and `TRUNCATE … CASCADE` between tests. Refuse a database whose name lacks `test`/`e2e` (same guard as `seed.e2e.ts`).
-- First cases (each maps to a rule in `CLAUDE.md` that mocks cannot prove):
+- First cases (each maps to a rule in the project conventions that mocks cannot prove):
   1. two concurrent `claimBed` calls for one bed → exactly one succeeds;
   2. overlapping appointments inserted concurrently → one hits the exclusion constraint;
   3. `DELETE` on `Patient` raises `restrict_violation` (the trigger);

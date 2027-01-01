@@ -23,7 +23,7 @@ Each PR must run `npm test` (backend) and `npm run build && npm run lint && npm 
 4. Existing users are backfilled as email-verified so nobody is locked out. New signups must verify before login.
 5. 2FA is TOTP (authenticator app) plus 10 single-use recovery codes. Making it mandatory for ADMIN/DOCTOR is a follow-up.
 
-## Delivery: four PRs, branched from `main`, regular merge commits (per CLAUDE.md)
+## Delivery: four PRs, branched from `main`, regular merge commits (per the project conventions)
 
 | # | Branch | Issue | Schema change |
 |---|---|---|---|
@@ -167,7 +167,7 @@ Frontend: `LoginPage` already passes `rememberMe`. Only widen the type.
 -export const login = async (credentials: { email: string; password: string }) => {
 +export const login = async (credentials: { email: string; password: string; rememberMe?: boolean }) => {
 ```
-Also add `htmlFor`/`id` on the checkbox label (accessibility rule in CLAUDE.md).
+Also add `htmlFor`/`id` on the checkbox label (accessibility rule in the project conventions).
 
 Tests: login with `rememberMe: true` => cookie `maxAge` 7d and a JWT whose `exp - iat` is 7d; `false`/missing => no `maxAge` and 24h; non-boolean `rememberMe` => 400.
 
@@ -368,7 +368,7 @@ Apply the same check in `socketAuth`.
 -    if (error.response?.status === 403 && (code === 'ACCOUNT_PENDING' || code === 'ACCOUNT_DISABLED')) {
 +    if (error.response?.status === 403 && (code === 'ACCOUNT_PENDING' || code === 'ACCOUNT_DISABLED' || code === 'EMAIL_NOT_VERIFIED')) {
 ```
-- i18n: add keys to both `en.json` and `ar.json` (CLAUDE.md: i18n covers every page).
+- i18n: add keys to both `en.json` and `ar.json` (the project conventions: i18n covers every page).
 - Env: backend `APP_URL=https://app.hospilink.example`, `SMTP_URL`, `MAIL_FROM` (placeholders in `.env.example`).
 
 Tests: new controller paths each need happy path + 400/404-equivalent: forgot (known, unknown, disabled: all 200 and identical body; mail called only for the known one), reset (valid, expired, reused, wrong type, short password), verify (valid/invalid/expired), login (403 `EMAIL_NOT_VERIFIED`), `protect` (token older than `passwordChangedAt` => 401), `consumeAuthToken` concurrency (second call returns `null`). Update the register test (token + mail issued) and the existing login fixtures (`emailVerifiedAt`).
@@ -524,7 +524,7 @@ Tests: setup (409 when enabled), enable (wrong code 400, right code returns 10 c
 
 ## Cross-cutting checklist
 
-- Update `CLAUDE.md` "Known issues": remove the cookie `none` note, record `COOKIE_DOMAIN`, `APP_URL`, `SMTP_URL`, `MAIL_FROM`, `TWO_FACTOR_ENC_KEY` under environment variables.
+- Update the project conventions "Known issues": remove the cookie `none` note, record `COOKIE_DOMAIN`, `APP_URL`, `SMTP_URL`, `MAIL_FROM`, `TWO_FACTOR_ENC_KEY` under environment variables.
 - Every new mutating route gets `logActivity(...)` where an authenticated user exists (`2FA_ENABLED`, `2FA_DISABLED`, `PASSWORD_CHANGED`). Unauthenticated routes (reset, verify) cannot, so log through `logger` without token values.
 - Never log tokens, TOTP secrets or recovery codes.
 - Real-backend e2e (`e2e-real`): add a reset-password spec only if a test mail sink is available; otherwise cover through jest.

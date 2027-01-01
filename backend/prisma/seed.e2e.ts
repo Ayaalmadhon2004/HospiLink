@@ -16,7 +16,7 @@ export const E2E_DOCTOR = { email: 'e2e.doctor@hospilink.test', password: 'E2e-P
 export const E2E_NURSE = { email: 'e2e.nurse@hospilink.test', password: 'E2e-Password-123!', name: 'E2E Nurse', role: 'NURSE' as const }; // muraqib-ignore-secret: e2e fixture, not a real credential
 
 // Codes deliberately sit outside the PT-20xx range that POST /patients/admit generates
-// (see "Known issues" in CLAUDE.md about the count-based patientCode).
+// (see "Known issues" in the project conventions about the count-based patientCode).
 const SEED_PATIENTS = [
   { patientCode: 'E2E-0001', name: 'Seeded Patient One', age: AGE_FIRST_PATIENT, gender: 'MALE' as const, department: 'General', diagnosis: 'Seeded checkup' },
   { patientCode: 'E2E-0002', name: 'Seeded Patient Two', age: AGE_SECOND_PATIENT, gender: 'FEMALE' as const, department: 'Emergency', diagnosis: 'Seeded chest pain' },

@@ -6,7 +6,7 @@ Thanks for taking the time to improve HospiLink. This guide keeps contributions 
 
 1. Fork the repo and clone it.
 2. Follow [Run it locally](README.md#run-it-locally) to start the backend (`backend/`) and the frontend (`frontend/`).
-3. Read [`CLAUDE.md`](CLAUDE.md): it is the project memory and lists the architecture rules (multi-tenancy, response shape, RBAC, enums, money as integers...).
+3. Keep to the architecture already used in the code: multi-tenancy, response shape, RBAC and enums.
 
 ## Workflow
 

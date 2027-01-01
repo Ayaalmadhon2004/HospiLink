@@ -9,7 +9,7 @@ module.exports = tseslint.config(
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: { globals: globals.node },
     rules: {
-      // CLAUDE.md: "avoid any" in src; request bodies are typed, Prisma generated types are used.
+      // the project conventions: "avoid any" in src; request bodies are typed, Prisma generated types are used.
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-namespace': ['error', { allowDeclarations: true }], // `declare global { namespace Express }`
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }],

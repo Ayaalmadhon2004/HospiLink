@@ -1,6 +1,6 @@
 # HospiLink documentation
 
-Design notes and runbooks. Start with the [project README](../README.md) and [`CLAUDE.md`](../CLAUDE.md) (architecture rules).
+Design notes and runbooks. Start with the [project README](../README.md).
 
 | Area | Documents |
 |---|---|
