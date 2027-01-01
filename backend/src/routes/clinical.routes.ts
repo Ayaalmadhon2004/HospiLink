@@ -5,6 +5,7 @@ import { Router } from 'express';
 import { protect, authorize } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { logActivity } from '../middlewares/audit.middleware';
+import { logRead } from '../middlewares/readAudit.middleware';
 import { idParams } from '../validators/common.validator';
 import * as v from '../validators/clinical.validator';
 import { listNotes, noteHistory, createNote, amendNote } from '../controllers/clinicalNotes.controller';
@@ -18,8 +19,8 @@ const READ = ['ADMIN', 'DOCTOR', 'NURSE'] as const;
 
 export const notesRouter = Router();
 notesRouter.use(protect);
-notesRouter.get('/', authorize(...READ), validate({ query: v.noteListQuery }), listNotes);
-notesRouter.get('/:id/history', authorize(...READ), validate({ params: idParams }), noteHistory);
+notesRouter.get('/', authorize(...READ), validate({ query: v.noteListQuery }), logRead('VIEW_CLINICAL_NOTES'), listNotes);
+notesRouter.get('/:id/history', authorize(...READ), validate({ params: idParams }), logRead('VIEW_CLINICAL_NOTES'), noteHistory);
 // The role/type rule (nurses: NURSING only) lives in the controller, which knows the note type.
 notesRouter.post('/', authorize('DOCTOR', 'NURSE'), validate({ body: v.createNoteSchema }), logActivity('CREATE_CLINICAL_NOTE'), createNote);
 notesRouter.post('/:id/amend', authorize('DOCTOR', 'NURSE'), validate({ params: idParams, body: v.amendNoteSchema }), logActivity('AMEND_CLINICAL_NOTE'), amendNote);
@@ -32,13 +33,13 @@ medicationsRouter.put('/:id', authorize('ADMIN', 'DOCTOR'), validate({ params: i
 
 export const prescriptionsRouter = Router();
 prescriptionsRouter.use(protect);
-prescriptionsRouter.get('/', authorize(...READ), validate({ query: v.prescriptionListQuery }), listPrescriptions);
+prescriptionsRouter.get('/', authorize(...READ), validate({ query: v.prescriptionListQuery }), logRead('VIEW_PRESCRIPTIONS'), listPrescriptions);
 prescriptionsRouter.post('/', authorize('DOCTOR'), validate({ body: v.createPrescriptionSchema }), logActivity('CREATE_PRESCRIPTION'), createPrescription);
 prescriptionsRouter.put('/:id/status', authorize('DOCTOR'), validate({ params: idParams, body: v.closePrescriptionSchema }), logActivity('CLOSE_PRESCRIPTION'), closePrescription);
 
 export const labOrdersRouter = Router();
 labOrdersRouter.use(protect);
-labOrdersRouter.get('/', authorize(...READ), validate({ query: v.labListQuery }), listLabOrders);
+labOrdersRouter.get('/', authorize(...READ), validate({ query: v.labListQuery }), logRead('VIEW_LAB_ORDERS'), listLabOrders);
 labOrdersRouter.post('/', authorize('DOCTOR'), validate({ body: v.createLabOrderSchema }), logActivity('CREATE_LAB_ORDER'), createLabOrder);
 labOrdersRouter.post('/:id/results', authorize('DOCTOR', 'NURSE'), validate({ params: idParams, body: v.submitResultsSchema }), logActivity('SUBMIT_LAB_RESULTS'), submitResults);
 labOrdersRouter.put('/:id/cancel', authorize('DOCTOR'), validate({ params: idParams }), logActivity('CANCEL_LAB_ORDER'), cancelLabOrder);

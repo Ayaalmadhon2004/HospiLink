@@ -176,14 +176,14 @@ describe('enum labels', () => {
     expect({ missingEn, missingAr }).toEqual({ missingEn: [], missingAr: [] });
   });
 
-  it('audit actions cover every logActivity() name of the backend', () => {
+  it('audit actions cover every logActivity()/logRead() name of the backend', () => {
     const names = new Set<string>();
     const walk = (dir: string): void => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const full = resolve(dir, entry.name);
         if (entry.isDirectory()) walk(full);
         else if (full.endsWith('.ts')) {
-          for (const m of readFileSync(full, 'utf8').matchAll(/logActivity\(\s*'([A-Z0-9_]+)'/g)) names.add(m[1]);
+          for (const m of readFileSync(full, 'utf8').matchAll(/log(?:Activity|Read)\(\s*'([A-Z0-9_]+)'/g)) names.add(m[1]);
         }
       }
     };

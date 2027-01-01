@@ -16,6 +16,7 @@ import { deviceAuth } from '../middlewares/deviceAuth.middleware';
 import { ingestParams } from '../validators/devices.validator';
 import { protect, authorize } from '../middlewares/auth.middleware';
 import { logActivity } from '../middlewares/audit.middleware';
+import { logRead } from '../middlewares/readAudit.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { idParams } from '../validators/common.validator';
 import { recordVitalsSchema, updateVitalsSchema, vitalsQuerySchema, vitalsAlertsQuerySchema, upsertThresholdSchema, thresholdsQuerySchema } from '../validators/vitals.validator';
@@ -71,9 +72,9 @@ router.post(
 );
 
 // GET /api/vitals - Get vitals list (DOCTOR, NURSE, ADMIN)
-router.get('/', protect, authorize('DOCTOR', 'NURSE', 'ADMIN'), validate({ query: vitalsQuerySchema }), getVitals);
+router.get('/', protect, authorize('DOCTOR', 'NURSE', 'ADMIN'), validate({ query: vitalsQuerySchema }), logRead('VIEW_VITALS'), getVitals);
 
-// GET /api/vitals/alerts - Get critical alerts (DOCTOR, NURSE, ADMIN)
+// GET /api/vitals/alerts - Get critical alerts (DOCTOR, NURSE, ADMIN). Not audited: every open dashboard polls it.
 router.get('/alerts', protect, authorize('DOCTOR', 'NURSE', 'ADMIN'), validate({ query: vitalsAlertsQuerySchema }), getCriticalAlerts);
 
 // Thresholds (declared BEFORE '/:id' so they are not swallowed by it)
@@ -82,7 +83,7 @@ router.put('/thresholds', protect, authorize('DOCTOR', 'ADMIN'), validate({ body
 router.delete('/thresholds/:id', protect, authorize('DOCTOR', 'ADMIN'), validate({ params: idParams }), logActivity('DELETE_VITAL_THRESHOLD'), deleteThreshold);
 
 // GET /api/vitals/:id - Get single vitals entry
-router.get('/:id', protect, authorize('DOCTOR', 'NURSE', 'ADMIN'), validate({ params: idParams }), getVitalsById);
+router.get('/:id', protect, authorize('DOCTOR', 'NURSE', 'ADMIN'), validate({ params: idParams }), logRead('VIEW_VITALS'), getVitalsById);
 
 // PUT /api/vitals/:id - Update vitals (DOCTOR, NURSE)
 router.put('/:id', protect, authorize('DOCTOR', 'NURSE'), validate({ params: idParams, body: updateVitalsSchema }), logActivity('UPDATE_VITALS'), updateVitals);

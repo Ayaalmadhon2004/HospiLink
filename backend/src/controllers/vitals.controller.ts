@@ -150,6 +150,7 @@ export const getVitalsById = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, code: 'VITALS_NOT_FOUND', message: 'Vitals entry not found' });
     }
 
+    res.locals.auditEntityId = vitals.patientId;
     res.status(200).json({ success: true, data: vitals });
   } catch (error: unknown) {
     logger.error({ err: error }, 'Get vitals by id error:');
