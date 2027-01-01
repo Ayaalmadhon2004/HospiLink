@@ -245,6 +245,7 @@ export const FieldRenderer = <T extends object>({
           }
         }}
         placeholder={tr(field.placeholder)}
+        autoComplete={field.autoComplete}
         disabled={isDisabled}
         className={baseInputClass}
         step={field.type === 'number' ? field.step : undefined}
