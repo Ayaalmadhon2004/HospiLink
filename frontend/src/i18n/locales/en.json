@@ -973,6 +973,13 @@
     }
   },
   "settings": {
+    "password": {
+      "title": "Password",
+      "description": "Changing it signs you out on your other devices.",
+      "current": "Current password",
+      "submit": "Change password",
+      "saved": "Password changed. Your other devices were signed out."
+    },
     "loading": "Loading settings...",
     "loadError": "Failed to load settings. Please refresh the page.",
     "fetchError": "Failed to fetch settings",
