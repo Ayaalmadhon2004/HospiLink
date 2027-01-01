@@ -219,6 +219,7 @@
     "forbidden": "You do not have permission to perform this action.",
     "server": "Server error. Please try again later.",
     "codes": {
+      "USER_EXISTS": "An account with this email already exists.",
       "INVALID_CREDENTIALS": "Incorrect email or password.",
       "INVALID_2FA_CODE": "That verification code is not correct.",
       "INCORRECT_PASSWORD": "Current password is incorrect.",
@@ -1093,6 +1094,8 @@
     "next": "Next page"
   },
   "users": {
+    "reset2fa": "Reset two-factor",
+    "invite": {"open": "Invite user", "title": "Invite user", "subtitle": "Creates an active account right away. No email is sent.", "name": "Full name", "email": "Email", "password": "Initial password", "passwordHelp": "At least 8 characters. Give it to the person privately. They can replace it with “Forgot password?” on the sign-in page if the system can send email.", "role": "Role", "department": "Department", "shift": "Shift", "shifts": {"DAY": "Day", "EVENING": "Evening", "NIGHT": "Night", "ON_CALL": "On call"}, "submit": "Create account"},
     "title": "User Management",
     "subtitle": "Approve sign-ups, change roles and activate or deactivate accounts",
     "filter": "Filter by account status",
@@ -1130,6 +1133,8 @@
     "activate": "Activate",
     "deactivate": "Deactivate",
     "confirm": {
+      "reset2faTitle": "Reset two-factor authentication?",
+      "reset2fa": "Use this only when {{name}} has lost their authenticator and recovery codes. Two-factor authentication is turned off and they are signed out everywhere.",
       "deactivateTitle": "Deactivate account?",
       "deactivate": "{{name}} will be signed out everywhere and cannot sign in until you activate the account again.",
       "rejectTitle": "Reject sign-up?",
@@ -1139,6 +1144,7 @@
     "confirmRole": "Change {{name}} from {{from}} to {{to}}? They will be signed out everywhere and must sign in again.",
     "actionFailed": "The action failed",
     "done": {
+      "reset2fa": "Two-factor authentication reset",
       "approve": "User approved",
       "reject": "User rejected",
       "deactivate": "User deactivated",

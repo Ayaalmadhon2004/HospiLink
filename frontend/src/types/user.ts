@@ -10,6 +10,8 @@ export interface ManagedUser {
   role: Role;
   department: string;
   accountStatus: AccountStatus;
+  /** Missing when the API is older than the flag. */
+  twoFactorEnabled?: boolean;
   createdAt: string;
 }
 

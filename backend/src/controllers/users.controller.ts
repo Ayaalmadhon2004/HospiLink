@@ -11,6 +11,7 @@ import { linkStaffToUserByEmail } from '../services/staffLink';
 import { isSerializationFailure } from '../utils/dbErrors';
 import { sendSecurityNotice } from '../services/securityNotices';
 import { disconnectUser } from '../services/liveSessions';
+import { toPublicUser } from './auth.controller';
 import type { Prisma, Role } from '@prisma/client';
 
 const USER_SELECT = {
@@ -42,10 +43,11 @@ export const listUsers = async (req: Request, res: Response) => {
         ...(accountStatus ? { accountStatus } : {}),
         ...(linkable ? { staff: null } : {}),
       },
-      select: USER_SELECT,
+      // Only whether 2FA is on (so an admin knows when a reset makes sense); toPublicUser drops the timestamp.
+      select: { ...USER_SELECT, twoFactorEnabledAt: true },
       orderBy: { createdAt: 'desc' },
     });
-    res.status(200).json({ success: true, count: users.length, data: users });
+    res.status(200).json({ success: true, count: users.length, data: users.map(toPublicUser) });
   } catch (error: unknown) {
     handleError(res, error, 'Failed to fetch users');
   }
@@ -58,7 +60,7 @@ export const inviteUser = async (req: Request, res: Response) => {
 
     const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
     if (existing) {
-      return res.status(400).json({ success: false, message: 'User already exists with this email' });
+      return res.status(400).json({ success: false, code: 'USER_EXISTS', message: 'User already exists with this email' });
     }
 
     const user = await prisma.user.create({

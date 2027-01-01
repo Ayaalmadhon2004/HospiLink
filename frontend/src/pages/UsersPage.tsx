@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UserCog } from 'lucide-react';
 import { UserRow } from '../components/Users/UserRow';
+import { InviteUserModal } from '../components/Users/InviteUserModal';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { useAuth } from '../contexts/authContext';
 import { useUserManagement, type UserAction } from '../hooks/useUserManagement';
@@ -11,7 +12,7 @@ import type { Role } from '../configs/permissions';
 import type { AccountStatus, ManagedUser } from '../types/user';
 
 type Filter = 'ALL' | AccountStatus;
-type RemovalAction = Extract<UserAction, { type: 'deactivate' | 'reject' }>;
+type RemovalAction = Extract<UserAction, { type: 'deactivate' | 'reject' | 'reset2fa' }>;
 const FILTERS: Filter[] = ['ALL', 'PENDING', 'ACTIVE', 'DISABLED'];
 
 export const UsersPage = () => {
@@ -20,10 +21,11 @@ export const UsersPage = () => {
   const { users, perform, busyId } = useUserManagement();
   const [filter, setFilter] = useState<Filter>('ALL');
   const [pendingRole, setPendingRole] = useState<{ user: ManagedUser; role: Role } | null>(null);
-  // Deactivating signs the person out at once and rejecting closes a sign-up, so both are confirmed first.
+  const [inviting, setInviting] = useState(false);
+  // Deactivating and resetting 2FA sign the person out at once, rejecting closes a sign-up: all are confirmed first.
   const [pendingRemoval, setPendingRemoval] = useState<{ user: ManagedUser; action: RemovalAction } | null>(null);
   const onAction = (user: ManagedUser, action: UserAction) => {
-    if (action.type === 'deactivate' || action.type === 'reject') setPendingRemoval({ user, action });
+    if (action.type === 'deactivate' || action.type === 'reject' || action.type === 'reset2fa') setPendingRemoval({ user, action });
     else perform(action);
   };
 
@@ -33,12 +35,15 @@ export const UsersPage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="lg:sr-only text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <UserCog className="w-6 h-6 text-blue-600" aria-hidden="true" />
-          {t('users.title')}
-        </h1>
-        <p className="text-gray-500 text-sm mt-1">{t('users.subtitle')}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="lg:sr-only text-2xl font-bold text-gray-900 flex items-center gap-2">
+            <UserCog className="w-6 h-6 text-blue-600" aria-hidden="true" />
+            {t('users.title')}
+          </h1>
+          <p className="text-gray-500 text-sm mt-1">{t('users.subtitle')}</p>
+        </div>
+        <button onClick={() => setInviting(true)} className="bg-blue-600 text-white px-4 py-2.5 rounded-lg text-sm font-medium">{t('users.invite.open')}</button>
       </div>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('users.filter')}>
@@ -110,6 +115,8 @@ export const UsersPage = () => {
         message={pendingRemoval ? t(`users.confirm.${pendingRemoval.action.type}`, { name: pendingRemoval.user.name }) : ''}
         confirmLabel={pendingRemoval ? t(`users.${pendingRemoval.action.type}`) : undefined}
       />
+
+      {inviting && <InviteUserModal isOpen onClose={() => setInviting(false)} />}
     </div>
   );
 };
