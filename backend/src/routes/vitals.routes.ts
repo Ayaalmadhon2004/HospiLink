@@ -1,5 +1,5 @@
 import express, { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import {
   recordVitals,
   getVitals,

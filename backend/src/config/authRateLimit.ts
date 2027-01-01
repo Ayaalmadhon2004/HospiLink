@@ -1,5 +1,5 @@
 import type { Request } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 
 // Production limits are the defaults below. The real-backend E2E suite raises them through env
 // because one browser session hits /api/auth/me on every page load; nothing else sets these.
@@ -38,7 +38,8 @@ const failedSignIns = (max: number, keyGenerator?: (req: Request) => string) =>
 const accountKey = (req: Request): string => {
   const email: unknown = req.body?.email;
   const account = typeof email === 'string' ? email.trim().toLowerCase() : '';
-  return `${req.ip}|${account}`;
+  // An IPv6 client owns a whole block: count the block, not the single address (every other limiter does by default).
+  return `${ipKeyGenerator(req.ip ?? '')}|${account}`;
 };
 
 export const createSignInLimiters = () => [

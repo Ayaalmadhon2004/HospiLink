@@ -1,6 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import express from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import logger from '../config/logger';
 import { webVitalSchema, WebVitalReport } from '../validators/webVitals.validator';
 
