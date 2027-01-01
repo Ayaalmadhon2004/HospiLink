@@ -20,6 +20,7 @@ import auditLogRoutes from '../../src/routes/auditLog.routes';
 import exportsRoutes from '../../src/routes/exports.routes';
 import staffRoutes from '../../src/routes/staff.routes';
 import appointmentRoutes from '../../src/routes/appointments.routes';
+import settingsRoutes from '../../src/routes/settings.routes';
 import incidentRoutes from '../../src/routes/incidents.routes';
 import notificationRoutes from '../../src/routes/notifications.routes';
 import { pharmacyRouter, billingRouter } from '../../src/routes/pharmacyBilling.routes';
@@ -50,6 +51,7 @@ export const buildApp = (): express.Express => {
   app.use('/api/billing', billingRouter);
   app.use('/api/staff', staffRoutes);
   app.use('/api/appointments', appointmentRoutes);
+  app.use('/api/settings', settingsRoutes);
   app.use('/api/incidents', incidentRoutes);
   app.use('/api/notifications', notificationRoutes);
   app.use(errorHandler);

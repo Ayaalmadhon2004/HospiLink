@@ -23,14 +23,13 @@ export const isPatientCodeConflict = (error: unknown): boolean => {
 
 // Next free number: above both the row count and the highest existing PT-<n>,
 // so deleted or seeded rows can't make the count-based guess collide.
-export const nextPatientNumber = async (db: Pick<typeof prisma, 'patient'> = prisma): Promise<number> => {
+export const nextPatientNumber = async (db: Pick<typeof prisma, 'patient' | '$queryRaw'> = prisma): Promise<number> => {
   const count = await db.patient.count();
-  const agg = await db.patient.aggregate({
-    _max: { patientCode: true },
-    where: { patientCode: { startsWith: 'PT-' } },
-  });
-  const highest = Number(agg?._max?.patientCode?.slice(3));
-  return Math.max(PATIENT_CODE_BASE + count, Number.isFinite(highest) ? highest : 0) + 1;
+  // Compared as numbers: as text 'PT-9999' sorts above 'PT-10000'. Prisma's aggregate cannot cast, hence raw SQL.
+  const rows = await db.$queryRaw<{ highest: bigint | null }[]>`
+    SELECT MAX(CAST(substring("patientCode" FROM 4) AS BIGINT)) AS highest
+    FROM "Patient" WHERE "patientCode" ~ '^PT-[0-9]{1,15}$'`;
+  return Math.max(PATIENT_CODE_BASE + count, Number(rows?.[0]?.highest ?? 0)) + 1;
 };
 
 export interface AdmitInput {
