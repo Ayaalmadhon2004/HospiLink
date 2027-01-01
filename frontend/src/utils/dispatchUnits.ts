@@ -26,6 +26,7 @@ export interface DispatchUnit {
   lng?: number | null;
   eta?: number | null;
   lastUpdated?: string;
+  department?: string;
 }
 
 interface StatusStyle {

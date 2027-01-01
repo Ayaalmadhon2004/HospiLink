@@ -406,6 +406,13 @@
       "zoneHint": "Hospital time ({{zone}})",
       "endHint": "A night shift ends on the next day",
       "endBeforeStart": "The shift must end after it starts."
+    },
+    "unit": {
+      "code": "Unit code",
+      "codePlaceholder": "e.g. AMB-04",
+      "type": "Unit type",
+      "department": "Department",
+      "crew": "Crew"
     }
   },
   "patients": {
@@ -892,6 +899,26 @@
       "critical": "Critical mission",
       "prolongedOnScene": "Prolonged on scene",
       "delayed": "Delayed"
+    },
+    "fleet": {
+      "title": "Fleet",
+      "subtitle": "Every unit, including those off duty",
+      "add": "Add unit",
+      "addTitle": "Add unit",
+      "editTitle": "Edit {{unit}}",
+      "save": "Save changes",
+      "edit": "Edit {{unit}}",
+      "delete": "Delete {{unit}}",
+      "itemName": "Unit",
+      "itemType": "unit",
+      "empty": "No units yet",
+      "loadError": "Could not load the units.",
+      "position": "Position:",
+      "noPosition": "No position reported",
+      "onCall": "This unit is on a call",
+      "onUnit": "on {{unit}}",
+      "crewLoadError": "Could not load the staff list.",
+      "noStaff": "No active staff members"
     }
   },
   "settings": {
