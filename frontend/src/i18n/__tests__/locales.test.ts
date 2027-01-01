@@ -71,6 +71,7 @@ describe('Arabic plurals', () => {
   ])('incidents.minutesAgo with count %i renders "%s"', async (count, expected) => {
     const { default: i18n } = await import('i18next');
     await import('..');
+    await i18n.loadLanguages('ar');
     expect(i18n.t('incidents.minutesAgo', { count, lng: 'ar' })).toBe(expected);
   });
 });
