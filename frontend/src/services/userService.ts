@@ -1,12 +1,12 @@
 // services/userService.ts
-import { apiGet, apiPost, apiPut } from './api';
-import type { ApiResponse } from '../types/api';
+import { apiPost, apiPut } from './api';
+import { apiGetAll } from './paginate';
 import type { Role } from '../configs/permissions';
 import type { ManagedUser } from '../types/user';
 
 export const USERS_KEY = ['users'];
 
-export const getUsers = async (): Promise<ManagedUser[]> => (await apiGet<ApiResponse<ManagedUser[]>>('/users')).data;
+export const getUsers = async (): Promise<ManagedUser[]> => (await apiGetAll<ManagedUser>('/users')).data ?? [];
 export interface InviteUserBody {
   name: string;
   email: string;

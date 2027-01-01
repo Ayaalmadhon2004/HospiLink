@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Plus } from 'lucide-react';
-import { apiGet, apiPost } from '../../services/api';
-import type { ApiResponse } from '../../types/api';
+import { apiPost } from '../../services/api';
+import { apiGetAll } from '../../services/paginate';
 import { FormModal } from '../Form';
 import { dispatchCallFields, type DispatchCallFormValues } from '../../configs/entityConfigs';
 import type { DispatchCallInfo } from '../../utils/dispatchUnits';
@@ -21,7 +21,7 @@ const PendingCalls = () => {
 
   const { data: calls = [], isError } = useQuery({
     queryKey: CALLS_KEY,
-    queryFn: async () => (await apiGet<ApiResponse<DispatchCallInfo[]>>('/dispatch/calls', { status: 'PENDING' }))?.data ?? [],
+    queryFn: async () => (await apiGetAll<DispatchCallInfo>('/dispatch/calls', { status: 'PENDING' })).data ?? [],
     refetchInterval: POLL_INTERVAL_MS,
   });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['dispatch-calls'] });

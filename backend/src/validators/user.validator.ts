@@ -1,7 +1,7 @@
 // backend/src/validators/user.validator.ts
 import { z } from 'zod';
 import { ShiftType } from '@prisma/client';
-import { nonEmpty, enumValue } from './common.validator';
+import { nonEmpty, enumValue, pageQueryShape } from './common.validator';
 
 export const roleEnum = z.enum(['ADMIN', 'DOCTOR', 'NURSE', 'DISPATCHER']);
 const accountStatusEnum = z.enum(['PENDING', 'ACTIVE', 'DISABLED']);
@@ -28,6 +28,7 @@ export const changeRoleSchema = z.object({ role: roleEnum });
 export const activateUserSchema = z.object({ role: roleEnum });
 
 export const listUsersQuerySchema = z.object({
+  ...pageQueryShape,
   accountStatus: accountStatusEnum.optional(),
   // Only logins that are not yet linked to a staff member (for the "link login" picker).
   linkable: z.literal('true').optional(),

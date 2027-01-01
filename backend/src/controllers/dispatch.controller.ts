@@ -9,6 +9,7 @@ import { notify } from '../services/notification.service';
 import {
   assignUnitTx, closeCallTx, crewBelongsToHospital, isUniqueViolation, LifecycleError, unitInclude, updateUnitStatusTx,
 } from '../services/dispatchLifecycle';
+import { pageParams, pageInfo, MAX_PAGE_LIMIT } from '../utils/pagination';
 
 // Dispatch events go to dispatchers and admins, never the actor.
 const dispatchRecipients = (hospitalId: string, actorId?: string) => ({
@@ -64,11 +65,21 @@ export const getActiveUnits = async (req: Request, res: Response) => {
 export const getCalls = async (req: Request, res: Response) => {
   try {
     const { status } = req.query as { status?: CallStatus };
-    const calls = await prisma.dispatchCall.findMany({
-      where: { status: status ?? 'PENDING', hospitalId: hospitalIdOf(req) },
-      orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
-    });
-    res.status(200).json({ success: true, data: calls });
+    const where = { status: status ?? 'PENDING', hospitalId: hospitalIdOf(req) };
+    // Closed calls pile up for ever: newest first. The open queue stays most urgent and longest waiting first.
+    const closed = where.status === 'COMPLETED' || where.status === 'CANCELLED';
+    // The largest page by default, so a client that does not page never loses part of a busy open queue.
+    const page = pageParams(req.query, MAX_PAGE_LIMIT);
+    const [calls, totalCount] = await Promise.all([
+      prisma.dispatchCall.findMany({
+        where,
+        orderBy: closed ? [{ createdAt: 'desc' }, { id: 'desc' }] : [{ priority: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }],
+        skip: page.skip,
+        take: page.take,
+      }),
+      prisma.dispatchCall.count({ where }),
+    ]);
+    res.status(200).json({ success: true, count: calls.length, data: calls, pagination: pageInfo(page, totalCount) });
   } catch (error: unknown) {
     handleError(res, error, 'Failed to fetch calls');
   }
