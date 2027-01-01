@@ -14,7 +14,7 @@
 - Tenant: every loader is scoped by the caller's hospital (directly or through the patient) and skips soft-deleted patients.
 - Rate limit: 10 exports per minute per IP, on top of the general limiter. Every export is written to the audit log (`EXPORT_DATA`, the URL shows type and period).
 - **Excel:** real numbers and dates (sortable, summable), money in major units with `#,##0.00`, frozen header, filter. Text cells starting with `= + - @` (or tab / CR) get a leading `'` so a patient named `=HYPERLINK(...)` is data, not a formula (`services/exports/sanitize.ts`).
-- **PDF:** landscape A4, repeating header, "Page x of y", dates in UTC. It uses the built-in PDF fonts, so **Arabic text (e.g. an Arabic patient name) does not render in the PDF**; the Excel export is unaffected. To fix: register a Unicode font (e.g. Noto Naskh Arabic) with `doc.registerFont` in `pdfWriter.ts` and shape/bidi the strings (pdfkit does not reorder RTL text on its own).
+- **PDF:** landscape A4, repeating header, "Page x of y", dates in UTC (both formats label date columns "(UTC)"). It uses the built-in PDF fonts, so **Arabic text (e.g. an Arabic patient name) does not render in the PDF**; the Excel export is unaffected. To fix: register a Unicode font (e.g. Noto Naskh Arabic) with `doc.registerFont` in `pdfWriter.ts` and shape/bidi the strings (pdfkit does not reorder RTL text on its own).
 - Exports hold bulk patient data: handle downloaded files as such.
 
 ## Adding a dataset

@@ -2,7 +2,7 @@
 import type { Writable } from 'stream';
 import ExcelJS from 'exceljs';
 import { sanitizeCell } from './sanitize';
-import { MINOR_PER_MAJOR } from './format';
+import { columnHeader, MINOR_PER_MAJOR } from './format';
 import type { CellValue, ExportColumn, ExportDataset } from './types';
 
 const NUM_FORMAT: Partial<Record<ExportColumn['kind'], string>> = { money: '#,##0.00', datetime: 'yyyy-mm-dd hh:mm' };
@@ -20,7 +20,7 @@ export const writeXlsx = async (data: ExportDataset, out: Writable, meta: { hosp
   wb.creator = 'HospiLink';
   wb.created = meta.generatedAt;
   const ws = wb.addWorksheet(data.title, { views: [{ state: 'frozen', ySplit: 1 }] });
-  ws.columns = data.columns.map((c) => ({ header: c.header, key: c.key, width: c.width, style: NUM_FORMAT[c.kind] ? { numFmt: NUM_FORMAT[c.kind] } : {} }));
+  ws.columns = data.columns.map((c) => ({ header: columnHeader(c), key: c.key, width: c.width, style: NUM_FORMAT[c.kind] ? { numFmt: NUM_FORMAT[c.kind] } : {} }));
   ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: data.columns.length } };
   const header = ws.getRow(1);
   header.font = { bold: true, color: { argb: 'FFFFFFFF' } };
