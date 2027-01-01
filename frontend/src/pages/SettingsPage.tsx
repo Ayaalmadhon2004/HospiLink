@@ -8,6 +8,7 @@ import { getTimezoneOptions } from '../utils/datetime';
 import { TwoFactorPanel } from '../components/TwoFactorPanel';
 import { Field, SectionHeader, SettingRow, Toggle } from '../components/Settings/SettingsParts';
 import { HospitalTimezone } from '../components/Settings/HospitalTimezone';
+import { ChangePasswordForm } from '../components/Settings/ChangePasswordForm';
 import { ProfileForm } from '../components/Settings/ProfileForm';
 import { FIELD_GRID, INPUT_CLASS, READONLY_CLASS } from '../components/Settings/settingsStyles';
 
@@ -107,7 +108,10 @@ const SettingsPage: React.FC = () => {
       <section className="bg-white rounded-xl shadow-sm p-4 sm:p-6 mb-6">
         <SectionHeader icon={<Shield className="w-5 h-5 text-teal-600" aria-hidden="true" />} title={t('settings.security.title')} />
         <div className="space-y-6">
-          <TwoFactorPanel enabled={settings.security.twoFactorAuth} onChanged={() => void refresh()} />
+          <ChangePasswordForm email={settings.profile.email} />
+          <div className="border-t border-gray-100 pt-6">
+            <TwoFactorPanel enabled={settings.security.twoFactorAuth} onChanged={() => void refresh()} />
+          </div>
           <SettingRow
             title={t('settings.security.autoLockIdleSessions.title')}
             description={t('settings.security.autoLockIdleSessions.description')}

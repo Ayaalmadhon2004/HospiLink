@@ -1,5 +1,5 @@
 // frontend/src/services/authService.ts
-import { apiPost, apiGet } from './api';
+import { apiPost, apiGet, apiPut } from './api';
 
 // ============================================
 // LOGIN
@@ -89,6 +89,10 @@ export const forgotPassword = (email: string) => apiPost('/auth/forgot-password'
 
 export const resetPassword = (token: string, password: string) =>
   apiPost('/auth/reset-password', { token, password });
+
+// Signs out every other session; the response carries a fresh cookie for this one.
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  apiPut('/auth/password', { currentPassword, newPassword });
 
 export const verifyEmail = (token: string) => apiPost('/auth/verify-email', { token });
 
