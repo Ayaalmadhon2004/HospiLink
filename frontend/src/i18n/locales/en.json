@@ -1104,9 +1104,11 @@
       "retry": "Try again"
     },
     "thresholds": {
+      "below": "below {{value}}",
+      "above": "above {{value}}",
       "open": "Alert limits",
       "title": "Vital alert limits",
-      "hint": "These limits colour readings and raise alerts for patients of the department. Changes apply to readings recorded from now on; stored alerts do not change.",
+      "hint": "These limits colour readings and raise alerts for patients of the department. Colours always follow the current limits; alerts already raised do not change.",
       "readOnly": "These limits colour readings and raise alerts. Only doctors and administrators can change them.",
       "department": "Department",
       "normal": "Normal",
