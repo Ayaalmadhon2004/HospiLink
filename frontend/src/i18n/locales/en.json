@@ -226,6 +226,7 @@
       "CHALLENGE_EXPIRED": "This sign-in step timed out. Please sign in again.",
       "ALREADY_DISCHARGED": "This patient is already discharged.",
       "STAFF_INACTIVE": "This staff member is inactive and cannot be booked.",
+      "APPOINTMENT_COMPLETED": "A completed appointment cannot be cancelled.",
       "SHIFT_OVERLAP": "This staff member already has a shift at that time.",
       "RATE_LIMITED": "Too many requests. Please try again later.",
       "ACCOUNT_PENDING": "Your account is pending admin approval.",

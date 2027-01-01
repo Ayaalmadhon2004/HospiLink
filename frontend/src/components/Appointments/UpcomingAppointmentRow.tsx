@@ -55,14 +55,17 @@ export const UpcomingAppointmentRow = ({ apt, onEdit, onDelete }: Props) => {
         >
           <Pencil size={14} />
         </button>
-        <button
-          onClick={() => onDelete(apt.id, t('appointments.appointmentFor', { name: apt.patient?.name || t('common.unknown') }))}
-          className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-          title={t('common.delete')}
-          aria-label={t('common.delete')}
-        >
-          <Trash2 size={14} />
-        </button>
+        {/* A completed visit stays on record (the API refuses to cancel it). */}
+        {apt.status !== 'COMPLETED' && (
+          <button
+            onClick={() => onDelete(apt.id, t('appointments.appointmentFor', { name: apt.patient?.name || t('common.unknown') }))}
+            className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+            title={t('common.delete')}
+            aria-label={t('common.delete')}
+          >
+            <Trash2 size={14} />
+          </button>
+        )}
       </div>
     </div>
   );
