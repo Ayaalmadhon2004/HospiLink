@@ -74,7 +74,7 @@ export const createBed = async (req: Request, res: Response) => {
 
     // OCCUPIED <=> has a patient, and a brand new bed has none.
     if (status === 'OCCUPIED') {
-      return res.status(400).json({ success: false, message: 'A new bed has no patient: it cannot be OCCUPIED' });
+      return res.status(400).json({ success: false, code: 'BED_NEEDS_PATIENT', message: 'A new bed has no patient: it cannot be OCCUPIED' });
     }
 
     const ward = await prisma.ward.findFirst({ where: { id: wardId, hospitalId }, select: { id: true } });
@@ -95,7 +95,7 @@ export const createBed = async (req: Request, res: Response) => {
     res.status(201).json({ success: true, data: bed });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return res.status(409).json({ success: false, message: 'A bed with this number already exists in the ward' });
+      return res.status(409).json({ success: false, code: 'BED_NUMBER_TAKEN', message: 'A bed with this number already exists in the ward' });
     }
     logger.error({ err: error }, 'Create bed error:');
     res.status(500).json({ success: false, message: 'Internal server error' });
@@ -122,10 +122,10 @@ export const updateBedStatus = async (req: Request, res: Response) => {
     const assigning = typeof patientId === 'string' && patientId !== '';
     const unassigning = patientId === null || patientId === '';
     if (assigning && status && status !== 'OCCUPIED') {
-      return res.status(400).json({ success: false, message: 'A bed with a patient must be OCCUPIED' });
+      return res.status(400).json({ success: false, code: 'BED_HAS_PATIENT', message: 'A bed with a patient must be OCCUPIED' });
     }
     if (unassigning && status === 'OCCUPIED') {
-      return res.status(400).json({ success: false, message: 'A bed without a patient cannot be OCCUPIED' });
+      return res.status(400).json({ success: false, code: 'BED_NEEDS_PATIENT', message: 'A bed without a patient cannot be OCCUPIED' });
     }
     const bed = await prisma.$transaction(async (tx) => {
       // Read under the lock: a concurrent admit, move or discharge cannot change who is in the bed meanwhile.
@@ -136,10 +136,10 @@ export const updateBedStatus = async (req: Request, res: Response) => {
       });
       if (!existing) throw new BedRuleError(404, 'Bed not found', 'BED_NOT_FOUND');
       if (patientId === undefined && status === 'OCCUPIED' && !existing.patient) {
-        throw new BedRuleError(400, 'Assign a patient to mark the bed as occupied');
+        throw new BedRuleError(400, 'Assign a patient to mark the bed as occupied', 'BED_NEEDS_PATIENT');
       }
       if (patientId === undefined && status && status !== 'OCCUPIED' && existing.patient) {
-        throw new BedRuleError(409, 'The bed has a patient: unassign, move or discharge the patient first');
+        throw new BedRuleError(409, 'The bed has a patient: unassign, move or discharge the patient first', 'BED_HAS_PATIENT');
       }
 
       const data: Prisma.BedUpdateInput = {};
@@ -150,8 +150,8 @@ export const updateBedStatus = async (req: Request, res: Response) => {
         if (existing.patient?.id !== patientId) {
           const patient = await tx.patient.findFirst({ where: { id: patientId, hospitalId, deletedAt: null }, select: { id: true, bedId: true, status: true } });
           if (!patient) throw new BedRuleError(404, 'Patient not found', 'PATIENT_NOT_FOUND');
-          if (patient.status === 'DISCHARGED') throw new BedRuleError(400, 'A discharged patient cannot be assigned a bed');
-          if (existing.patient) throw new BedRuleError(409, 'The bed is already occupied by another patient');
+          if (patient.status === 'DISCHARGED') throw new BedRuleError(400, 'A discharged patient cannot be assigned a bed', 'PATIENT_DISCHARGED');
+          if (existing.patient) throw new BedRuleError(409, 'The bed is already occupied by another patient', 'BED_OCCUPIED');
           await claimBed(tx, id, hospitalId); // atomic: only a free AVAILABLE bed
           if (patient.bedId) await releaseBed(tx, patient.bedId, hospitalId);
           await tx.patient.update({ where: { id: patient.id }, data: { bedId: id } });
@@ -172,7 +172,7 @@ export const updateBedStatus = async (req: Request, res: Response) => {
       return res.status(error.status).json({ success: false, code: error.code, message: error.message });
     }
     if (isUniqueViolation(error)) {
-      return res.status(409).json({ success: false, message: 'A bed with this number already exists in the ward' });
+      return res.status(409).json({ success: false, code: 'BED_NUMBER_TAKEN', message: 'A bed with this number already exists in the ward' });
     }
     logger.error({ err: error }, 'Update bed error:');
     res.status(500).json({ success: false, message: 'Internal server error' });
@@ -192,7 +192,7 @@ export const deleteBed = async (req: Request, res: Response) => {
         select: { id: true, patient: { select: { id: true } } },
       });
       if (!existing) throw new BedRuleError(404, 'Bed not found', 'BED_NOT_FOUND');
-      if (existing.patient) throw new BedRuleError(409, 'The bed has a patient: move or discharge the patient first');
+      if (existing.patient) throw new BedRuleError(409, 'The bed has a patient: move or discharge the patient first', 'BED_HAS_PATIENT');
       await tx.bed.delete({ where: { id } });
     }, BED_TX_OPTIONS);
     res.status(200).json({ success: true, message: 'Bed deleted' });

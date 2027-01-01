@@ -7,7 +7,10 @@ import jwt from 'jsonwebtoken';
 import { JWT_SECRET } from '../../src/config/jwt';
 import { notesRouter, medicationsRouter, prescriptionsRouter, labOrdersRouter } from '../../src/routes/clinical.routes';
 
-jest.mock('../../src/middlewares/audit.middleware', () => ({ logActivity: () => (_r: any, _s: any, n: any) => n() }));
+jest.mock('../../src/middlewares/audit.middleware', () => ({
+  ...jest.requireActual('../../src/middlewares/audit.middleware'),
+  logActivity: () => (_r: any, _s: any, n: any) => n(),
+}));
 jest.mock('../../src/services/notification.service', () => ({ notify: jest.fn().mockResolvedValue([]) }));
 
 const app = express();
@@ -37,6 +40,19 @@ describe('clinical record access', () => {
     prismaMock.clinicalNote.findMany.mockResolvedValue([]);
     prismaMock.clinicalNote.count.mockResolvedValue(0);
     for (const r of ['ADMIN', 'DOCTOR', 'NURSE']) expect((await call('get', `/clinical-notes?patientId=${ID}`, r)).status).toBe(200);
+  });
+
+  it.each([
+    ['clinical-notes', 'clinicalNote', 'VIEW_CLINICAL_NOTES'],
+    ['prescriptions', 'prescription', 'VIEW_PRESCRIPTIONS'],
+    ['lab-orders', 'labOrder', 'VIEW_LAB_ORDERS'],
+  ])('reading %s of a patient is audited', async (path, model, action) => {
+    prismaMock[model].findMany.mockResolvedValue([]);
+    prismaMock[model].count.mockResolvedValue(0);
+    const patientId = ID.replace(/0$/, '9');
+    await call('get', `/${path}?patientId=${patientId}`, 'DOCTOR');
+    await new Promise(setImmediate);
+    expect(prismaMock.auditLog.create).toHaveBeenCalledWith({ data: expect.objectContaining({ action, entityId: patientId }) });
   });
 
   it('writes: prescriptions and lab orders are DOCTOR-only', async () => {

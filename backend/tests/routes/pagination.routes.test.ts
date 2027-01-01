@@ -10,6 +10,7 @@ import appointmentRoutes from '../../src/routes/appointments.routes';
 import vitalsRoutes from '../../src/routes/vitals.routes';
 import notificationRoutes from '../../src/routes/notifications.routes';
 
+jest.mock('../../src/middlewares/readAudit.middleware', () => ({ logRead: () => (_r: any, _s: any, n: any) => n() }));
 jest.mock('../../src/middlewares/audit.middleware', () => ({
   logActivity: () => (_req: unknown, _res: unknown, next: () => void) => next(),
 }));

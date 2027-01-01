@@ -74,7 +74,7 @@ export const submitResults = async (req: Request, res: Response) => {
       await tx.labResult.createMany({ data: rows });
       return true;
     });
-    if (!done) return fail(res, 409, 'CONFLICT', 'Results were already entered or the order was cancelled');
+    if (!done) return fail(res, 409, 'LAB_ORDER_CLOSED', 'Results were already entered or the order was cancelled');
 
     const critical = rows.filter((r) => isCritical(r.flag));
     if (critical.length > 0) {
@@ -104,7 +104,7 @@ export const cancelLabOrder = async (req: Request, res: Response) => {
     const order = await prisma.labOrder.findFirst({ where: { id, hospitalId, patient: { deletedAt: null } }, select: { id: true } });
     if (!order) return fail(res, 404, 'NOT_FOUND', 'Lab order not found');
     const { count } = await prisma.labOrder.updateMany({ where: { id, hospitalId, status: 'ORDERED' }, data: { status: 'CANCELLED' } });
-    if (count === 0) return fail(res, 409, 'CONFLICT', 'Only an order that is still waiting for results can be cancelled');
+    if (count === 0) return fail(res, 409, 'LAB_ORDER_CLOSED', 'Only an order that is still waiting for results can be cancelled');
     return ok(res, { id, status: 'CANCELLED' });
   } catch (error: unknown) {
     logger.error({ err: error }, 'Cancel lab order error:');

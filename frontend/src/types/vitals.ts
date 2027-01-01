@@ -12,7 +12,7 @@ export interface Vitals {
   notes?: string | null;
   isCritical: boolean;
   alertType?: string | null;
-  patient?: { id: string; name: string; patientCode?: string };
+  patient?: { id?: string; name: string; patientCode?: string; department?: string };
 }
 
 /** The readings of one entry (what the cards and charts need). */
@@ -29,7 +29,10 @@ export interface VitalAlert {
   recordedAt: string;
   heartRate?: number;
   systolicBP?: number;
+  diastolicBP?: number;
   spO2?: number;
+  temperature?: number;
+  respiratoryRate?: number;
 }
 
 /** Body of POST /vitals: only the metrics that were measured are sent. */
@@ -42,4 +45,21 @@ export interface RecordVitalsInput {
   temperature?: number;
   respiratoryRate?: number;
   notes?: string;
+}
+
+export type VitalType = 'HEART_RATE' | 'BP_SYSTOLIC' | 'BP_DIASTOLIC' | 'SPO2' | 'TEMPERATURE' | 'RESPIRATORY_RATE';
+
+export interface ThresholdLimits {
+  minNormal: number | null;
+  maxNormal: number | null;
+  minCritical: number | null;
+  maxCritical: number | null;
+}
+
+/** One rule of GET /vitals/thresholds?department=: a hospital override ('custom') or the built-in default. */
+export interface EffectiveThreshold extends ThresholdLimits {
+  vitalType: VitalType;
+  alertEnabled: boolean;
+  source: 'custom' | 'default';
+  id: string | null;
 }

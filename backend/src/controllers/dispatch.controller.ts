@@ -9,6 +9,7 @@ import { notify } from '../services/notification.service';
 import {
   assignUnitTx, closeCallTx, crewBelongsToHospital, isUniqueViolation, LifecycleError, unitInclude, updateUnitStatusTx,
 } from '../services/dispatchLifecycle';
+import { pageParams, pageInfo, MAX_PAGE_LIMIT } from '../utils/pagination';
 
 // Dispatch events go to dispatchers and admins, never the actor.
 const dispatchRecipients = (hospitalId: string, actorId?: string) => ({
@@ -64,11 +65,21 @@ export const getActiveUnits = async (req: Request, res: Response) => {
 export const getCalls = async (req: Request, res: Response) => {
   try {
     const { status } = req.query as { status?: CallStatus };
-    const calls = await prisma.dispatchCall.findMany({
-      where: { status: status ?? 'PENDING', hospitalId: hospitalIdOf(req) },
-      orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
-    });
-    res.status(200).json({ success: true, data: calls });
+    const where = { status: status ?? 'PENDING', hospitalId: hospitalIdOf(req) };
+    // Closed calls pile up for ever: newest first. The open queue stays most urgent and longest waiting first.
+    const closed = where.status === 'COMPLETED' || where.status === 'CANCELLED';
+    // The largest page by default, so a client that does not page never loses part of a busy open queue.
+    const page = pageParams(req.query, MAX_PAGE_LIMIT);
+    const [calls, totalCount] = await Promise.all([
+      prisma.dispatchCall.findMany({
+        where,
+        orderBy: closed ? [{ createdAt: 'desc' }, { id: 'desc' }] : [{ priority: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }],
+        skip: page.skip,
+        take: page.take,
+      }),
+      prisma.dispatchCall.count({ where }),
+    ]);
+    res.status(200).json({ success: true, count: calls.length, data: calls, pagination: pageInfo(page, totalCount) });
   } catch (error: unknown) {
     handleError(res, error, 'Failed to fetch calls');
   }
@@ -105,7 +116,7 @@ export const updateUnitStatus = async (req: Request, res: Response) => {
     res.status(200).json({ success: true, data: unit });
   } catch (error: unknown) {
     if (error instanceof LifecycleError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
+      return res.status(error.statusCode).json({ success: false, code: error.code, message: error.message });
     }
     handleError(res, error, 'Failed to update unit status');
   }
@@ -132,7 +143,7 @@ export const createUnit = async (req: Request, res: Response) => {
     res.status(201).json({ success: true, data: unit });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return res.status(409).json({ success: false, message: 'A unit with this code already exists' });
+      return res.status(409).json({ success: false, code: 'UNIT_CODE_TAKEN', message: 'A unit with this code already exists' });
     }
     handleError(res, error, 'Failed to create unit');
   }
@@ -164,7 +175,7 @@ export const updateUnit = async (req: Request, res: Response) => {
     res.status(200).json({ success: true, data: unit });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return res.status(409).json({ success: false, message: 'A unit with this code already exists' });
+      return res.status(409).json({ success: false, code: 'UNIT_CODE_TAKEN', message: 'A unit with this code already exists' });
     }
     handleError(res, error, 'Failed to update unit');
   }
@@ -273,7 +284,7 @@ export const assignUnitToCall = async (req: Request, res: Response) => {
     res.status(200).json({ success: true, data: { call: updatedCall, unit: updatedUnit } });
   } catch (error: unknown) {
     if (error instanceof LifecycleError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
+      return res.status(error.statusCode).json({ success: false, code: error.code, message: error.message });
     }
     handleError(res, error, 'Failed to assign unit');
   }
@@ -297,7 +308,7 @@ const closeCall = (target: 'COMPLETED' | 'CANCELLED') => async (req: Request, re
     res.status(200).json({ success: true, data: { call, unit } });
   } catch (error: unknown) {
     if (error instanceof LifecycleError) {
-      return res.status(error.statusCode).json({ success: false, message: error.message });
+      return res.status(error.statusCode).json({ success: false, code: error.code, message: error.message });
     }
     handleError(res, error, target === 'COMPLETED' ? 'Failed to complete call' : 'Failed to cancel call');
   }

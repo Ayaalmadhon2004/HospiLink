@@ -46,6 +46,7 @@ export const noteHistory = async (req: Request, res: Response) => {
       nextId = row.supersedesId;
     }
     if (chain.length === 0) return fail(res, 404, 'NOT_FOUND', 'Note not found');
+    res.locals.auditEntityId = chain[0].patientId;
     return ok(res, chain);
   } catch (error: unknown) {
     logger.error({ err: error }, 'Note history error:');
@@ -81,7 +82,7 @@ export const amendNote = async (req: Request, res: Response) => {
     });
     if (!original) return fail(res, 404, 'NOT_FOUND', 'Note not found');
     if (!mayWrite(req.user?.role, original.type)) return fail(res, 403, 'FORBIDDEN', 'Your role cannot amend this type of note');
-    if (original.amendment) return fail(res, 409, 'CONFLICT', 'This note was already amended; amend the latest version');
+    if (original.amendment) return fail(res, 409, 'NOTE_ALREADY_AMENDED', 'This note was already amended; amend the latest version');
     const actor = await actorOf(req);
     const note = await prisma.clinicalNote.create({
       data: {
@@ -94,7 +95,7 @@ export const amendNote = async (req: Request, res: Response) => {
   } catch (error: unknown) {
     // supersedesId is unique: a concurrent amendment of the same version loses here.
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      return fail(res, 409, 'CONFLICT', 'This note was already amended; amend the latest version');
+      return fail(res, 409, 'NOTE_ALREADY_AMENDED', 'This note was already amended; amend the latest version');
     }
     logger.error({ err: error }, 'Amend note error:');
     return fail(res, 500, 'INTERNAL_ERROR', 'Failed to amend note');

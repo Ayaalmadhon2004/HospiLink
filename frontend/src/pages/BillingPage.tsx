@@ -3,7 +3,7 @@ import { ExportMenu } from '../components/Export/ExportMenu';
 // pages/BillingPage.tsx
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Receipt } from 'lucide-react';
 import { CreateInvoiceModal } from '../components/Billing/CreateInvoiceModal';
@@ -21,7 +21,13 @@ export const BillingPage = () => {
   const navigate = useNavigate();
   const [filter, setFilter] = useState<Filter>('ALL');
   const [creating, setCreating] = useState(false);
-  const invoices = useQuery({ queryKey: [...billingKeys.list, filter], queryFn: () => getInvoices(filter === 'ALL' ? undefined : filter) });
+  const [page, setPage] = useState(1);
+  const invoices = useQuery({
+    queryKey: [...billingKeys.list, filter, page],
+    queryFn: () => getInvoices(filter === 'ALL' ? undefined : filter, page),
+    placeholderData: keepPreviousData,
+  });
+  const pagination = invoices.data?.pagination;
 
   return (
     <div className="space-y-6">
@@ -38,7 +44,7 @@ export const BillingPage = () => {
 
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('billing.filter')}>
         {FILTERS.map((f) => (
-          <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}
+          <button key={f} aria-pressed={filter === f} onClick={() => { setFilter(f); setPage(1); }}
             className={`px-3 py-1.5 rounded-lg text-sm border ${filter === f ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300'}`}>
             {f === 'ALL' ? t('users.filters.ALL') : t(`billing.status.${f}`)}
           </button>
@@ -73,6 +79,15 @@ export const BillingPage = () => {
             </tbody>
           </table>
         </div>
+      )}
+      {pagination && pagination.totalPages > 1 && (
+        <nav className="flex flex-wrap items-center justify-between gap-3 text-sm text-gray-600" aria-label={t('billing.pages')}>
+          <span>{t('billing.count', { count: pagination.totalCount })} · {t('billing.page', { page: pagination.page, total: pagination.totalPages })}</span>
+          <div className="flex gap-2">
+            <button onClick={() => setPage(page - 1)} disabled={!pagination.hasPrevPage} className="px-3 py-1.5 rounded-lg border border-gray-300 disabled:opacity-40">{t('billing.prev')}</button>
+            <button onClick={() => setPage(page + 1)} disabled={!pagination.hasNextPage} className="px-3 py-1.5 rounded-lg border border-gray-300 disabled:opacity-40">{t('billing.next')}</button>
+          </div>
+        </nav>
       )}
       {creating && <CreateInvoiceModal onClose={() => setCreating(false)} onCreated={(id) => navigate(`/billing/${id}`)} />}
     </div>

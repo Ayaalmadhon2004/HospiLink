@@ -22,6 +22,7 @@ export interface AppointmentDoctor {
   name: string;
   role: string;
   department?: string;
+  isActive?: boolean;
 }
 
 export interface AppointmentFormOptions {
@@ -102,13 +103,18 @@ export const useAppointmentForm = ({ onClose, onSuccess, editingAppointment }: A
     const fetchDoctors = async () => {
       try {
         const res = await apiGet('/staff', { limit: '200' });
-        setDoctors(extractList<AppointmentDoctor>(res).filter((doctor) => isPhysician(doctor.role)));
+        // An inactive doctor cannot be booked; the one already on the edited appointment stays listed.
+        setDoctors(
+          extractList<AppointmentDoctor>(res).filter(
+            (doctor) => isPhysician(doctor.role) && (doctor.isActive !== false || doctor.id === editingAppointment?.doctorId),
+          ),
+        );
       } catch {
         // Doctor list stays empty on failure
       }
     };
     void fetchDoctors();
-  }, []);
+  }, [editingAppointment?.doctorId]);
 
   // ─── Handle Patient Selection ──────────────────────
   const handleSelectPatient = (patient: AppointmentPatient) => {

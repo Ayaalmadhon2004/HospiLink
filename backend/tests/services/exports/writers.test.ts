@@ -55,7 +55,7 @@ describe('writeXlsx', () => {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(buf as unknown as ArrayBuffer);
     const ws = wb.getWorksheet('Invoices')!;
-    expect(ws.getRow(1).values).toEqual([undefined, 'Name', 'Total', 'At', 'Critical', 'Age']);
+    expect(ws.getRow(1).values).toEqual([undefined, 'Name', 'Total', 'At (UTC)', 'Critical', 'Age']);
     const r2 = ws.getRow(2);
     expect(r2.getCell(1).value).toBe(`'=HYPERLINK("http://evil","x")`);
     expect(r2.getCell(2).value).toBe(1234.56);

@@ -14,6 +14,8 @@ import { ShiftRuleError, withFreeSlot } from '../services/shiftRules';
 
 // ─── Helpers ───────────────────────────────────────────────────────────
 
+const INACTIVE_MESSAGE = 'This staff member is inactive and cannot be given shifts';
+
 const handleError = (res: Response, error: unknown, message: string) => {
   if (error instanceof ShiftRuleError) {
     res.status(error.status).json({ success: false, code: error.code, message: error.message });
@@ -41,6 +43,9 @@ export const getStaff = async (req: Request, res: Response) => {
 
 // ─── Staff CRUD ────────────────────────────────────────────────────────
 
+// Tells open staff directories to read the list again; ids only, no personal data on the wire.
+const announceStaff = (hospitalId: string, id: string, ...departments: string[]) =>
+  getIO().to(shiftRooms(hospitalId, ...departments)).emit('staff-update', { id });
 
 // GET /api/staff/:id - Get single staff
 export const getStaffById = async (req: Request, res: Response) => {
@@ -70,19 +75,20 @@ export const createStaff = async (req: Request, res: Response) => {
   try {
     const outcome = await createStaffRecord(req.body as CreateStaffInput, hospitalIdOf(req));
     if (outcome.kind === 'email-other-hospital') {
-      return res.status(409).json({ success: false, message: 'This email is already used by another account' });
+      return res.status(409).json({ success: false, code: 'EMAIL_IN_USE', message: 'This email is already used by another account' });
     }
     if (outcome.kind === 'login-already-linked') {
-      return res.status(409).json({ success: false, message: 'A login with this email is already linked to another staff member' });
+      return res.status(409).json({ success: false, code: 'LOGIN_ALREADY_LINKED', message: 'A login with this email is already linked to another staff member' });
     }
     const { staff, newUserId } = outcome;
 
     if (newUserId) sendSetPasswordMail(newUserId, (req.body as CreateStaffInput).email);
+    announceStaff(hospitalIdOf(req), staff.id, staff.department);
 
     res.status(201).json({ success: true, data: toStaffDto(staff) });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return res.status(409).json({ success: false, message: 'A staff member with this email already exists' });
+      return res.status(409).json({ success: false, code: 'STAFF_EMAIL_TAKEN', message: 'A staff member with this email already exists' });
     }
     handleError(res, error, 'Failed to create staff');
   }
@@ -95,7 +101,7 @@ export const updateStaff = async (req: Request, res: Response) => {
     const updateData = req.body;
 
     const hospitalId = hospitalIdOf(req);
-    const existing = await prisma.staff.findFirst({ where: { id, hospitalId }, select: { id: true, userId: true } });
+    const existing = await prisma.staff.findFirst({ where: { id, hospitalId }, select: { id: true, userId: true, department: true } });
     if (!existing) return res.status(404).json({ success: false, code: 'STAFF_NOT_FOUND', message: 'Staff not found' });
 
     const data = await buildStaffUpdate(updateData, existing, hospitalId);
@@ -104,11 +110,13 @@ export const updateStaff = async (req: Request, res: Response) => {
       where: { id },
       data,
     });
+    // The old department hears it too: the member may have left its screen.
+    announceStaff(hospitalId, id, existing.department, staff.department);
 
     res.status(200).json({ success: true, data: toStaffDto(staff) });
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return res.status(409).json({ success: false, message: 'A staff member with this email already exists' });
+      return res.status(409).json({ success: false, code: 'STAFF_EMAIL_TAKEN', message: 'A staff member with this email already exists' });
     }
     handleError(res, error, 'Failed to update staff');
   }
@@ -127,13 +135,14 @@ export const setStaffLogin = async (req: Request, res: Response) => {
       case 'user-not-found':
         return res.status(404).json({ success: false, code: 'USER_NOT_FOUND', message: 'User not found' });
       case 'already-linked':
-        return res.status(409).json({ success: false, message: 'This login is already linked to another staff member' });
+        return res.status(409).json({ success: false, code: 'LOGIN_ALREADY_LINKED', message: 'This login is already linked to another staff member' });
       case 'ok':
+        announceStaff(hospitalIdOf(req), id, outcome.staff.department);
         return res.status(200).json({ success: true, data: toStaffDto(outcome.staff) });
     }
   } catch (error: unknown) {
     if (isUniqueViolation(error)) {
-      return res.status(409).json({ success: false, message: 'This login is already linked to another staff member' });
+      return res.status(409).json({ success: false, code: 'LOGIN_ALREADY_LINKED', message: 'This login is already linked to another staff member' });
     }
     handleError(res, error, 'Failed to link staff login');
   }
@@ -144,16 +153,18 @@ export const deleteStaff = async (req: Request, res: Response) => {
   try {
     const { id } = req.params as { id: string };
 
-    const existing = await prisma.staff.findFirst({ where: { id, hospitalId: hospitalIdOf(req) }, select: { id: true } });
+    const hospitalId = hospitalIdOf(req);
+    const existing = await prisma.staff.findFirst({ where: { id, hospitalId }, select: { id: true, department: true } });
     if (!existing) return res.status(404).json({ success: false, code: 'STAFF_NOT_FOUND', message: 'Staff not found' });
 
     await prisma.staff.delete({ where: { id } });
+    announceStaff(hospitalId, id, existing.department);
 
     res.status(200).json({ success: true, message: 'Staff deleted' });
   } catch (error: unknown) {
     // Appointments keep their doctor (ON DELETE RESTRICT): history is never orphaned.
     if (isForeignKeyViolation(error)) {
-      return res.status(409).json({ success: false, message: 'Staff member has appointments: reassign or cancel them first' });
+      return res.status(409).json({ success: false, code: 'STAFF_HAS_APPOINTMENTS', message: 'Staff member has appointments: reassign or cancel them first' });
     }
     handleError(res, error, 'Failed to delete staff');
   }
@@ -190,8 +201,9 @@ export const createShift = async (req: Request, res: Response) => {
     const { staffId, type, startTime, endTime, department, notes } = req.body;
     const hospitalId = hospitalIdOf(req);
 
-    const owner = await prisma.staff.findFirst({ where: { id: staffId, hospitalId }, select: { id: true } });
+    const owner = await prisma.staff.findFirst({ where: { id: staffId, hospitalId }, select: { id: true, isActive: true } });
     if (!owner) return res.status(404).json({ success: false, code: 'STAFF_NOT_FOUND', message: 'Staff not found' });
+    if (owner.isActive === false) return res.status(409).json({ success: false, code: 'STAFF_INACTIVE', message: INACTIVE_MESSAGE });
 
     const times = { staffId, startTime: new Date(startTime), endTime: new Date(endTime) };
     const shift = await withFreeSlot(times, (tx) =>
@@ -219,7 +231,7 @@ export const updateShift = async (req: Request, res: Response) => {
 
     const existing = await prisma.shift.findFirst({
       where: { id, staff: { hospitalId } },
-      select: { id: true, staffId: true, startTime: true, endTime: true, department: true },
+      select: { id: true, staffId: true, startTime: true, endTime: true, department: true, staff: { select: { isActive: true } } },
     });
     if (!existing) return res.status(404).json({ success: false, code: 'SHIFT_NOT_FOUND', message: 'Shift not found' });
 
@@ -230,6 +242,12 @@ export const updateShift = async (req: Request, res: Response) => {
       department,
       notes,
     };
+    const moved =
+      (data.startTime && data.startTime.getTime() !== existing.startTime.getTime()) ||
+      (data.endTime && data.endTime.getTime() !== existing.endTime.getTime());
+    if (moved && existing.staff?.isActive === false) {
+      return res.status(409).json({ success: false, code: 'STAFF_INACTIVE', message: INACTIVE_MESSAGE });
+    }
     const include = { staff: { select: { name: true, role: true, avatar: true } } };
     // Only a change of time can create a clash (old overlapping rows stay editable otherwise).
     const shift =

@@ -20,9 +20,11 @@ interface StaffMember {
 
 interface StaffCardProps {
   member: StaffMember;
+  /** The hospital's zone, for the times of the shift in progress. */
+  timeZone?: string;
 }
 
-export const StaffCard = ({ member }: StaffCardProps) => {
+export const StaffCard = ({ member, timeZone }: StaffCardProps) => {
   const { t } = useTranslation();
   const roleLabel = t(`staff.roles.${member.role}`, { defaultValue: member.role });
   const statusLabel = member.isActive ? t('staff.status.ACTIVE') : t('staff.status.INACTIVE');
@@ -112,8 +114,9 @@ export const StaffCard = ({ member }: StaffCardProps) => {
               {enumLabel(t, 'shiftType', currentShift.type)}
             </span>
             <span className="text-clinic-text/70 text-xs">
-              {formatTime(currentShift.startTime)} - 
-              {formatTime(currentShift.endTime)}
+              <bdi>{formatTime(currentShift.startTime, { timeZone, hour: '2-digit', minute: '2-digit' })}</bdi>
+              {' – '}
+              <bdi>{formatTime(currentShift.endTime, { timeZone, hour: '2-digit', minute: '2-digit' })}</bdi>
             </span>
           </div>
         </div>

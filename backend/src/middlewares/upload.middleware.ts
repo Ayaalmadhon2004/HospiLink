@@ -10,7 +10,7 @@ const fileFilter = (req: Request, file: Express.Multer.File, cb: multer.FileFilt
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(Object.assign(new Error('Invalid file type. Only JPEG, PNG, and PDF are allowed!'), { status: 400 }));
+    cb(Object.assign(new Error('Invalid file type. Only JPEG, PNG, and PDF are allowed!'), { status: 400, code: 'INVALID_FILE_TYPE' }));
   }
 };
 

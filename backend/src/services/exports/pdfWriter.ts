@@ -1,7 +1,7 @@
 // backend/src/services/exports/pdfWriter.ts
 import type { Writable } from 'stream';
 import PDFDocument from 'pdfkit';
-import { displayValue } from './format';
+import { columnHeader, displayValue } from './format';
 import type { ExportDataset } from './types';
 
 const MARGIN = 28;
@@ -46,7 +46,7 @@ export const writePdf = (data: ExportDataset, out: Writable, meta: { hospital: s
       doc.moveDown(0.6);
     };
 
-    const headerCells = data.columns.map((c) => c.header);
+    const headerCells = data.columns.map(columnHeader);
     const footerSpace = 24;
     title();
     doc.font('Helvetica-Bold').fontSize(FONT_SIZE);

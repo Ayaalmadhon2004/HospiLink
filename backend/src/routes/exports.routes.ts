@@ -1,6 +1,6 @@
 // backend/src/routes/exports.routes.ts
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { protect, authorize } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { logActivity } from '../middlewares/audit.middleware';

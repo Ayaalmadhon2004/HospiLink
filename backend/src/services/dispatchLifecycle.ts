@@ -1,6 +1,7 @@
 // backend/src/services/dispatchLifecycle.ts
 // Unit <-> call transactions for ambulance dispatch (extracted from dispatch.controller).
 import prisma from '../config/db';
+import type { ErrorCode } from '../utils/apiResponse';
 import type { CallStatus, Prisma, UnitStatus } from '@prisma/client';
 
 // A unit always travels with its live call and its crew (Staff members linked through Staff.dispatchUnitId).
@@ -11,7 +12,7 @@ export const unitInclude = {
 
 // Thrown inside transactions to answer with a specific status.
 export class LifecycleError extends Error {
-  constructor(readonly statusCode: 404 | 409, message: string) {
+  constructor(readonly statusCode: 404 | 409, message: string, readonly code: ErrorCode) {
     super(message);
   }
 }
@@ -56,7 +57,7 @@ export const updateUnitStatusTx = (id: string, hospitalId: string, { status, lat
     });
     if (claimed.count === 0) {
       const exists = await tx.dispatchUnit.findFirst({ where: { id, hospitalId }, select: { id: true } });
-      throw new LifecycleError(exists ? 409 : 404, exists ? 'Unit is on an active call: complete or cancel the call first' : 'Unit not found');
+      throw new LifecycleError(exists ? 409 : 404, exists ? 'Unit is on an active call: complete or cancel the call first' : 'Unit not found', exists ? 'UNIT_ON_CALL' : 'UNIT_NOT_FOUND');
     }
 
     const updated = await tx.dispatchUnit.findUniqueOrThrow({ where: { id } });
@@ -81,7 +82,7 @@ export const assignUnitTx = (callId: string, unitId: string, hospitalId: string)
     });
     if (claimedCall.count === 0) {
       const exists = await tx.dispatchCall.findFirst({ where: { id: callId, hospitalId }, select: { id: true } });
-      throw new LifecycleError(exists ? 409 : 404, exists ? 'Call is no longer pending' : 'Call not found');
+      throw new LifecycleError(exists ? 409 : 404, exists ? 'Call is no longer pending' : 'Call not found', exists ? 'CALL_NOT_PENDING' : 'CALL_NOT_FOUND');
     }
 
     const claimedUnit = await tx.dispatchUnit.updateMany({
@@ -90,7 +91,7 @@ export const assignUnitTx = (callId: string, unitId: string, hospitalId: string)
     });
     if (claimedUnit.count === 0) {
       const exists = await tx.dispatchUnit.findFirst({ where: { id: unitId, hospitalId }, select: { id: true } });
-      throw new LifecycleError(exists ? 409 : 404, exists ? 'Unit is not available' : 'Unit not found');
+      throw new LifecycleError(exists ? 409 : 404, exists ? 'Unit is not available' : 'Unit not found', exists ? 'UNIT_NOT_AVAILABLE' : 'UNIT_NOT_FOUND');
     }
 
     return {
@@ -109,7 +110,7 @@ export const closeCallTx = (id: string, hospitalId: string, target: 'COMPLETED' 
     });
     if (claimed.count === 0) {
       const exists = await tx.dispatchCall.findFirst({ where: { id, hospitalId }, select: { id: true } });
-      throw new LifecycleError(exists ? 409 : 404, exists ? 'Call is already completed or cancelled' : 'Call not found');
+      throw new LifecycleError(exists ? 409 : 404, exists ? 'Call is already completed or cancelled' : 'Call not found', exists ? 'CALL_CLOSED' : 'CALL_NOT_FOUND');
     }
 
     const closed = await tx.dispatchCall.findUniqueOrThrow({ where: { id } });

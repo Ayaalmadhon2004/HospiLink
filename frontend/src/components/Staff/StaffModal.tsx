@@ -14,6 +14,14 @@ interface StaffModalProps {
   initialData?: Partial<StaffFormValues> & { id?: string };
 }
 
+/** A role or department outside the preset lists stays selected instead of showing as empty. */
+const withCurrentValues = (fields: typeof staffFields, values: StaffModalProps['initialData']) =>
+  fields.map((field) => {
+    const current = values?.[field.name];
+    if (field.type !== 'select' || !current || field.options?.some((o) => o.value === current)) return field;
+    return { ...field, options: [...(field.options ?? []), { value: current, label: current }] };
+  });
+
 export const StaffModal = ({ isOpen, onClose, onSuccess, initialData }: StaffModalProps) => {
   const { t } = useTranslation();
   const mode = initialData?.id ? 'edit' : 'create';
@@ -40,7 +48,7 @@ export const StaffModal = ({ isOpen, onClose, onSuccess, initialData }: StaffMod
       title={t('staff.modal.title')}
       subtitle={mode === 'edit' ? t('staff.modal.editSubtitle') : t('staff.modal.createSubtitle')}
       // Creating a login only makes sense when adding a staff member; the link is managed by the server afterwards.
-      fields={mode === 'create' ? staffFields : staffFields.filter((f) => f.name !== 'loginRole')}
+      fields={mode === 'create' ? staffFields : withCurrentValues(staffFields.filter((f) => f.name !== 'loginRole'), initialData)}
       initialValues={initialData}
       onSubmit={handleSubmit}
       submitLabel={mode === 'edit' ? t('staff.modal.save') : t('staff.modal.add')}

@@ -407,6 +407,31 @@ describe('staff.controller', () => {
     });
   });
 
+  describe('staff changes are announced live', () => {
+    const rooms = ['h-hosp-1:department-all', 'h-hosp-1:department-ER'];
+
+    it('update tells the old and the new department, with the id only', async () => {
+      (prismaMock as any).staff.findFirst.mockResolvedValue({ id: 's1', userId: 'u1', department: 'ER' });
+      (prismaMock as any).staff.update.mockResolvedValue({ id: 's1', userId: 'u1', department: 'ICU', name: 'Nour' });
+
+      await updateStaff(mockRequest({ params: { id: 's1' }, body: { department: 'ICU' } }), mockResponse());
+
+      expect(mockRoomEmit).toHaveBeenCalledWith([...rooms, 'h-hosp-1:department-ICU'], 'staff-update', { id: 's1' });
+    });
+
+    it('delete tells the directory, and a refused delete tells nobody', async () => {
+      (prismaMock as any).staff.findFirst.mockResolvedValue({ id: 's1', department: 'ER' });
+      (prismaMock as any).staff.delete.mockResolvedValueOnce({}).mockRejectedValueOnce({ code: 'P2003' });
+
+      await deleteStaff(mockRequest({ params: { id: 's1' } }), mockResponse());
+      expect(mockRoomEmit).toHaveBeenCalledWith(rooms, 'staff-update', { id: 's1' });
+
+      mockRoomEmit.mockClear();
+      await deleteStaff(mockRequest({ params: { id: 's1' } }), mockResponse());
+      expect(mockRoomEmit).not.toHaveBeenCalled();
+    });
+  });
+
   describe('getShiftTimeline', () => {
     it('يجمع الشفتات حسب القسم', async () => {
       (prismaMock as any).shift.findMany.mockResolvedValue([

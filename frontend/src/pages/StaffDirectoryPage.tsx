@@ -10,6 +10,9 @@ import { getStaff, deleteStaff, getShiftTimeline } from '../services/staffServic
 import { extractList } from '../types/api';
 import type { Shift } from '../types/staff';
 import { useStaffSocket } from '../hooks/useStaffSocket';
+import { useHospitalClock } from '../hooks/useHospitalClock';
+import { shiftsInProgress, useShifts } from '../hooks/useShifts';
+import { ShiftsPanel } from '../components/Staff/ShiftsPanel';
 import { useAuthPermissions } from '../hooks/useAuthPermissions';
 import { StaffModal } from '../components/Staff/StaffModal';
 import { useOptimisticDelete, useCrudModal } from '../hooks/useCrud';
@@ -43,15 +46,21 @@ export const StaffDirectoryPage = () => {
     queryFn: async () => extractList<StaffMember>(await getStaff({ department: selectedDept || undefined })),
     placeholderData: keepPreviousData, // changing the department filter keeps the list on screen while it reloads
   });
-  const staff = staffQuery.data ?? [];
   const loading = staffQuery.isPending;
   const refreshing = staffQuery.isFetching;
   const fetchStaff = staffQuery.refetch;
 
+  const { timeZone, today, now } = useHospitalClock();
+  const { data: todaysShifts = [] } = useShifts(today);
+  const onShift = shiftsInProgress(todaysShifts, now);
+  const staff = (staffQuery.data ?? []).map((member) => {
+    const current = onShift.get(member.id);
+    return current ? { ...member, shifts: [current] } : member;
+  });
   const { data: timeline, isError: timelineError } = useQuery({
-    queryKey: ['staff', 'shift-timeline'],
+    queryKey: ['staff', 'shift-timeline', today],
     queryFn: async () => {
-      const res = (await getShiftTimeline()) as { data?: Record<string, Shift[]> };
+      const res = (await getShiftTimeline(today)) as { data?: Record<string, Shift[]> };
       return res.data ?? {};
     },
     staleTime: 60_000,
@@ -173,15 +182,17 @@ export const StaffDirectoryPage = () => {
             {t('staff.timelineError')}
           </div>
         ) : (
-          <ShiftTimeline timeline={timeline ?? null} />
+          <ShiftTimeline timeline={timeline ?? null} day={today} timeZone={timeZone} />
         )}
       </section>
+
+      <ShiftsPanel staff={staff} department={selectedDept} today={today} timeZone={timeZone} />
 
       {/* Mobile: staff cards (the table below is md and up) */}
       {filteredStaff.length > 0 && (
         <section aria-label={t('staff.cardsLabel')} className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 md:hidden">
           {filteredStaff.map((member) => (
-            <StaffCard key={member.id} member={member} />
+            <StaffCard key={member.id} member={member} timeZone={timeZone} />
           ))}
         </section>
       )}

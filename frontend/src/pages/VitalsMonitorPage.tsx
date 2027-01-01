@@ -4,7 +4,7 @@ import { ExportMenu } from '../components/Export/ExportMenu';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { Activity, RefreshCw } from 'lucide-react';
+import { Activity, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 import { getErrorMessage } from '../types/api';
 import type { RecordVitalsInput } from '../types/vitals';
@@ -13,6 +13,7 @@ import { AlertsPanel } from '../components/Vitals/AlertsPanel';
 import { PatientSelector } from '../components/Vitals/PatientSelector';
 import { RecordVitalsForm } from '../components/Vitals/RecordVitalsForm';
 import { VitalsCharts } from '../components/Vitals/VitalsCharts';
+import { ThresholdsModal } from '../components/Vitals/ThresholdsModal';
 import { useVitalsMonitor } from '../hooks/useVitalsMonitor';
 import { ErrorBanner } from '../components/Dashboard/Overview/StatusBlocks';
 
@@ -22,9 +23,11 @@ export const VitalsMonitorPage = () => {
   const selectedPatient = params.get('patient') ?? '';
   const setSelectedPatient = (id: string): void => setParams(id ? { patient: id } : {}, { replace: true });
   const [showForm, setShowForm] = useState(false);
+  const [showThresholds, setShowThresholds] = useState(false);
   const { patients, patientsLoading, alerts, alertsFailed, alertsPending, history, refreshing, refresh, record } = useVitalsMonitor(selectedPatient);
 
   const latest = history[0];
+  const department = patients.find((p) => p.id === selectedPatient)?.department ?? history.find((v) => v.patient?.department)?.patient?.department;
 
   const handleRefresh = async (): Promise<void> => {
     if (!(await refresh())) toast.error(t('vitals.page.patientsError'));
@@ -57,8 +60,16 @@ export const VitalsMonitorPage = () => {
           </h1>
           <p className="text-clinic-text/70 text-sm">{t('vitals.page.subtitle')}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <ExportMenu type="vitals" />
+          <button
+            type="button"
+            onClick={() => setShowThresholds(true)}
+            className="flex items-center gap-2 bg-white text-clinic-text px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition shadow-sm"
+          >
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            {t('vitals.thresholds.open')}
+          </button>
           <button
             onClick={() => void handleRefresh()}
             className="flex items-center gap-2 bg-white text-clinic-text px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition shadow-sm"
@@ -70,6 +81,10 @@ export const VitalsMonitorPage = () => {
           </button>
         </div>
       </div>
+
+      {showThresholds && (
+        <ThresholdsModal initialDepartment={department} departments={patients.map((p) => p.department)} onClose={() => setShowThresholds(false)} />
+      )}
 
       <div className="mb-6">
         {alertsFailed ? (
@@ -88,7 +103,7 @@ export const VitalsMonitorPage = () => {
       />
 
       {showForm && selectedPatient && (
-        <RecordVitalsForm submitting={record.isPending} onSubmit={handleSubmit} onCancel={() => setShowForm(false)} />
+        <RecordVitalsForm submitting={record.isPending} department={department} onSubmit={handleSubmit} onCancel={() => setShowForm(false)} />
       )}
 
       {latest && (
@@ -102,6 +117,8 @@ export const VitalsMonitorPage = () => {
             respiratoryRate={latest.respiratoryRate}
             recordedAt={latest.recordedAt}
             isCritical={latest.isCritical}
+            alertType={latest.alertType}
+            department={department}
           />
         </div>
       )}

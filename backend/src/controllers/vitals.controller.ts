@@ -5,7 +5,7 @@ import { getIO } from '../utils/socket';
 import logger from '../config/logger';
 import { hospitalIdOf } from '../utils/tenant';
 import { pageParams, pageInfo } from '../utils/pagination';
-import { DEFAULT_THRESHOLDS, loadEffectiveThresholds, type VitalType } from '../services/vitalThresholds';
+import { DEFAULT_THRESHOLDS, readEffectiveThresholds, type VitalType } from '../services/vitalThresholds';
 import { limitsAreOrdered } from '../validators/vitals.validator';
 import { checkCriticalVitals, escalatePatient, notifyCriticalVitals } from '../services/vitalsIngest';
 import { mergeMetrics, parseMetrics } from '../services/vitalsParsing';
@@ -150,6 +150,7 @@ export const getVitalsById = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, code: 'VITALS_NOT_FOUND', message: 'Vitals entry not found' });
     }
 
+    res.locals.auditEntityId = vitals.patientId;
     res.status(200).json({ success: true, data: vitals });
   } catch (error: unknown) {
     logger.error({ err: error }, 'Get vitals by id error:');
@@ -233,7 +234,8 @@ export const getThresholds = async (req: Request, res: Response) => {
     const department = typeof req.query.department === 'string' ? req.query.department : undefined;
 
     const data = department
-      ? await loadEffectiveThresholds(hospitalId, department)
+      ? // No fallback here: a screen must not present the defaults as this hospital's limits when they cannot be read.
+        await readEffectiveThresholds(hospitalId, department)
       : await prisma.vitalThresholds.findMany({ where: { hospitalId }, orderBy: [{ department: 'asc' }, { vitalType: 'asc' }] });
 
     res.status(200).json({ success: true, count: data.length, data });

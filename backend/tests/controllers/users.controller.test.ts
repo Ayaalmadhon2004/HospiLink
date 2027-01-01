@@ -28,6 +28,16 @@ describe('users.controller (ADMIN account administration)', () => {
     });
   });
 
+  describe('listUsers two-factor flag', () => {
+    it('answers only a boolean, never the 2FA fields', async () => {
+      prismaMock.user.findMany.mockResolvedValue([{ id: 'u1', twoFactorEnabledAt: new Date() }, { id: 'u2', twoFactorEnabledAt: null }] as any);
+      const res = mockResponse();
+      await listUsers(mockRequest({}), res);
+      expect((res.json as jest.Mock).mock.calls[0][0].data).toEqual([{ id: 'u1', twoFactorEnabled: true }, { id: 'u2', twoFactorEnabled: false }]);
+      expect((prismaMock.user.findMany.mock.calls[0][0] as any).select.twoFactorSecretEnc).toBeUndefined();
+    });
+  });
+
   describe('listUsers linkable', () => {
     it('linkable=true only returns logins without a staff record', async () => {
       prismaMock.user.findMany.mockResolvedValue([] as any);

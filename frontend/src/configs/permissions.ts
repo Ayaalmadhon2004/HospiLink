@@ -1,19 +1,23 @@
 export type Role = 'ADMIN' | 'DOCTOR' | 'NURSE' | 'DISPATCHER';
 
 /** UI actions gated by role. Mirrors the `authorize(...)` calls of the matching backend routes. */
-export type Permission = 'incidents:report' | 'incidents:manage' | 'staff:manage' | 'dispatch:operate' | 'wards:manage' | 'beds:manage' | 'beds:delete'
-  | 'clinical:read' | 'notes:write' | 'rx:write' | 'labs:order' | 'labs:result' | 'medications:manage' | 'labs:catalog'
-  | 'patients:discharge' | 'pharmacy:read' | 'pharmacy:manage' | 'pharmacy:dispense' | 'billing:manage' | 'export:clinical' | 'export:billing';
+export type Permission = 'incidents:report' | 'incidents:manage' | 'staff:manage' | 'dispatch:operate' | 'dispatch:delete-unit' | 'wards:manage' | 'beds:manage' | 'beds:delete'
+  | 'vitals:thresholds' | 'clinical:read' | 'notes:write' | 'rx:write' | 'labs:order' | 'labs:result' | 'medications:manage' | 'labs:catalog'
+  | 'shifts:manage' | 'shifts:delete' | 'patients:discharge' | 'pharmacy:read' | 'pharmacy:manage' | 'pharmacy:dispense' | 'billing:manage' | 'export:clinical' | 'export:billing';
 
 const PERMISSION_ROLES: Readonly<Record<Permission, readonly Role[]>> = {
   'incidents:report': ['ADMIN', 'DOCTOR', 'NURSE'],
   'incidents:manage': ['ADMIN', 'DOCTOR'], // edit, resolve, progress, delete
   'staff:manage': ['ADMIN'],
+  'shifts:manage': ['ADMIN', 'DOCTOR'], // add and edit
+  'shifts:delete': ['ADMIN'],
   'patients:discharge': ['ADMIN', 'DOCTOR'],
-  'dispatch:operate': ['ADMIN', 'DISPATCHER'],
+  'dispatch:operate': ['ADMIN', 'DISPATCHER'], // includes adding and editing units
+  'dispatch:delete-unit': ['ADMIN'],
   'wards:manage': ['ADMIN'],
   'beds:manage': ['ADMIN', 'DOCTOR'], // add and edit
   'beds:delete': ['ADMIN'],
+  'vitals:thresholds': ['ADMIN', 'DOCTOR'], // override / reset alert limits; nurses read
   'clinical:read': ['ADMIN', 'DOCTOR', 'NURSE'],
   // Nurses write nursing notes only; the note form narrows the type list for them.
   'notes:write': ['DOCTOR', 'NURSE'],

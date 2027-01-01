@@ -71,6 +71,9 @@ export const UserRow = ({ user, isSelf, busy, onAction, onRequestRoleChange }: U
           {active && !isSelf && (
             <button className={`${BTN} bg-red-50 text-red-700`} disabled={busy} onClick={() => onAction({ type: 'deactivate', id: user.id })}>{t('users.deactivate')}</button>
           )}
+          {user.twoFactorEnabled && !isSelf && (
+            <button className={`${BTN} bg-gray-100 text-gray-700`} disabled={busy} onClick={() => onAction({ type: 'reset2fa', id: user.id })}>{t('users.reset2fa')}</button>
+          )}
         </div>
       </td>
     </tr>

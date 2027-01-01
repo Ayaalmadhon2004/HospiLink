@@ -219,11 +219,14 @@
     "forbidden": "You do not have permission to perform this action.",
     "server": "Server error. Please try again later.",
     "codes": {
+      "USER_EXISTS": "An account with this email already exists.",
       "INVALID_CREDENTIALS": "Incorrect email or password.",
       "INVALID_2FA_CODE": "That verification code is not correct.",
       "INCORRECT_PASSWORD": "Current password is incorrect.",
       "CHALLENGE_EXPIRED": "This sign-in step timed out. Please sign in again.",
       "ALREADY_DISCHARGED": "This patient is already discharged.",
+      "STAFF_INACTIVE": "This staff member is inactive and cannot be booked.",
+      "APPOINTMENT_COMPLETED": "A completed appointment cannot be cancelled.",
       "SHIFT_OVERLAP": "This staff member already has a shift at that time.",
       "RATE_LIMITED": "Too many requests. Please try again later.",
       "ACCOUNT_PENDING": "Your account is pending admin approval.",
@@ -254,7 +257,56 @@
       "CONFLICT": "This action conflicts with the current state. Refresh and try again.",
       "INTERNAL_ERROR": "Something went wrong on our side. Please try again.",
       "TWO_FACTOR_LOCKED": "Too many wrong codes. Two-factor sign-in is locked for 15 minutes.",
-      "EXPORT_TOO_LARGE": "This export has more than 10,000 rows. Narrow the date range and try again."
+      "EXPORT_TOO_LARGE": "This export has more than 10,000 rows. Narrow the date range and try again.",
+      "FILE_REQUIRED": "Choose a file to upload.",
+      "FILE_TYPE_MISMATCH": "The file content does not match its type.",
+      "INVALID_FILE_TYPE": "Only JPEG, PNG and PDF files are allowed.",
+      "FILE_TOO_LARGE": "The file is too large. The limit is 5 MB.",
+      "PATIENT_DISCHARGED": "A discharged patient cannot be assigned a bed.",
+      "APPOINTMENT_CONFLICT": "The doctor already has an appointment at this time.",
+      "BED_NUMBER_TAKEN": "This ward already has a bed with that number.",
+      "BED_NOT_AVAILABLE": "This bed is not available.",
+      "BED_OCCUPIED": "Another patient is already in this bed.",
+      "BED_HAS_PATIENT": "This bed has a patient. Move or discharge the patient first.",
+      "BED_NEEDS_PATIENT": "A bed can be occupied only when a patient is assigned to it.",
+      "WARD_NAME_TAKEN": "A ward with this name already exists.",
+      "EMAIL_IN_USE": "This email is already used by another account.",
+      "LOGIN_ALREADY_LINKED": "This login is already linked to another staff member.",
+      "STAFF_EMAIL_TAKEN": "A staff member with this email already exists.",
+      "STAFF_HAS_APPOINTMENTS": "This staff member has appointments. Reassign or cancel them first.",
+      "USER_EXISTS": "A user with this email already exists.",
+      "USER_NOT_PENDING": "This user is not waiting for approval.",
+      "USER_NEEDS_APPROVAL": "Approve the user to give them a role.",
+      "USER_NOT_DISABLED": "Only a deactivated user can be activated.",
+      "SELF_DEACTIVATE": "You cannot deactivate your own account.",
+      "SELF_ROLE_CHANGE": "You cannot change your own role.",
+      "SELF_2FA_RESET": "Manage your own two-factor authentication from your settings.",
+      "CONCURRENT_CHANGE": "Someone else changed this at the same time. Refresh and try again.",
+      "TWO_FACTOR_ALREADY_ENABLED": "Two-factor authentication is already enabled.",
+      "TWO_FACTOR_NOT_ENABLED": "Two-factor authentication is not enabled.",
+      "TWO_FACTOR_SETUP_REQUIRED": "Start the two-factor setup first.",
+      "INVALID_HOSPITAL_CODE": "The hospital code is not correct.",
+      "INVALID_LINK": "This link is invalid or has expired.",
+      "UNIT_CODE_TAKEN": "A unit with this code already exists.",
+      "UNIT_ON_CALL": "This unit is on an active call. Complete or cancel the call first.",
+      "UNIT_NOT_AVAILABLE": "This unit is not available.",
+      "CALL_NOT_FOUND": "Call not found.",
+      "CALL_NOT_PENDING": "This call is no longer waiting for a unit.",
+      "CALL_CLOSED": "This call is already completed or cancelled.",
+      "MEDICATION_EXISTS": "This medication (name, form and strength) already exists.",
+      "MEDICATION_UNAVAILABLE": "The prescription includes a medication that is unknown or no longer active.",
+      "MEDICATION_RETIRED": "This medication has been retired.",
+      "PRESCRIPTION_CLOSED": "This prescription is already closed.",
+      "PRESCRIPTION_NOT_ACTIVE": "Only an active prescription can be dispensed.",
+      "LAB_TEST_EXISTS": "A lab test with this name already exists.",
+      "LAB_ORDER_CLOSED": "This lab order is already resulted or cancelled.",
+      "LIMITS_ORDER": "The limits must be in ascending order.",
+      "NOTE_ALREADY_AMENDED": "This note was already amended. Amend the latest version.",
+      "DISCOUNT_TOO_HIGH": "The discount cannot exceed the invoice subtotal. Lower the discount first.",
+      "AMOUNT_TOO_LARGE": "The invoice amount is too large.",
+      "INVOICE_NOT_VOIDABLE": "Only an unpaid draft or issued invoice can be voided.",
+      "INVALID_DATE_RANGE": "The start date must be before the end date.",
+      "PERIOD_TOO_LONG": "The period cannot exceed 366 days."
     }
   },
   "errorBoundary": {
@@ -394,6 +446,24 @@
       "unitPricePlaceholder": "e.g. 2.50",
       "reorderLevel": "Reorder level",
       "reorderHint": "Stock at or below this is flagged as low"
+    },
+    "shift": {
+      "staff": "Staff member",
+      "type": "Shift type",
+      "department": "Department",
+      "start": "Starts",
+      "end": "Ends",
+      "notes": "Notes",
+      "zoneHint": "Hospital time ({{zone}})",
+      "endHint": "A night shift ends on the next day",
+      "endBeforeStart": "The shift must end after it starts."
+    },
+    "unit": {
+      "code": "Unit code",
+      "codePlaceholder": "e.g. AMB-04",
+      "type": "Unit type",
+      "department": "Department",
+      "crew": "Crew"
     }
   },
   "patients": {
@@ -792,6 +862,22 @@
       "NURSE": "Nurse",
       "DISPATCHER": "Dispatcher",
       "ADMIN": "Administrator"
+    },
+    "rota": {
+      "title": "Shifts",
+      "subtitle": "Times are hospital time ({{zone}})",
+      "day": "Day",
+      "add": "Add shift",
+      "addTitle": "Add shift",
+      "editTitle": "Edit shift",
+      "save": "Save changes",
+      "empty": "No shifts on this day",
+      "loadError": "Could not load the shifts.",
+      "itemName": "Shift",
+      "itemType": "shift",
+      "edit": "Edit shift of {{name}}",
+      "delete": "Delete shift of {{name}}",
+      "deleteName": "the shift of {{name}}"
     }
   },
   "dispatch": {
@@ -864,9 +950,36 @@
       "critical": "Critical mission",
       "prolongedOnScene": "Prolonged on scene",
       "delayed": "Delayed"
+    },
+    "fleet": {
+      "title": "Fleet",
+      "subtitle": "Every unit, including those off duty",
+      "add": "Add unit",
+      "addTitle": "Add unit",
+      "editTitle": "Edit {{unit}}",
+      "save": "Save changes",
+      "edit": "Edit {{unit}}",
+      "delete": "Delete {{unit}}",
+      "itemName": "Unit",
+      "itemType": "unit",
+      "empty": "No units yet",
+      "loadError": "Could not load the units.",
+      "position": "Position:",
+      "noPosition": "No position reported",
+      "onCall": "This unit is on a call",
+      "onUnit": "on {{unit}}",
+      "crewLoadError": "Could not load the staff list.",
+      "noStaff": "No active staff members"
     }
   },
   "settings": {
+    "password": {
+      "title": "Password",
+      "description": "Changing it signs you out on your other devices.",
+      "current": "Current password",
+      "submit": "Change password",
+      "saved": "Password changed. Your other devices were signed out."
+    },
     "loading": "Loading settings...",
     "loadError": "Failed to load settings. Please refresh the page.",
     "fetchError": "Failed to fetch settings",
@@ -898,22 +1011,22 @@
       },
       "incidentEscalations": {
         "title": "Incident escalations",
-        "description": "Notify when an incident upgrades to Code Orange or higher.",
+        "description": "Notify when an incident is reported, raised in severity or resolved.",
         "toggle": "Toggle incident escalation notifications"
       },
       "shiftReminders": {
         "title": "Shift reminders",
-        "description": "Remind assigned staff 30 minutes before shift starts.",
+        "description": "Remind you about 30 minutes before your shift starts.",
         "toggle": "Toggle shift reminders"
       },
       "dispatchAlerts": {
         "title": "Dispatch alerts",
-        "description": "Notify on new dispatch assignments.",
+        "description": "Notify about new dispatch calls and unit assignments.",
         "toggle": "Toggle dispatch alerts"
       },
       "appointmentReminders": {
         "title": "Appointment reminders",
-        "description": "Notify patients and staff of upcoming appointments.",
+        "description": "Notify you about appointments where you are the doctor, including a reminder about 30 minutes before. Patients are not notified.",
         "toggle": "Toggle appointment reminders"
       }
     },
@@ -983,8 +1096,8 @@
       "RESPIRATORY_RATE_HIGH": "High Respiratory Rate",
       "RESPIRATORY_RATE_LOW": "Low Respiratory Rate"
     },
-    "allNormal": "All vitals normal",
-    "noAlerts": "No critical alerts at this time",
+    "allNormal": "No critical alerts",
+    "noAlerts": "No reading has crossed a critical limit.",
     "criticalAlerts": "Critical Alerts",
     "criticalAlertsCount_one": "1 critical alert",
     "criticalAlertsCount_other": "{{count}} critical alerts",
@@ -1008,7 +1121,6 @@
     "critical": "CRITICAL",
     "readingLabel": "{{label}}: {{value}} {{unit}}{{critical}}",
     "noData": "no data",
-    "criticalValue": ", critical value",
     "chartNoData": "{{label}} chart — no data available",
     "noDataAvailable": "No data available",
     "chartPoints_one": "{{label}} chart showing 1 data point",
@@ -1038,6 +1150,47 @@
       "chartBP": "Blood Pressure (mmHg)",
       "chartSpO2": "SpO2 (%)",
       "chartTemperature": "Temperature (°C)"
+    },
+    "status": {
+      "critical": "Critical",
+      "abnormal": "Out of range",
+      "unchecked": "Not checked"
+    },
+    "ranges": {
+      "unavailable": "Normal ranges could not be loaded, so these values have not been checked.",
+      "checking": "Loading normal ranges…",
+      "retry": "Try again"
+    },
+    "thresholds": {
+      "below": "below {{value}}",
+      "above": "above {{value}}",
+      "open": "Alert limits",
+      "title": "Vital alert limits",
+      "hint": "These limits colour readings and raise alerts for patients of the department. Colours always follow the current limits; alerts already raised do not change.",
+      "readOnly": "These limits colour readings and raise alerts. Only doctors and administrators can change them.",
+      "department": "Department",
+      "normal": "Normal",
+      "critical": "Critical alert",
+      "none": "No limit",
+      "default": "Built-in default",
+      "custom": "Hospital override",
+      "alertsOff": "Alerts off",
+      "edit": "Edit",
+      "editName": "Edit {{name}} limits",
+      "reset": "Reset to default",
+      "resetName": "Reset {{name}} to default",
+      "resetTitle": "Reset to default?",
+      "resetMessage": "The hospital's {{vital}} limits for {{department}} will be removed and the built-in default will apply.",
+      "resetDone": "Default limits restored",
+      "resetFailed": "Could not reset the limits",
+      "editTitle": "{{vital}} limits: {{department}}",
+      "editHint": "An empty box means no limit on that side.",
+      "minCritical": "Critical below",
+      "maxCritical": "Critical above",
+      "minNormal": "Normal from",
+      "maxNormal": "Normal up to",
+      "alertEnabled": "Raise critical alerts for this vital",
+      "order": "The limits must go up: critical below ≤ normal from ≤ normal up to ≤ critical above."
     }
   },
   "wards": {
@@ -1093,6 +1246,8 @@
     "next": "Next page"
   },
   "users": {
+    "reset2fa": "Reset two-factor",
+    "invite": {"open": "Invite user", "title": "Invite user", "subtitle": "Creates an active account right away. No email is sent.", "name": "Full name", "email": "Email", "password": "Initial password", "passwordHelp": "At least 8 characters. Give it to the person privately. They can replace it with “Forgot password?” on the sign-in page if the system can send email.", "role": "Role", "department": "Department", "shift": "Shift", "shifts": {"DAY": "Day", "EVENING": "Evening", "NIGHT": "Night", "ON_CALL": "On call"}, "submit": "Create account"},
     "title": "User Management",
     "subtitle": "Approve sign-ups, change roles and activate or deactivate accounts",
     "filter": "Filter by account status",
@@ -1130,6 +1285,8 @@
     "activate": "Activate",
     "deactivate": "Deactivate",
     "confirm": {
+      "reset2faTitle": "Reset two-factor authentication?",
+      "reset2fa": "Use this only when {{name}} has lost their authenticator and recovery codes. Two-factor authentication is turned off and they are signed out everywhere.",
       "deactivateTitle": "Deactivate account?",
       "deactivate": "{{name}} will be signed out everywhere and cannot sign in until you activate the account again.",
       "rejectTitle": "Reject sign-up?",
@@ -1139,6 +1296,7 @@
     "confirmRole": "Change {{name}} from {{from}} to {{to}}? They will be signed out everywhere and must sign in again.",
     "actionFailed": "The action failed",
     "done": {
+      "reset2fa": "Two-factor authentication reset",
       "approve": "User approved",
       "reject": "User rejected",
       "deactivate": "User deactivated",
@@ -1290,6 +1448,11 @@
     "unitsToDispense": "Units to dispense"
   },
   "billing": {
+    "pages": "Invoice pages",
+    "page": "Page {{page}} of {{total}}",
+    "prev": "Previous page",
+    "next": "Next page",
+    "count": "Invoices: {{count}}",
     "title": "Billing",
     "subtitle": "Invoices and payments",
     "new": "New invoice",
@@ -1479,6 +1642,10 @@
       "UPDATE_WARD": "Ward updated",
       "UPLOAD_REPORT": "Report uploaded",
       "UPSERT_VITAL_THRESHOLD": "Vital threshold saved",
+      "VIEW_VITALS": "Vitals viewed",
+      "VIEW_CLINICAL_NOTES": "Clinical notes viewed",
+      "VIEW_PRESCRIPTIONS": "Prescriptions viewed",
+      "VIEW_LAB_ORDERS": "Lab orders viewed",
       "VIEW_PATIENT": "Patient viewed",
       "VIEW_PATIENT_REPORTS": "Patient reports viewed",
       "VIEW_REPORT_FILE": "Report file viewed",

@@ -69,11 +69,11 @@ describe('shared components in Arabic', () => {
   });
 
   it('translates empty states and alert types', () => {
-    const { rerender } = render(<ShiftTimeline timeline={null} />);
+    const { rerender } = render(<ShiftTimeline timeline={null} />, { wrapper: QueryWrapper });
     expect(screen.getByText('لا توجد ورديات مجدولة لهذا اليوم')).toBeInTheDocument();
 
     rerender(<AlertsPanel alerts={[]} />);
-    expect(screen.getByText('جميع العلامات الحيوية طبيعية', { exact: false })).toBeInTheDocument();
+    expect(screen.getByText('لا توجد تنبيهات حرجة', { exact: false })).toBeInTheDocument();
 
     rerender(
       <AlertsPanel
@@ -93,7 +93,7 @@ describe('shared components in Arabic', () => {
   });
 
   it('translates the vitals card labels', () => {
-    render(<VitalsCard heartRate={HIGH_HEART_RATE} isCritical />);
+    render(<VitalsCard heartRate={HIGH_HEART_RATE} isCritical />, { wrapper: QueryWrapper });
     expect(screen.getByText('معدل ضربات القلب')).toBeInTheDocument();
     expect(screen.getByText('حرجة', { exact: false })).toBeInTheDocument();
   });

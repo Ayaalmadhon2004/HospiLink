@@ -1,8 +1,7 @@
 // frontend/src/services/staffService.ts
 import { apiGet, apiPost, apiPut, apiDelete } from './api';
 import { apiGetAll } from './paginate';
-import { toQueryString } from '../types/api';
-import type { ShiftInput, StaffMember } from '../types/staff';
+import type { Shift, ShiftInput, StaffMember } from '../types/staff';
 
 export const getStaff = (params?: { department?: string; role?: string }) => {
   return apiGetAll<StaffMember>('/staff', params);
@@ -23,7 +22,7 @@ export const deleteStaff = (id: string) =>
 
 // ─── Shifts ────────────────────────────────────────────────────────
 export const getShifts = (params?: { department?: string; staffId?: string; date?: string }) => {
-  return apiGet(`/staff/shifts${toQueryString(params)}`);
+  return apiGetAll<Shift>('/staff/shifts', params);
 };
 
 export const getShiftTimeline = (date?: string) => {

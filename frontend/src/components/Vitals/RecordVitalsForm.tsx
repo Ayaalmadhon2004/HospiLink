@@ -1,20 +1,25 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EMPTY_FORM, METRIC_FIELDS, toReading, type FormValues, type Reading } from '../../utils/vitalsForm';
+import { useThresholds } from '../../hooks/useThresholds';
+import { EMPTY_FORM, METRIC_FIELDS, fieldHint, toReading, type FormValues, type Reading } from '../../utils/vitalsForm';
 
 const INPUT_CLASS = 'w-full border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-medical-teal outline-none';
 
 interface RecordVitalsFormProps {
   submitting: boolean;
+  /** Patient's department: its normal ranges are shown next to the fields. */
+  department?: string;
   onSubmit: (reading: Reading) => void;
   onCancel: () => void;
 }
 
-export const RecordVitalsForm = ({ submitting, onSubmit, onCancel }: RecordVitalsFormProps) => {
+export const RecordVitalsForm = ({ submitting, department, onSubmit, onCancel }: RecordVitalsFormProps) => {
   const { t } = useTranslation();
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
 
   const [empty, setEmpty] = useState(false);
+  const { rules } = useThresholds(department ? [department] : []);
+  const departmentRules = department ? rules.get(department) : undefined;
 
   const handleSubmit = (event: FormEvent): void => {
     event.preventDefault();
@@ -34,7 +39,7 @@ export const RecordVitalsForm = ({ submitting, onSubmit, onCancel }: RecordVital
         {METRIC_FIELDS.map((field) => (
           <div key={field.name}>
             <label htmlFor={field.id} className="block text-sm text-clinic-text/70 mb-1">
-              {t(field.labelKey)} <span className="text-xs text-clinic-text/70">{field.hint}</span>
+              {t(field.labelKey)} <span dir="ltr" className="text-xs text-clinic-text/70">{fieldHint(field, departmentRules)}</span>
             </label>
             <input
               id={field.id}

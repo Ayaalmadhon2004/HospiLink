@@ -101,7 +101,7 @@ export const admitPatient = async (req: Request, res: Response) => {
     res.status(201).json({ success: true, data: result });
   } catch (error: unknown) {
     if (error instanceof AdmitError || error instanceof BedRuleError) {
-      return res.status(error.status).json({ success: false, message: error.message });
+      return res.status(error.status).json({ success: false, code: error.code, message: error.message });
     }
     logger.error({ err: error }, '🔥 Admit error:');
     res.status(500).json({
@@ -115,10 +115,10 @@ export const admitPatient = async (req: Request, res: Response) => {
 export const uploadReport = async (req: Request, res: Response) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ success: false, message: 'No file uploaded' });
+      return res.status(400).json({ success: false, code: 'FILE_REQUIRED', message: 'No file uploaded' });
     }
     if (!matchesDeclaredType(req.file)) {
-      return res.status(400).json({ success: false, message: 'The file content does not match its type' });
+      return res.status(400).json({ success: false, code: 'FILE_TYPE_MISMATCH', message: 'The file content does not match its type' });
     }
 
     const patientId = req.params.id as string;
@@ -295,7 +295,7 @@ export const updatePatient = async (req: Request, res: Response) => {
       case 'discharge-forbidden':
         return res.status(403).json({ success: false, message: 'Only a doctor or admin can discharge or readmit a patient' });
       case 'discharged-with-bed':
-        return res.status(400).json({ success: false, message: 'A discharged patient cannot be assigned a bed' });
+        return res.status(400).json({ success: false, code: 'PATIENT_DISCHARGED', message: 'A discharged patient cannot be assigned a bed' });
       case 'ok':
         return res.status(200).json({ success: true, data: outcome.patient });
     }

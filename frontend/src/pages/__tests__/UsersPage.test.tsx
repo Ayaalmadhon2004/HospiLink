@@ -2,11 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { UsersPage } from '../UsersPage';
-import { apiGet, apiPut } from '../../services/api';
+import { apiGet, apiPost, apiPut } from '../../services/api';
 import { QueryWrapper } from '../../test/QueryWrapper';
 import { canAccessRoute } from '../../configs/permissions';
 
-vi.mock('../../services/api', () => ({ apiGet: vi.fn(), apiPut: vi.fn() }));
+vi.mock('../../services/api', () => ({ apiGet: vi.fn(), apiPost: vi.fn(), apiPut: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('../../contexts/authContext', () => ({ useAuth: () => ({ user: { id: 'me', role: 'ADMIN' } }) }));
 
@@ -75,5 +75,48 @@ describe('UsersPage', () => {
   it('is an ADMIN-only route', () => {
     expect(canAccessRoute('ADMIN', '/users')).toBe(true);
     expect(canAccessRoute('NURSE', '/users')).toBe(false);
+  });
+});
+
+describe('UsersPage invite and two-factor reset', () => {
+  beforeEach(() => {
+    vi.mocked(apiPost).mockReset().mockResolvedValue({ success: true } as never);
+    vi.mocked(apiGet).mockReset().mockResolvedValue({
+      success: true,
+      data: [
+        u({ id: 'me', name: 'Dana Admin', role: 'ADMIN', accountStatus: 'ACTIVE', twoFactorEnabled: true }),
+        u({ id: 'd1', name: 'Dr Sami', role: 'DOCTOR', accountStatus: 'ACTIVE', twoFactorEnabled: true }),
+        u({ id: 'n1', name: 'Nora', role: 'NURSE', accountStatus: 'ACTIVE', twoFactorEnabled: false }),
+      ],
+    } as never);
+  });
+
+  it('offers the reset only for others who have 2FA on, and asks first', async () => {
+    const user = userEvent.setup();
+    render(<UsersPage />, { wrapper: QueryWrapper });
+    await screen.findByText('Dr Sami');
+    const buttons = screen.getAllByRole('button', { name: 'Reset two-factor' });
+    expect(buttons).toHaveLength(1);
+    await user.click(buttons[0]);
+    expect(apiPost).not.toHaveBeenCalled();
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reset two-factor' }));
+    await waitFor(() => expect(apiPost).toHaveBeenCalledWith('/users/d1/2fa/reset'));
+  });
+
+  it('invites a user through POST /users', async () => {
+    const user = userEvent.setup();
+    render(<UsersPage />, { wrapper: QueryWrapper });
+    await user.click(screen.getByRole('button', { name: 'Invite user' }));
+    const dialog = within(screen.getByRole('dialog'));
+    await user.type(dialog.getByLabelText(/Full name/), 'New Person');
+    await user.type(dialog.getByLabelText(/^Email/), 'new@h.com');
+    await user.type(dialog.getByLabelText(/Initial password/), 'a-long-secret');
+    await user.selectOptions(dialog.getByLabelText(/^Role/), 'NURSE');
+    await user.selectOptions(dialog.getByLabelText(/^Department/), 'ICU');
+    await user.selectOptions(dialog.getByLabelText(/^Shift/), 'NIGHT');
+    await user.click(dialog.getByRole('button', { name: 'Create account' }));
+    await waitFor(() => expect(apiPost).toHaveBeenCalledWith('/users', {
+      name: 'New Person', email: 'new@h.com', password: 'a-long-secret', role: 'NURSE', department: 'ICU', shift: 'NIGHT',
+    }));
   });
 });

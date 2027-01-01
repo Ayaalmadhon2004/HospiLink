@@ -41,7 +41,7 @@ export const createPrescription = async (req: Request, res: Response) => {
 
     const ids = [...new Set(items.map((i) => i.medicationId))];
     const usable = await prisma.medication.count({ where: { id: { in: ids }, hospitalId, active: true } });
-    if (usable !== ids.length) return fail(res, 400, 'VALIDATION_ERROR', 'Unknown or inactive medication in the prescription');
+    if (usable !== ids.length) return fail(res, 400, 'MEDICATION_UNAVAILABLE', 'Unknown or inactive medication in the prescription');
 
     const actor = await actorOf(req);
     const rx = await prisma.prescription.create({
@@ -67,7 +67,7 @@ export const closePrescription = async (req: Request, res: Response) => {
     if (!rx) return fail(res, 404, 'NOT_FOUND', 'Prescription not found');
     // The status is in the WHERE clause so two doctors closing it at once cannot both succeed.
     const { count } = await prisma.prescription.updateMany({ where: { id, hospitalId, status: 'ACTIVE' }, data: { status: req.body.status, closedAt: new Date() } });
-    if (count === 0) return fail(res, 409, 'CONFLICT', 'The prescription is already closed');
+    if (count === 0) return fail(res, 409, 'PRESCRIPTION_CLOSED', 'The prescription is already closed');
     return ok(res, await prisma.prescription.findFirst({ where: { id, hospitalId }, include: WITH_ITEMS }));
   } catch (error: unknown) {
     logger.error({ err: error }, 'Close prescription error:');

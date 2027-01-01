@@ -41,7 +41,7 @@ const respondFactorFailure = (res: Response, result: Exclude<SecondFactorResult,
     });
     return;
   }
-  res.status(401).json({ success: false, message: 'Invalid verification code', code: 'INVALID_2FA_CODE' });
+  res.status(401).json({ success: false, code: 'INVALID_2FA_CODE', message: 'Invalid verification code' });
 };
 
 // ============================================
@@ -125,7 +125,7 @@ export const twoFactorSetup = async (req: Request, res: Response) => {
       return;
     }
     if (user.twoFactorEnabledAt) {
-      res.status(409).json({ success: false, message: 'Two-factor authentication is already enabled' });
+      res.status(409).json({ success: false, code: 'TWO_FACTOR_ALREADY_ENABLED', message: 'Two-factor authentication is already enabled' });
       return;
     }
     if (!(await bcrypt.compare(parsed.data.password, user.password))) {
@@ -174,15 +174,15 @@ export const twoFactorEnable = async (req: Request, res: Response) => {
       return;
     }
     if (user.twoFactorEnabledAt) {
-      res.status(409).json({ success: false, message: 'Two-factor authentication is already enabled' });
+      res.status(409).json({ success: false, code: 'TWO_FACTOR_ALREADY_ENABLED', message: 'Two-factor authentication is already enabled' });
       return;
     }
     if (!user.twoFactorSecretEnc) {
-      res.status(400).json({ success: false, message: 'Start the setup first' });
+      res.status(400).json({ success: false, code: 'TWO_FACTOR_SETUP_REQUIRED', message: 'Start the setup first' });
       return;
     }
     if (!(await verifyTotp(user, parsed.data.code))) {
-      res.status(400).json({ success: false, message: 'Invalid verification code' });
+      res.status(400).json({ success: false, code: 'INVALID_2FA_CODE', message: 'Invalid verification code' });
       return;
     }
 
@@ -226,7 +226,7 @@ const confirmIdentity = async (req: Request, res: Response, schema: typeof twoFa
     return null;
   }
   if (!user.twoFactorEnabledAt) {
-    res.status(409).json({ success: false, message: 'Two-factor authentication is not enabled' });
+    res.status(409).json({ success: false, code: 'TWO_FACTOR_NOT_ENABLED', message: 'Two-factor authentication is not enabled' });
     return null;
   }
   if (!(await bcrypt.compare(password, user.password))) {

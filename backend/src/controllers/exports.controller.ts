@@ -37,8 +37,8 @@ export const exportData = async (req: Request, res: Response) => {
 
     const end = to ? new Date(to) : new Date();
     const start = from ? new Date(from) : new Date(end.getTime() - DEFAULT_RANGE_DAYS * DAY_MS);
-    if (!(start < end)) return fail(res, 400, 'VALIDATION_ERROR', '"from" must be before "to"');
-    if (end.getTime() - start.getTime() > MAX_RANGE_DAYS * DAY_MS) return fail(res, 400, 'VALIDATION_ERROR', `The period cannot exceed ${MAX_RANGE_DAYS} days`);
+    if (!(start < end)) return fail(res, 400, 'INVALID_DATE_RANGE', '"from" must be before "to"');
+    if (end.getTime() - start.getTime() > MAX_RANGE_DAYS * DAY_MS) return fail(res, 400, 'PERIOD_TOO_LONG', `The period cannot exceed ${MAX_RANGE_DAYS} days`);
 
     const hospitalId = hospitalIdOf(req);
     const [data, hospital] = await Promise.all([

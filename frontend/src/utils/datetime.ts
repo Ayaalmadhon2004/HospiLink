@@ -65,22 +65,22 @@ export const formatDateTime = (
 // ── <input type="datetime-local"> in the same timezone the screens show ──
 
 /** How far the active timezone is ahead of UTC at that instant, in milliseconds. */
-const zoneOffset = (instant: number): number => {
+const zoneOffset = (instant: number, timeZone: string): number => {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: currentTimezone, hourCycle: 'h23',
+    timeZone, hourCycle: 'h23',
     year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
   }).formatToParts(new Date(instant));
   const get = (type: Intl.DateTimeFormatPartTypes): number => Number(parts.find((p) => p.type === type)?.value);
   return Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second')) - Math.floor(instant / 1000) * 1000;
 };
 
-/** "YYYY-MM-DDTHH:mm" wall-clock value of an instant. */
-export const toZonedInput = (date: Date): string =>
-  new Date(date.getTime() + zoneOffset(date.getTime())).toISOString().slice(0, 16);
+/** "YYYY-MM-DDTHH:mm" wall-clock value of an instant (in the user's zone unless another is given). */
+export const toZonedInput = (date: Date, timeZone: string = currentTimezone): string =>
+  new Date(date.getTime() + zoneOffset(date.getTime(), timeZone)).toISOString().slice(0, 16);
 
 /** The instant a "YYYY-MM-DDTHH:mm" wall-clock value stands for, as an ISO string. */
-export const fromZonedInput = (value: string): string => {
+export const fromZonedInput = (value: string, timeZone: string = currentTimezone): string => {
   const wall = Date.parse(`${value}:00Z`);
   // The offset is looked up twice so a value next to a daylight-saving change lands on the right side.
-  return new Date(wall - zoneOffset(wall - zoneOffset(wall))).toISOString();
+  return new Date(wall - zoneOffset(wall - zoneOffset(wall, timeZone), timeZone)).toISOString();
 };

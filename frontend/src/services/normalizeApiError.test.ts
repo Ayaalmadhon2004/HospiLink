@@ -41,3 +41,18 @@ describe('toApiError outside English', () => {
     expect(message).toContain('age must be positive');
   });
 });
+
+describe('toApiError business-rule codes', () => {
+  afterEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  it.each([
+    [409, 'APPOINTMENT_CONFLICT', 'لدى الطبيب موعد آخر في هذا الوقت.'],
+    [409, 'WARD_NAME_TAKEN', 'يوجد قسم بهذا الاسم.'],
+    [400, 'LIMITS_ORDER', 'يجب أن تكون الحدود مرتبة تصاعديًا.'],
+  ])('shows %i %s in Arabic with no English server text', async (status, code, sentence) => {
+    await i18n.changeLanguage('ar');
+    expect(toApiError(failure(status, code, 'English server text')).message).toBe(sentence);
+  });
+});

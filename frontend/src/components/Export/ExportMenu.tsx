@@ -1,7 +1,7 @@
 // components/Export/ExportMenu.tsx
-import { useCallback, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { toast } from 'sonner';
 import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { useAuthPermissions } from '../../hooks/useAuthPermissions';
@@ -21,7 +21,17 @@ export const ExportMenu = ({ type }: { type: ExportType }) => {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [busy, setBusy] = useState<ExportFormat | null>(null);
-  useEscapeKey(useCallback(() => setOpen(false), []));
+  // Focus moves into the panel, stays there with Tab, and returns to the button on Escape or after a download.
+  const panelRef = useDialogFocus(() => setOpen(false));
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (e: MouseEvent): void => {
+      if (e.target instanceof Node && !rootRef.current?.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', closeOutside);
+    return () => document.removeEventListener('mousedown', closeOutside);
+  }, [open]);
 
   if (!can(type === 'billing' ? 'export:billing' : 'export:clinical')) return null;
   const invalid = !!from && !!to && from > to;
@@ -39,7 +49,7 @@ export const ExportMenu = ({ type }: { type: ExportType }) => {
   };
 
   return (
-    <div className="relative">
+    <div ref={rootRef} className="relative">
       <button
         type="button"
         aria-expanded={open}
@@ -51,7 +61,7 @@ export const ExportMenu = ({ type }: { type: ExportType }) => {
         {t('export.button')}
       </button>
       {open && (
-        <div role="dialog" aria-label={t('export.title')} className="motion-pop absolute end-0 z-30 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-lg p-4 space-y-3">
+        <div ref={panelRef} role="dialog" aria-label={t('export.title')} className="motion-pop absolute end-0 z-30 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-lg p-4 space-y-3">
           <p className="text-xs text-gray-500">{t('export.hint')}</p>
           <div className="grid grid-cols-2 gap-2">
             <div><label htmlFor={`exp-from-${type}`} className="text-xs font-medium text-gray-600">{t('audit.filters.from')}</label>

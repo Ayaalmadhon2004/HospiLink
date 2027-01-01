@@ -29,3 +29,13 @@ describe('PUT /users/:id/role and /activate', () => {
     expect(prismaMock.user.update).not.toHaveBeenCalled();
   });
 });
+
+describe('GET /users is bounded', () => {
+  it('returns at most one page (200 by default, as before for ordinary hospitals) and says how many exist', async () => {
+    prismaMock.user.findMany.mockResolvedValue([]);
+    prismaMock.user.count.mockResolvedValue(450);
+    const res = await request(app).get('/users?limit=100000').set('Authorization', as('ADMIN'));
+    expect(prismaMock.user.findMany).toHaveBeenCalledWith(expect.objectContaining({ skip: 0, take: 200 }));
+    expect(res.body.pagination).toMatchObject({ totalCount: 450, hasNextPage: true });
+  });
+});

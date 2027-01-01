@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { getErrorMessage } from '../types/api';
-import { getUsers, approveUser, rejectUser, deactivateUser, activateUser, changeUserRole, USERS_KEY } from '../services/userService';
+import { getUsers, approveUser, rejectUser, deactivateUser, activateUser, changeUserRole, resetUserTwoFactor, USERS_KEY } from '../services/userService';
 import type { Role } from '../configs/permissions';
 
 export type UserAction =
@@ -10,7 +10,8 @@ export type UserAction =
   | { type: 'reject'; id: string }
   | { type: 'deactivate'; id: string }
   | { type: 'activate'; id: string; role: Role }
-  | { type: 'role'; id: string; role: Role };
+  | { type: 'role'; id: string; role: Role }
+  | { type: 'reset2fa'; id: string };
 
 const run = (a: UserAction) => {
   switch (a.type) {
@@ -19,6 +20,7 @@ const run = (a: UserAction) => {
     case 'deactivate': return deactivateUser(a.id);
     case 'activate': return activateUser(a.id, a.role);
     case 'role': return changeUserRole(a.id, a.role);
+    case 'reset2fa': return resetUserTwoFactor(a.id);
   }
 };
 
