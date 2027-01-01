@@ -21,6 +21,6 @@ export const inviteUserFields: FieldConfig<InviteUserFormValues>[] = [
   { name: 'password', label: 'users.invite.password', type: 'password', required: true, colSpan: 2, autoComplete: 'new-password', helperText: 'users.invite.passwordHelp' },
   { name: 'role', label: 'users.invite.role', type: 'select', required: true, colSpan: 2, options: ROLES.map((r) => ({ value: r, label: `users.roles.${r}` })) },
   // ICU is offered at sign-up but is not in DEPARTMENTS.
-  { name: 'department', label: 'users.invite.department', type: 'select', required: true, colSpan: 1, options: ['ICU', ...DEPARTMENTS].map((d) => ({ value: d, label: `departments.${d}` })) },
-  { name: 'shift', label: 'users.invite.shift', type: 'select', required: true, colSpan: 1, options: SHIFTS.map((s) => ({ value: s, label: `users.invite.shifts.${s}` })) },
+  { name: 'department', label: 'users.invite.department', type: 'select', required: true, colSpan: 2, options: ['ICU', ...DEPARTMENTS].map((d) => ({ value: d, label: `departments.${d}` })) },
+  { name: 'shift', label: 'users.invite.shift', type: 'select', required: true, colSpan: 2, options: SHIFTS.map((s) => ({ value: s, label: `users.invite.shifts.${s}` })) },
 ];
