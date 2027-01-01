@@ -14,6 +14,8 @@ import { ShiftRuleError, withFreeSlot } from '../services/shiftRules';
 
 // ─── Helpers ───────────────────────────────────────────────────────────
 
+const INACTIVE_MESSAGE = 'This staff member is inactive and cannot be given shifts';
+
 const handleError = (res: Response, error: unknown, message: string) => {
   if (error instanceof ShiftRuleError) {
     res.status(error.status).json({ success: false, code: error.code, message: error.message });
@@ -199,8 +201,9 @@ export const createShift = async (req: Request, res: Response) => {
     const { staffId, type, startTime, endTime, department, notes } = req.body;
     const hospitalId = hospitalIdOf(req);
 
-    const owner = await prisma.staff.findFirst({ where: { id: staffId, hospitalId }, select: { id: true } });
+    const owner = await prisma.staff.findFirst({ where: { id: staffId, hospitalId }, select: { id: true, isActive: true } });
     if (!owner) return res.status(404).json({ success: false, code: 'STAFF_NOT_FOUND', message: 'Staff not found' });
+    if (owner.isActive === false) return res.status(409).json({ success: false, code: 'STAFF_INACTIVE', message: INACTIVE_MESSAGE });
 
     const times = { staffId, startTime: new Date(startTime), endTime: new Date(endTime) };
     const shift = await withFreeSlot(times, (tx) =>
@@ -228,7 +231,7 @@ export const updateShift = async (req: Request, res: Response) => {
 
     const existing = await prisma.shift.findFirst({
       where: { id, staff: { hospitalId } },
-      select: { id: true, staffId: true, startTime: true, endTime: true, department: true },
+      select: { id: true, staffId: true, startTime: true, endTime: true, department: true, staff: { select: { isActive: true } } },
     });
     if (!existing) return res.status(404).json({ success: false, code: 'SHIFT_NOT_FOUND', message: 'Shift not found' });
 
@@ -239,6 +242,12 @@ export const updateShift = async (req: Request, res: Response) => {
       department,
       notes,
     };
+    const moved =
+      (data.startTime && data.startTime.getTime() !== existing.startTime.getTime()) ||
+      (data.endTime && data.endTime.getTime() !== existing.endTime.getTime());
+    if (moved && existing.staff?.isActive === false) {
+      return res.status(409).json({ success: false, code: 'STAFF_INACTIVE', message: INACTIVE_MESSAGE });
+    }
     const include = { staff: { select: { name: true, role: true, avatar: true } } };
     // Only a change of time can create a clash (old overlapping rows stay editable otherwise).
     const shift =

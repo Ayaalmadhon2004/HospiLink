@@ -11,6 +11,7 @@ import { findDoctorConflict, isOverlapViolation } from '../services/appointmentC
 
 const CONFLICT_MESSAGE = 'Doctor has a conflicting appointment at this time';
 const DEFAULT_DURATION = 30;
+const INACTIVE_MESSAGE = 'This staff member is inactive and cannot be booked';
 // One day of one hospital; a ceiling against runaway data, not a page size.
 const MAX_DAY_SCHEDULE = 500;
 
@@ -141,9 +142,12 @@ export const createAppointment = async (req: Request, res: Response) => {
     const hospitalId = hospitalIdOf(req);
 
     // The doctor (Staff) must belong to the same hospital.
-    const doctor = await prisma.staff.findFirst({ where: { id: doctorId, hospitalId }, select: { id: true, department: true } });
+    const doctor = await prisma.staff.findFirst({ where: { id: doctorId, hospitalId }, select: { id: true, department: true, isActive: true } });
     if (!doctor) {
       return res.status(404).json({ success: false, code: 'DOCTOR_NOT_FOUND', message: 'Doctor not found' });
+    }
+    if (doctor.isActive === false) {
+      return res.status(409).json({ success: false, code: 'STAFF_INACTIVE', message: INACTIVE_MESSAGE });
     }
 
     // The patient must already exist in this hospital (found by id first, then by code).
@@ -224,6 +228,18 @@ export const updateAppointment = async (req: Request, res: Response) => {
 
     if (updateData.scheduledAt) {
       updateData.scheduledAt = new Date(updateData.scheduledAt);
+    }
+
+    // Booking an inactive doctor again (new doctor, new time, revived) is refused. The edit form resends unchanged
+    // values, so those are compared: closing, cancelling or annotating their old appointments still works.
+    const doctorId: string = updateData.doctorId ?? existing.doctorId;
+    const rebooked =
+      doctorId !== existing.doctorId ||
+      (updateData.scheduledAt && updateData.scheduledAt.getTime() !== existing.scheduledAt.getTime()) ||
+      (existing.status === 'CANCELLED' && updateData.status && updateData.status !== 'CANCELLED');
+    const target = rebooked ? await prisma.staff.findFirst({ where: { id: doctorId, hospitalId }, select: { isActive: true } }) : null;
+    if (target?.isActive === false) {
+      return res.status(409).json({ success: false, code: 'STAFF_INACTIVE', message: INACTIVE_MESSAGE });
     }
 
     // Re-check overlaps whenever the slot changes (time, doctor, length) or a cancelled appointment is revived.
