@@ -1290,6 +1290,11 @@
     "unitsToDispense": "Units to dispense"
   },
   "billing": {
+    "pages": "Invoice pages",
+    "page": "Page {{page}} of {{total}}",
+    "prev": "Previous page",
+    "next": "Next page",
+    "count": "Invoices: {{count}}",
     "title": "Billing",
     "subtitle": "Invoices and payments",
     "new": "New invoice",

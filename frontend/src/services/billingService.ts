@@ -5,8 +5,10 @@ import type { Invoice, InvoiceStatus, PaymentMethod } from '../types/billing';
 
 export const billingKeys = { list: ['billing', 'invoices'], one: (id: string) => ['billing', 'invoice', id] };
 
-export const getInvoices = async (status?: InvoiceStatus): Promise<{ items: Invoice[]; pagination?: Pagination }> => {
-  const res = await apiGet<ApiResponse<Invoice[]> & { pagination?: Pagination }>('/billing/invoices', { status, limit: 200 });
+export const INVOICES_PER_PAGE = 50;
+
+export const getInvoices = async (status?: InvoiceStatus, page = 1): Promise<{ items: Invoice[]; pagination?: Pagination }> => {
+  const res = await apiGet<ApiResponse<Invoice[]> & { pagination?: Pagination }>('/billing/invoices', { status, page, limit: INVOICES_PER_PAGE });
   return { items: res.data, pagination: res.pagination };
 };
 export const getInvoice = async (id: string): Promise<Invoice> => (await apiGet<ApiResponse<Invoice>>(`/billing/invoices/${id}`)).data;
