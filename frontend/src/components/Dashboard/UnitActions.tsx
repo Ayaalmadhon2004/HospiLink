@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { MoreVertical } from 'lucide-react';
 import { apiPost, apiPut } from '../../services/api';
 import { apiGetAll } from '../../services/paginate';
+import { useMenuKeyboard } from '../../hooks/useMenuKeyboard';
 import { STATUS_ORDER, type DispatchCallInfo, type DispatchUnit, type UnitStatus } from '../../utils/dispatchUnits';
 
 interface Props {
@@ -17,6 +18,16 @@ const UnitActions: React.FC<Props> = ({ unit }) => {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useMenuKeyboard(triggerRef, () => setOpen(false));
+  // The button is disabled while a change is saving, which drops focus: give it back once it is enabled again.
+  const refocus = useRef(false);
+  const choose = (run: () => void): void => {
+    refocus.current = true;
+    triggerRef.current?.focus();
+    setOpen(false);
+    run();
+  };
 
   const mutation = useMutation({
     mutationFn: (status: UnitStatus) => apiPut(`/dispatch/units/${unit.id}/status`, { status }),
@@ -57,23 +68,27 @@ const UnitActions: React.FC<Props> = ({ unit }) => {
 
   useEffect(() => {
     if (!open) return;
-    const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false);
+    const closeOutside = (e: MouseEvent): void => {
+      if (e.target instanceof Node && !ref.current?.contains(e.target)) setOpen(false);
     };
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', close);
-    return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', close);
-    };
+    document.addEventListener('mousedown', closeOutside);
+    return () => document.removeEventListener('mousedown', closeOutside);
   }, [open]);
+
+  const busy = mutation.isPending || assign.isPending || closeCall.isPending;
+  useEffect(() => {
+    if (busy || !refocus.current) return;
+    refocus.current = false;
+    if (document.activeElement === document.body) triggerRef.current?.focus();
+  }, [busy]);
 
   return (
     <div ref={ref} className="relative inline-block text-start">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
-        disabled={mutation.isPending || assign.isPending || closeCall.isPending}
+        disabled={busy}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t('dispatch.actions.open', { unit: unit.unitCode })}
@@ -82,7 +97,7 @@ const UnitActions: React.FC<Props> = ({ unit }) => {
         <MoreVertical size={16} aria-hidden="true" />
       </button>
       {open && (
-        <ul role="menu" className="motion-pop absolute end-0 z-20 mt-1 w-56 rounded-xl border border-gray-100 bg-white py-1 shadow-lg">
+        <ul ref={menuRef} role="menu" className="motion-pop absolute end-0 z-20 mt-1 w-56 rounded-xl border border-gray-100 bg-white py-1 shadow-lg">
           {canAssign && (
             <>
               <li role="presentation" className="px-3 py-1 text-xs font-medium text-gray-500">
@@ -96,11 +111,9 @@ const UnitActions: React.FC<Props> = ({ unit }) => {
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={() => {
-                      setOpen(false);
-                      assign.mutate(c.id);
-                    }}
-                    className="w-full px-3 py-2 text-start text-sm text-gray-700 hover:bg-gray-50"
+                    tabIndex={-1}
+                    onClick={() => choose(() => assign.mutate(c.id))}
+                    className="w-full px-3 py-2 text-start text-sm text-gray-700 hover:bg-gray-50 focus-visible:bg-gray-100"
                   >
                     <span className={c.priority === 'CRITICAL' ? 'font-semibold text-red-700' : ''}>{c.type}</span>
                     <span className="block text-xs text-gray-500">{c.location}</span>
@@ -120,11 +133,9 @@ const UnitActions: React.FC<Props> = ({ unit }) => {
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={() => {
-                      setOpen(false);
-                      closeCall.mutate(action);
-                    }}
-                    className="w-full px-3 py-2 text-start text-sm text-gray-700 hover:bg-gray-50"
+                    tabIndex={-1}
+                    onClick={() => choose(() => closeCall.mutate(action))}
+                    className="w-full px-3 py-2 text-start text-sm text-gray-700 hover:bg-gray-50 focus-visible:bg-gray-100"
                   >
                     {t(action === 'complete' ? 'dispatch.actions.completeCall' : 'dispatch.actions.cancelCall')}
                   </button>
@@ -142,11 +153,9 @@ const UnitActions: React.FC<Props> = ({ unit }) => {
               <button
                 type="button"
                 role="menuitem"
-                onClick={() => {
-                  setOpen(false);
-                  mutation.mutate(s);
-                }}
-                className="w-full px-3 py-2 text-start text-sm text-gray-700 hover:bg-gray-50"
+                tabIndex={-1}
+                onClick={() => choose(() => mutation.mutate(s))}
+                className="w-full px-3 py-2 text-start text-sm text-gray-700 hover:bg-gray-50 focus-visible:bg-gray-100"
               >
                 {t(`dispatch.status.${s}`)}
               </button>

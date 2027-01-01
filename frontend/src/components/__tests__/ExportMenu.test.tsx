@@ -93,3 +93,15 @@ describe('ExportMenu', () => {
     await waitFor(() => expect(toast.error).toHaveBeenLastCalledWith('Server error'));
   });
 });
+
+describe('ExportMenu keyboard', () => {
+  it('moves focus into the panel, and Escape closes it and returns to the button', async () => {
+    const user = await open('patients', 'ADMIN');
+    expect(screen.getByLabelText(/from/i)).toHaveFocus();
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Export' })).toHaveFocus();
+  });
+});
