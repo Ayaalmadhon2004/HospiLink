@@ -3,9 +3,10 @@ import i18n from '../i18n';
 /** Every amount in the API is an integer in minor units (cents). Currencies with other exponents are not supported yet. */
 export const MINOR_PER_MAJOR = 100;
 
+// 'symbol', not 'narrowSymbol': the narrow one writes CAD, AUD, MXN... as a plain "$", indistinguishable from USD.
 export const formatMoney = (minor: number, currency = 'USD'): string => {
   try {
-    return new Intl.NumberFormat(i18n.language || 'en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(minor / MINOR_PER_MAJOR);
+    return new Intl.NumberFormat(i18n.language || 'en', { style: 'currency', currency, currencyDisplay: 'symbol' }).format(minor / MINOR_PER_MAJOR);
   } catch {
     return `${(minor / MINOR_PER_MAJOR).toFixed(2)} ${currency}`; // unknown currency code
   }
