@@ -1038,8 +1038,8 @@
       "RESPIRATORY_RATE_HIGH": "High Respiratory Rate",
       "RESPIRATORY_RATE_LOW": "Low Respiratory Rate"
     },
-    "allNormal": "All vitals normal",
-    "noAlerts": "No critical alerts at this time",
+    "allNormal": "No critical alerts",
+    "noAlerts": "No reading has crossed a critical limit.",
     "criticalAlerts": "Critical Alerts",
     "criticalAlertsCount_one": "1 critical alert",
     "criticalAlertsCount_other": "{{count}} critical alerts",
@@ -1063,7 +1063,6 @@
     "critical": "CRITICAL",
     "readingLabel": "{{label}}: {{value}} {{unit}}{{critical}}",
     "noData": "no data",
-    "criticalValue": ", critical value",
     "chartNoData": "{{label}} chart — no data available",
     "noDataAvailable": "No data available",
     "chartPoints_one": "{{label}} chart showing 1 data point",
@@ -1093,6 +1092,16 @@
       "chartBP": "Blood Pressure (mmHg)",
       "chartSpO2": "SpO2 (%)",
       "chartTemperature": "Temperature (°C)"
+    },
+    "status": {
+      "critical": "Critical",
+      "abnormal": "Out of range",
+      "unchecked": "Not checked"
+    },
+    "ranges": {
+      "unavailable": "Normal ranges could not be loaded, so these values have not been checked.",
+      "checking": "Loading normal ranges…",
+      "retry": "Try again"
     }
   },
   "wards": {

@@ -89,7 +89,7 @@ export const PatientInfoGrid = ({ patient }: { patient: PatientDetail }) => {
         )}
       </section>
 
-      <LatestVitals patientId={patient.id} />
+      <LatestVitals patientId={patient.id} department={patient.department} />
     </div>
   );
 };

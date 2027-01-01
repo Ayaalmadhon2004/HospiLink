@@ -2,6 +2,9 @@
 import { AlertTriangle, Clock, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatTime } from '../../utils/datetime';
+import { useThresholds } from '../../hooks/useThresholds';
+import { vitalStatus } from '../../utils/vitalThresholds';
+import { STATUS_TEXT } from './statusStyles';
 import type { VitalAlert } from '../../types/vitals';
 
 interface AlertsPanelProps {
@@ -19,8 +22,18 @@ const ALERT_COLORS: Record<string, string> = {
   default: 'text-red-700',
 };
 
+const ALERT_METRICS = [
+  { field: 'heartRate', type: 'HEART_RATE', labelKey: 'vitals.hrShort', unitKey: 'vitals.units.bpm' },
+  { field: 'systolicBP', type: 'BP_SYSTOLIC', labelKey: 'vitals.bpShort', unitKey: 'vitals.units.mmHg' },
+  { field: 'diastolicBP', type: 'BP_DIASTOLIC', labelKey: 'vitals.page.diastolic', unitKey: 'vitals.units.mmHg' },
+  { field: 'spO2', type: 'SPO2', labelKey: 'vitals.spO2', unit: '%' },
+  { field: 'temperature', type: 'TEMPERATURE', labelKey: 'vitals.temperature', unit: '' },
+  { field: 'respiratoryRate', type: 'RESPIRATORY_RATE', labelKey: 'vitals.respiratoryRate', unitKey: 'vitals.units.perMin' },
+] as const;
+
 export const AlertsPanel = ({ alerts }: AlertsPanelProps) => {
   const { t } = useTranslation();
+  const { rules } = useThresholds(alerts.map((alert) => alert.patient.department));
   // The API can send a critical reading without a type: show a neutral label, never the raw translation key.
   const alertLabel = (type: string | null | undefined) => t(`vitals.alertTypes.${type || 'UNSPECIFIED'}`, { defaultValue: type || t('vitals.alertTypes.UNSPECIFIED') });
   if (alerts.length === 0) {
@@ -73,22 +86,20 @@ export const AlertsPanel = ({ alerts }: AlertsPanelProps) => {
                 <span>{t(`departments.${alert.patient.department}`, { defaultValue: alert.patient.department })}</span>
               </div>
 
-              <div className="flex gap-4 mt-2 text-xs" role="group" aria-label={t('vitals.readings')}>
-                {alert.heartRate !== undefined && alert.heartRate !== null && (
-                  <span className="bg-white/60 px-2 py-1 rounded-md">
-                    {t('vitals.hrShort')}: <span className="font-bold text-red-600">{alert.heartRate}</span> {t('vitals.units.bpm')}
-                  </span>
-                )}
-                {alert.systolicBP !== undefined && alert.systolicBP !== null && (
-                  <span className="bg-white/60 px-2 py-1 rounded-md">
-                    {t('vitals.bpShort')}: <span className="font-bold text-red-600">{alert.systolicBP}</span> {t('vitals.units.mmHg')}
-                  </span>
-                )}
-                {alert.spO2 !== undefined && alert.spO2 !== null && (
-                  <span dir="ltr" className="bg-white/60 px-2 py-1 rounded-md">
-                    SpO₂: <span className="font-bold text-red-600">{alert.spO2}</span>%
-                  </span>
-                )}
+              <div className="flex flex-wrap gap-2 mt-2 text-xs" role="group" aria-label={t('vitals.readings')}>
+                {ALERT_METRICS.map((metric) => {
+                  const value = alert[metric.field];
+                  if (value === undefined || value === null) return null;
+                  const status = vitalStatus(metric.type, value, rules.get(alert.patient.department), alert.alertType);
+                  return (
+                    <span key={metric.field} data-status={status} className="bg-white/60 px-2 py-1 rounded-md">
+                      {t(metric.labelKey)}:{' '}
+                      {/* Without rules every value of an alert stays red, so none can pass for normal. */}
+                      <span dir="ltr" className={`font-bold ${status === 'unchecked' ? 'text-red-700' : STATUS_TEXT[status]}`}>{value}</span>{' '}
+                      {'unitKey' in metric ? t(metric.unitKey) : metric.unit}
+                    </span>
+                  );
+                })}
               </div>
             </div>
 

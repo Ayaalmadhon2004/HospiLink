@@ -1070,8 +1070,8 @@
       "RESPIRATORY_RATE_HIGH": "ارتفاع معدل التنفس",
       "RESPIRATORY_RATE_LOW": "انخفاض معدل التنفس"
     },
-    "allNormal": "جميع العلامات الحيوية طبيعية",
-    "noAlerts": "لا توجد تنبيهات حرجة حالياً",
+    "allNormal": "لا توجد تنبيهات حرجة",
+    "noAlerts": "لم تتجاوز أي قراءة حدًّا حرجًا.",
     "criticalAlerts": "التنبيهات الحرجة",
     "criticalAlertsCount_zero": "لا توجد تنبيهات حرجة",
     "criticalAlertsCount_one": "تنبيه حرج واحد",
@@ -1099,7 +1099,6 @@
     "critical": "حرجة",
     "readingLabel": "{{label}}: {{value}} {{unit}}{{critical}}",
     "noData": "لا توجد بيانات",
-    "criticalValue": "، قيمة حرجة",
     "chartNoData": "مخطط {{label}} — لا توجد بيانات",
     "noDataAvailable": "لا توجد بيانات متاحة",
     "chartPoints_zero": "مخطط {{label}} — لا توجد بيانات",
@@ -1133,6 +1132,16 @@
       "chartBP": "ضغط الدم (ملم زئبق)",
       "chartSpO2": "تشبّع الأكسجين SpO2 (%)",
       "chartTemperature": "درجة الحرارة (°م)"
+    },
+    "status": {
+      "critical": "حرجة",
+      "abnormal": "خارج المدى",
+      "unchecked": "لم تُفحص"
+    },
+    "ranges": {
+      "unavailable": "تعذّر تحميل المديات الطبيعية، لذلك لم تُفحص هذه القيم.",
+      "checking": "جارٍ تحميل المديات الطبيعية…",
+      "retry": "حاول مرة أخرى"
     }
   },
   "wards": {
