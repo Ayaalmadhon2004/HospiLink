@@ -361,3 +361,20 @@ export const medicationFields: FieldConfig<MedicationFormValues>[] = [
   { name: 'unitPrice', label: 'forms.medication.unitPrice', type: 'number', step: 0.01, colSpan: 1, placeholder: 'forms.medication.unitPricePlaceholder' },
   { name: 'reorderLevel', label: 'forms.medication.reorderLevel', type: 'number', colSpan: 1, helperText: 'forms.medication.reorderHint' },
 ];
+
+// ─── VITAL THRESHOLDS ──────────────────────────────────────────────
+export interface ThresholdFormValues {
+  minCritical?: number;
+  minNormal?: number;
+  maxNormal?: number;
+  maxCritical?: number;
+  alertEnabled?: boolean;
+}
+
+export const thresholdFields: FieldConfig<ThresholdFormValues>[] = [
+  { name: 'minCritical', label: 'vitals.thresholds.minCritical', type: 'number', step: 'any', colSpan: 1 },
+  { name: 'maxCritical', label: 'vitals.thresholds.maxCritical', type: 'number', step: 'any', colSpan: 1 },
+  { name: 'minNormal', label: 'vitals.thresholds.minNormal', type: 'number', step: 'any', colSpan: 1 },
+  { name: 'maxNormal', label: 'vitals.thresholds.maxNormal', type: 'number', step: 'any', colSpan: 1 },
+  { name: 'alertEnabled', label: 'vitals.thresholds.alertEnabled', type: 'checkbox', colSpan: 2 },
+];
