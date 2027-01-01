@@ -25,6 +25,7 @@ export const VitalsMonitorPage = () => {
   const { patients, patientsLoading, alerts, alertsFailed, alertsPending, history, refreshing, refresh, record } = useVitalsMonitor(selectedPatient);
 
   const latest = history[0];
+  const department = patients.find((p) => p.id === selectedPatient)?.department ?? history.find((v) => v.patient?.department)?.patient?.department;
 
   const handleRefresh = async (): Promise<void> => {
     if (!(await refresh())) toast.error(t('vitals.page.patientsError'));
@@ -102,6 +103,8 @@ export const VitalsMonitorPage = () => {
             respiratoryRate={latest.respiratoryRate}
             recordedAt={latest.recordedAt}
             isCritical={latest.isCritical}
+            alertType={latest.alertType}
+            department={department}
           />
         </div>
       )}

@@ -4,24 +4,22 @@ import { Link } from 'react-router-dom';
 import { Activity } from 'lucide-react';
 import { getVitals } from '../../services/vitalsService';
 import { formatDate, formatTime } from '../../utils/datetime';
+import { useThresholds } from '../../hooks/useThresholds';
+import { RangesNotice } from '../Vitals/RangesNotice';
+import { readingTiles } from '../Vitals/readingTiles';
+import { STATUS_TEXT } from '../Vitals/statusStyles';
 
 /** The patient's newest reading, with the way into the vitals monitor. */
-export const LatestVitals = ({ patientId }: { patientId: string }) => {
+export const LatestVitals = ({ patientId, department }: { patientId: string; department: string }) => {
   const { t } = useTranslation();
   const { data, isPending, isError } = useQuery({
     queryKey: ['vitals', 'latest', patientId],
     queryFn: async () => (await getVitals({ patientId, limit: 1 })).data?.[0] ?? null,
   });
 
-  const rows: ReadonlyArray<[string, string | number | null | undefined, string]> = data
-    ? [
-        [t('vitals.heartRate'), data.heartRate, t('vitals.units.bpm')],
-        [t('vitals.bloodPressure'), data.systolicBP && data.diastolicBP ? `${data.systolicBP}/${data.diastolicBP}` : null, t('vitals.units.mmHg')],
-        [t('vitals.spO2'), data.spO2, '%'],
-        [t('vitals.temperature'), data.temperature, '°C'],
-        [t('vitals.respiratoryRate'), data.respiratoryRate, t('vitals.units.perMin')],
-      ]
-    : [];
+  const { rules, failed, retry } = useThresholds([department]);
+  const departmentRules = rules.get(department);
+  const tiles = data ? readingTiles(data, departmentRules, data.alertType) : [];
 
   return (
     <section className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
@@ -36,11 +34,15 @@ export const LatestVitals = ({ patientId }: { patientId: string }) => {
       ) : data ? (
         <>
           {data.isCritical && <p className="text-red-700 text-sm font-semibold mb-2">{t('vitals.critical')}</p>}
+          {!departmentRules && <RangesNotice failed={failed} onRetry={retry} />}
           <dl className="space-y-1 text-sm">
-            {rows.filter(([, value]) => value !== null && value !== undefined).map(([label, value, unit]) => (
-              <div key={label} className="flex justify-between">
-                <dt className="text-clinic-text/70">{label}</dt>
-                <dd className="font-medium text-clinic-text">{value} <span className="text-clinic-text/70">{unit}</span></dd>
+            {tiles.map((tile) => tile.value !== null && tile.status && (
+              <div key={tile.id} className="flex justify-between gap-2" data-status={tile.status}>
+                <dt className="text-clinic-text/70">{t(tile.labelKey)}</dt>
+                <dd className={`font-medium ${STATUS_TEXT[tile.status]}`}>
+                  {tile.status !== 'normal' && <span className="text-xs me-2">{t(`vitals.status.${tile.status}`)}</span>}
+                  <span dir="ltr">{tile.value}</span> <span className="text-clinic-text/70">{tile.unitKey ? t(tile.unitKey) : tile.unit}</span>
+                </dd>
               </div>
             ))}
           </dl>

@@ -1,7 +1,7 @@
 // frontend/src/services/vitalsService.ts
-import { apiGet, apiPost } from './api';
+import { apiDelete, apiGet, apiPost, apiPut } from './api';
 import type { ApiResponse } from '../types/api';
-import type { RecordVitalsInput, VitalAlert, Vitals } from '../types/vitals';
+import type { EffectiveThreshold, RecordVitalsInput, ThresholdLimits, VitalAlert, Vitals, VitalType } from '../types/vitals';
 
 export const recordVitals = async (data: RecordVitalsInput) => {
   return apiPost<ApiResponse<Vitals>>('/vitals', data);
@@ -21,4 +21,23 @@ export const getCriticalAlerts = async () => {
 
 export const getVitalsById = async (id: string) => {
   return apiGet<ApiResponse<Vitals>>(`/vitals/${id}`);
+};
+
+/** The six rules that apply to a department: hospital overrides completed with the built-in defaults. */
+export const getThresholds = async (department: string) => {
+  return apiGet<ApiResponse<EffectiveThreshold[]>>('/vitals/thresholds', { department });
+};
+
+/** Every override of the hospital (no defaults). */
+export const getThresholdOverrides = async () => {
+  return apiGet<ApiResponse<{ department: string }[]>>('/vitals/thresholds');
+};
+
+export const saveThreshold = async (data: ThresholdLimits & { department: string; vitalType: VitalType; alertEnabled: boolean }) => {
+  return apiPut<ApiResponse>('/vitals/thresholds', data);
+};
+
+/** Removes an override; the built-in default applies again. */
+export const resetThreshold = async (id: string) => {
+  return apiDelete<ApiResponse>(`/vitals/thresholds/${id}`);
 };
