@@ -1011,22 +1011,22 @@
       },
       "incidentEscalations": {
         "title": "Incident escalations",
-        "description": "Notify when an incident upgrades to Code Orange or higher.",
+        "description": "Notify when an incident is reported, raised in severity or resolved.",
         "toggle": "Toggle incident escalation notifications"
       },
       "shiftReminders": {
         "title": "Shift reminders",
-        "description": "Remind assigned staff 30 minutes before shift starts.",
+        "description": "Remind you about 30 minutes before your shift starts.",
         "toggle": "Toggle shift reminders"
       },
       "dispatchAlerts": {
         "title": "Dispatch alerts",
-        "description": "Notify on new dispatch assignments.",
+        "description": "Notify about new dispatch calls and unit assignments.",
         "toggle": "Toggle dispatch alerts"
       },
       "appointmentReminders": {
         "title": "Appointment reminders",
-        "description": "Notify patients and staff of upcoming appointments.",
+        "description": "Notify you about appointments where you are the doctor, including a reminder about 30 minutes before. Patients are not notified.",
         "toggle": "Toggle appointment reminders"
       }
     },
