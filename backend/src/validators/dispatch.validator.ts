@@ -1,6 +1,6 @@
 // backend/src/validators/dispatch.validator.ts
 import { z } from 'zod';
-import { idSchema, nonEmpty } from './common.validator';
+import { idSchema, nonEmpty, pageQueryShape } from './common.validator';
 
 export const unitStatusEnum = z.enum(['AVAILABLE', 'EN_ROUTE', 'ON_SCENE', 'TRANSPORTING', 'AT_HOSPITAL', 'OFF_DUTY']);
 export const priorityEnum = z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']);
@@ -46,4 +46,4 @@ export const createCallSchema = z.object({
 export const assignUnitSchema = z.object({ unitId: idSchema });
 
 export const callStatusEnum = z.enum(['PENDING', 'ASSIGNED', 'EN_ROUTE', 'ON_SCENE', 'COMPLETED', 'CANCELLED']);
-export const listCallsQuery = z.object({ status: callStatusEnum.optional() });
+export const listCallsQuery = z.object({ ...pageQueryShape, status: callStatusEnum.optional() });

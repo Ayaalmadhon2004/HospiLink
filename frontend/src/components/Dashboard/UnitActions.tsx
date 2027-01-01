@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { MoreVertical } from 'lucide-react';
-import { apiGet, apiPost, apiPut } from '../../services/api';
-import type { ApiResponse } from '../../types/api';
+import { apiPost, apiPut } from '../../services/api';
+import { apiGetAll } from '../../services/paginate';
 import { STATUS_ORDER, type DispatchCallInfo, type DispatchUnit, type UnitStatus } from '../../utils/dispatchUnits';
 
 interface Props {
@@ -41,7 +41,7 @@ const UnitActions: React.FC<Props> = ({ unit }) => {
   });
   const { data: pendingCalls = [] } = useQuery({
     queryKey: ['dispatch-calls', 'PENDING'],
-    queryFn: async () => (await apiGet<ApiResponse<DispatchCallInfo[]>>('/dispatch/calls', { status: 'PENDING' }))?.data ?? [],
+    queryFn: async () => (await apiGetAll<DispatchCallInfo>('/dispatch/calls', { status: 'PENDING' })).data ?? [],
     enabled: open && canAssign,
   });
 

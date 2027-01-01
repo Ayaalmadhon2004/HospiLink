@@ -58,9 +58,22 @@ describe('dispatch.controller', () => {
       await getCalls(mockRequest({ query: {} }), res);
 
       expect(prismaMock.dispatchCall.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { status: 'PENDING', hospitalId: 'hosp-1' }, orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }] })
+        expect.objectContaining({ where: { status: 'PENDING', hospitalId: 'hosp-1' }, orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }], skip: 0, take: 200 })
       );
       expect(res.status).toHaveBeenCalledWith(200);
+    });
+
+    it('bounds the ever-growing history, newest first', async () => {
+      prismaMock.dispatchCall.findMany.mockResolvedValue([]);
+      prismaMock.dispatchCall.count.mockResolvedValue(900);
+      const res = mockResponse();
+
+      await getCalls(mockRequest({ query: { status: 'COMPLETED', page: '2', limit: '50' } }), res);
+
+      expect(prismaMock.dispatchCall.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip: 50, take: 50 })
+      );
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ pagination: expect.objectContaining({ totalCount: 900, totalPages: 18 }) }));
     });
 
     it('honours the status filter', async () => {

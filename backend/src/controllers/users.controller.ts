@@ -12,6 +12,7 @@ import { isSerializationFailure } from '../utils/dbErrors';
 import { sendSecurityNotice } from '../services/securityNotices';
 import { disconnectUser } from '../services/liveSessions';
 import { toPublicUser } from './auth.controller';
+import { pageParams, pageInfo, MAX_PAGE_LIMIT } from '../utils/pagination';
 import type { Prisma, Role } from '@prisma/client';
 
 const USER_SELECT = {
@@ -37,17 +38,18 @@ const handleError = (res: Response, error: unknown, message: string) => {
 export const listUsers = async (req: Request, res: Response) => {
   try {
     const { accountStatus, linkable } = req.query as { accountStatus?: 'PENDING' | 'ACTIVE' | 'DISABLED'; linkable?: 'true' };
-    const users = await prisma.user.findMany({
-      where: {
-        hospitalId: hospitalIdOf(req),
-        ...(accountStatus ? { accountStatus } : {}),
-        ...(linkable ? { staff: null } : {}),
-      },
-      // Only whether 2FA is on (so an admin knows when a reset makes sense); toPublicUser drops the timestamp.
-      select: { ...USER_SELECT, twoFactorEnabledAt: true },
-      orderBy: { createdAt: 'desc' },
-    });
-    res.status(200).json({ success: true, count: users.length, data: users.map(toPublicUser) });
+    const where = {
+      hospitalId: hospitalIdOf(req),
+      ...(accountStatus ? { accountStatus } : {}),
+      ...(linkable ? { staff: null } : {}),
+    };
+    // Only whether 2FA is on (so an admin knows when a reset makes sense); toPublicUser drops the timestamp.
+    const page = pageParams(req.query, MAX_PAGE_LIMIT);
+    const [users, totalCount] = await Promise.all([
+      prisma.user.findMany({ where, select: { ...USER_SELECT, twoFactorEnabledAt: true }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip: page.skip, take: page.take }),
+      prisma.user.count({ where }),
+    ]);
+    res.status(200).json({ success: true, count: users.length, data: users.map(toPublicUser), pagination: pageInfo(page, totalCount) });
   } catch (error: unknown) {
     handleError(res, error, 'Failed to fetch users');
   }
