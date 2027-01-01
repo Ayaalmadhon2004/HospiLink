@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import compression from 'compression';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { createAuthLimiter, createSignInLimiters, createMeLimiter, limitFromEnv } from './config/authRateLimit';
 import { errorEnvelope, fail } from './utils/apiResponse';
 import dotenv from 'dotenv';

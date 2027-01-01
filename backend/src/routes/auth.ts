@@ -11,7 +11,7 @@ import {
   verifyEmail,
   resendVerification,
 } from '../controllers/auth.controller';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { protect } from '../middlewares/auth.middleware';
 import { logActivity } from '../middlewares/audit.middleware';
 import {
