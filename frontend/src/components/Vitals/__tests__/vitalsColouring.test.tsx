@@ -81,6 +81,7 @@ describe('AlertsPanel colouring', () => {
     wrap(<AlertsPanel alerts={[{ id: 'a1', alertType: 'TEMPERATURE_HIGH', recordedAt: '2026-01-01T10:00:00.000Z', patient: { name: 'Lina', patientCode: 'PT-2', department: 'ICU' }, heartRate: 72, temperature: 40.5 }]} />);
 
     expect(screen.getByText('40.5').closest('[data-status]')).toHaveAttribute('data-status', 'critical');
+    expect(screen.getByText('40.5').closest('[data-status]')).toHaveTextContent('°C');
     await vi.waitFor(() => expect(screen.getByText('72').closest('[data-status]')).toHaveAttribute('data-status', 'normal'));
   });
 });

@@ -41,7 +41,7 @@ export const LatestVitals = ({ patientId, department }: { patientId: string; dep
                 <dt className="text-clinic-text/70">{t(tile.labelKey)}</dt>
                 <dd className={`font-medium ${STATUS_TEXT[tile.status]}`}>
                   {tile.status !== 'normal' && <span className="text-xs me-2">{t(`vitals.status.${tile.status}`)}</span>}
-                  <span dir="ltr">{tile.value}</span> <span className="text-clinic-text/70">{tile.unitKey ? t(tile.unitKey) : tile.unit}</span>
+                  <span dir="ltr">{tile.value}</span> <bdi className="text-clinic-text/70">{tile.unitKey ? t(tile.unitKey) : tile.unit}</bdi>
                 </dd>
               </div>
             ))}
