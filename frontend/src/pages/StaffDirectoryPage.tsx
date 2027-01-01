@@ -10,6 +10,7 @@ import { getStaff, deleteStaff, getShiftTimeline } from '../services/staffServic
 import { extractList } from '../types/api';
 import type { Shift } from '../types/staff';
 import { useStaffSocket } from '../hooks/useStaffSocket';
+import { useHospitalClock } from '../hooks/useHospitalClock';
 import { useAuthPermissions } from '../hooks/useAuthPermissions';
 import { StaffModal } from '../components/Staff/StaffModal';
 import { useOptimisticDelete, useCrudModal } from '../hooks/useCrud';
@@ -48,10 +49,11 @@ export const StaffDirectoryPage = () => {
   const refreshing = staffQuery.isFetching;
   const fetchStaff = staffQuery.refetch;
 
+  const { timeZone, today } = useHospitalClock();
   const { data: timeline, isError: timelineError } = useQuery({
-    queryKey: ['staff', 'shift-timeline'],
+    queryKey: ['staff', 'shift-timeline', today],
     queryFn: async () => {
-      const res = (await getShiftTimeline()) as { data?: Record<string, Shift[]> };
+      const res = (await getShiftTimeline(today)) as { data?: Record<string, Shift[]> };
       return res.data ?? {};
     },
     staleTime: 60_000,
@@ -173,7 +175,7 @@ export const StaffDirectoryPage = () => {
             {t('staff.timelineError')}
           </div>
         ) : (
-          <ShiftTimeline timeline={timeline ?? null} />
+          <ShiftTimeline timeline={timeline ?? null} day={today} timeZone={timeZone} />
         )}
       </section>
 
