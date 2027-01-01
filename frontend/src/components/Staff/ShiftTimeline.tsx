@@ -10,6 +10,9 @@ const HEADER_HEIGHT = 16;
 
 interface ShiftTimelineProps {
   timeline: Record<string, Shift[]> | null;
+  /** The hospital's local day being drawn (YYYY-MM-DD) and its time zone. */
+  day: string;
+  timeZone: string;
 }
 
 const SHIFT_COLORS: Record<string, string> = {
@@ -19,7 +22,7 @@ const SHIFT_COLORS: Record<string, string> = {
   ON_CALL: 'bg-purple-100 text-purple-600 border-purple-200',
 };
 
-export const ShiftTimeline = ({ timeline }: ShiftTimelineProps) => {
+export const ShiftTimeline = ({ timeline, day, timeZone }: ShiftTimelineProps) => {
   const { t } = useTranslation();
   if (!timeline || Object.keys(timeline).length === 0) {
     return (
@@ -36,12 +39,14 @@ export const ShiftTimeline = ({ timeline }: ShiftTimelineProps) => {
     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-lg font-bold text-hospital-navy">{t('staff.timeline.title')}</h2>
-        <span className="text-xs text-clinic-text/70">{t('staff.timeline.coverage')}</span>
+        <span className="text-xs text-clinic-text/70">
+          {t('staff.timeline.coverage')} · <bdi dir="ltr">{timeZone}</bdi>
+        </span>
       </div>
 
       <div className="space-y-4">
         {departments.map((dept) => {
-          const blocks = layoutShifts(timeline[dept]);
+          const blocks = layoutShifts(timeline[dept], day, timeZone);
           const lanes = Math.max(1, ...blocks.map((b) => b.lane + 1));
           return (
             <div key={dept} className="relative">
