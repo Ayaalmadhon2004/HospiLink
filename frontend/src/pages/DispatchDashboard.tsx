@@ -10,6 +10,7 @@ import type { ApiResponse } from '../types/api';
 import { useAuthPermissions } from '../hooks/useAuthPermissions';
 import UnitActions from '../components/Dashboard/UnitActions';
 import PendingCalls from '../components/Dashboard/PendingCalls';
+import { FleetPanel } from '../components/Dispatch/FleetPanel';
 import {
   computeUnitStats,
   getStatusStyle,
@@ -176,6 +177,8 @@ const DispatchDashboard: React.FC = () => {
           </table>
         </div>
       </div>
+
+      <FleetPanel />
     </div>
   );
 };

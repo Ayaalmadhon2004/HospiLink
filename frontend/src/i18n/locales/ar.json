@@ -406,6 +406,13 @@
       "zoneHint": "بتوقيت المستشفى ({{zone}})",
       "endHint": "المناوبة الليلية تنتهي في اليوم التالي",
       "endBeforeStart": "يجب أن تنتهي المناوبة بعد بدايتها."
+    },
+    "unit": {
+      "code": "رمز الوحدة",
+      "codePlaceholder": "مثال: AMB-04",
+      "type": "نوع الوحدة",
+      "department": "القسم",
+      "crew": "الطاقم"
     }
   },
   "patients": {
@@ -924,6 +931,26 @@
       "critical": "مهمة حرجة",
       "prolongedOnScene": "مدة طويلة في الموقع",
       "delayed": "متأخرة"
+    },
+    "fleet": {
+      "title": "الأسطول",
+      "subtitle": "جميع الوحدات، بما فيها غير المناوبة",
+      "add": "إضافة وحدة",
+      "addTitle": "إضافة وحدة",
+      "editTitle": "تعديل {{unit}}",
+      "save": "حفظ التغييرات",
+      "edit": "تعديل {{unit}}",
+      "delete": "حذف {{unit}}",
+      "itemName": "الوحدة",
+      "itemType": "الوحدة",
+      "empty": "لا توجد وحدات بعد",
+      "loadError": "تعذّر تحميل الوحدات.",
+      "position": "الموقع:",
+      "noPosition": "لم يُبلَّغ عن موقع",
+      "onCall": "هذه الوحدة في مهمة",
+      "onUnit": "ضمن {{unit}}",
+      "crewLoadError": "تعذّر تحميل قائمة الطاقم.",
+      "noStaff": "لا يوجد موظفون نشطون"
     }
   },
   "settings": {
