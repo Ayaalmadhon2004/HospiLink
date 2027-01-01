@@ -89,7 +89,7 @@ export const VitalsMonitorPage = () => {
       />
 
       {showForm && selectedPatient && (
-        <RecordVitalsForm submitting={record.isPending} onSubmit={handleSubmit} onCancel={() => setShowForm(false)} />
+        <RecordVitalsForm submitting={record.isPending} department={department} onSubmit={handleSubmit} onCancel={() => setShowForm(false)} />
       )}
 
       {latest && (

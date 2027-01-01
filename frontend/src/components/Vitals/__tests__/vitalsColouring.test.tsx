@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { VitalsCard } from '../VitalsCard';
 import { AlertsPanel } from '../AlertsPanel';
+import { RecordVitalsForm } from '../RecordVitalsForm';
 import { vitalStatus } from '../../../utils/vitalThresholds';
 import { getThresholds } from '../../../services/vitalsService';
 import type { EffectiveThreshold, VitalType } from '../../../types/vitals';
@@ -81,5 +82,15 @@ describe('AlertsPanel colouring', () => {
 
     expect(screen.getByText('40.5').closest('[data-status]')).toHaveAttribute('data-status', 'critical');
     await vi.waitFor(() => expect(screen.getByText('72').closest('[data-status]')).toHaveAttribute('data-status', 'normal'));
+  });
+});
+
+describe('record form hints', () => {
+  it("shows the department's normal range and nothing hardcoded", async () => {
+    vi.mocked(getThresholds).mockResolvedValue({ data: [rule('HEART_RATE', { minNormal: 55, maxNormal: 90, source: 'custom' })] });
+    wrap(<RecordVitalsForm department="ICU" submitting={false} onSubmit={vi.fn()} onCancel={vi.fn()} />);
+
+    expect(await screen.findByText('(55 – 90)')).toBeInTheDocument();
+    expect(screen.queryByText('(12-20)')).not.toBeInTheDocument();
   });
 });
