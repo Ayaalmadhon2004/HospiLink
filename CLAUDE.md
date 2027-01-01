@@ -155,7 +155,7 @@ Frontend: `VITE_API_URL` required, API base incl. `/api` (validated in `src/conf
 - Response shape (`utils/apiResponse.ts`): success `{ success: true, data?, message?, pagination? }`; failure `{ success: false, error: { code, message, details? } }`.
   Use `ok()` / `fail(res, status, 'CODE', 'English message')`; `message` is English for developers, the frontend translates `code` (`errors.codes.*` in the locale files).
   `errorEnvelope` (mounted in server.ts) rewrites every legacy failure body (`{ success:false, message }`, `{ error: 'text' }`) into that shape, with a status-based code (VALIDATION_ERROR, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONFLICT, RATE_LIMITED, INTERNAL_ERROR) unless the body carries its own `code`
-  (e.g. `PATIENT_NOT_FOUND`, `ACCOUNT_PENDING`). New codes: add to `ErrorCode` and to `errors.codes` in `en.json`/`ar.json` when the UI should show a fixed text.
+  (e.g. `PATIENT_NOT_FOUND`, `ACCOUNT_PENDING`). New codes: add to `ErrorCode` and to `errors.codes` in `en.json`/`ar.json` (`tests/errorCodes.test.ts` fails without both). Give a business rule its own code: a bare `CONFLICT`/`VALIDATION_ERROR` shows Arabic users the English server text.
   Login/register/`/auth/me`/2FA return their payload in `data` (`data.user`, `data.twoFactorRequired`); the top-level `user`/`message`/`code`/`errors` copies are deprecated and will be removed. The JWT is NOT returned in any body: it travels only in the httpOnly cookie (Bearer is still accepted by `protect` for API clients).
 - Errors: throw/forward to `errorHandler` where possible; do not leak `error.message` of internal errors to clients.
 - Auth: JWT (24h, 7d with rememberMe) accepted via `Authorization: Bearer` or httpOnly cookie `token`. Every token carries a `jti`; `POST /auth/logout` stores it in `RevokedToken` (`services/revokedTokens.ts`, expired rows purged on logout) and `protect`/`socketAuth` answer 401 for revoked tokens. Tokens without a `jti` (issued before the migration) keep working. `socketAuth` also rejects 2FA challenge tokens.
@@ -171,6 +171,7 @@ Frontend: `VITE_API_URL` required, API base incl. `/api` (validated in `src/conf
 
 - Function components + hooks only. Pages are default or named exports lazy-loaded in `App.tsx`. The URL is the only navigation state: a section is a route inside the `AppLayout` layout route
   (`components/Layout`), and its sidebar entry comes from `configs/navigation.ts` (never a tab state or cookie). Full-page screens (patient detail/edit) are routes outside the layout.
+- i18n: each language is its own lazy chunk (`i18n/index.ts`; render after `i18nReady`; no fallback language, so the locale files must stay in step). An account language of `en` is also the untouched default: `accountLanguage()` keeps a device that asked for Arabic in Arabic.
 - Server state through React Query; mutations via `hooks/useCrud.ts` (optimistic updates, rollback on error).
 - All HTTP goes through `services/api.ts` (`api`, `apiGet/apiPost/apiPut/apiPatch/apiDelete/apiUpload`, all generic over the response type). Never call axios/fetch directly
   in components. Failures reject with `ApiError` (`message` ready to show, `code`, `status`; see `services/normalizeApiError.ts`); read the code with `getErrorCode(err)`.
