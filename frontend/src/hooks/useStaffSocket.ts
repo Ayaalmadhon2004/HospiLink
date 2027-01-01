@@ -9,7 +9,7 @@ import { SOCKET_URL } from '../config/env';
 
 export const useStaffSocket = (department?: string) => {
   const [latestShift, setLatestShift] = useState<(Shift & { deleted?: boolean }) | null>(null);
-  // Grows on every reconnection: what happened in between has to be read again.
+  // Grows when the lists have to be read again: after a reconnection, or a change to the staff.
   const [resyncs, setResyncs] = useState(0);
   const [isConnected, setIsConnected] = useState(false);
 
@@ -44,6 +44,9 @@ export const useStaffSocket = (department?: string) => {
     socket.on('shift-delete', (data) => {
       setLatestShift({ ...data, deleted: true });
     });
+
+    // A staff member was added, changed or removed elsewhere: read the lists again.
+    socket.on('staff-update', () => setResyncs((count) => count + 1));
 
     return () => {
       socket.emit('leave-department', department);

@@ -41,6 +41,9 @@ export const getStaff = async (req: Request, res: Response) => {
 
 // ─── Staff CRUD ────────────────────────────────────────────────────────
 
+// Tells open staff directories to read the list again; ids only, no personal data on the wire.
+const announceStaff = (hospitalId: string, id: string, ...departments: string[]) =>
+  getIO().to(shiftRooms(hospitalId, ...departments)).emit('staff-update', { id });
 
 // GET /api/staff/:id - Get single staff
 export const getStaffById = async (req: Request, res: Response) => {
@@ -78,6 +81,7 @@ export const createStaff = async (req: Request, res: Response) => {
     const { staff, newUserId } = outcome;
 
     if (newUserId) sendSetPasswordMail(newUserId, (req.body as CreateStaffInput).email);
+    announceStaff(hospitalIdOf(req), staff.id, staff.department);
 
     res.status(201).json({ success: true, data: toStaffDto(staff) });
   } catch (error: unknown) {
@@ -95,7 +99,7 @@ export const updateStaff = async (req: Request, res: Response) => {
     const updateData = req.body;
 
     const hospitalId = hospitalIdOf(req);
-    const existing = await prisma.staff.findFirst({ where: { id, hospitalId }, select: { id: true, userId: true } });
+    const existing = await prisma.staff.findFirst({ where: { id, hospitalId }, select: { id: true, userId: true, department: true } });
     if (!existing) return res.status(404).json({ success: false, code: 'STAFF_NOT_FOUND', message: 'Staff not found' });
 
     const data = await buildStaffUpdate(updateData, existing, hospitalId);
@@ -104,6 +108,8 @@ export const updateStaff = async (req: Request, res: Response) => {
       where: { id },
       data,
     });
+    // The old department hears it too: the member may have left its screen.
+    announceStaff(hospitalId, id, existing.department, staff.department);
 
     res.status(200).json({ success: true, data: toStaffDto(staff) });
   } catch (error: unknown) {
@@ -129,6 +135,7 @@ export const setStaffLogin = async (req: Request, res: Response) => {
       case 'already-linked':
         return res.status(409).json({ success: false, message: 'This login is already linked to another staff member' });
       case 'ok':
+        announceStaff(hospitalIdOf(req), id, outcome.staff.department);
         return res.status(200).json({ success: true, data: toStaffDto(outcome.staff) });
     }
   } catch (error: unknown) {
@@ -144,10 +151,12 @@ export const deleteStaff = async (req: Request, res: Response) => {
   try {
     const { id } = req.params as { id: string };
 
-    const existing = await prisma.staff.findFirst({ where: { id, hospitalId: hospitalIdOf(req) }, select: { id: true } });
+    const hospitalId = hospitalIdOf(req);
+    const existing = await prisma.staff.findFirst({ where: { id, hospitalId }, select: { id: true, department: true } });
     if (!existing) return res.status(404).json({ success: false, code: 'STAFF_NOT_FOUND', message: 'Staff not found' });
 
     await prisma.staff.delete({ where: { id } });
+    announceStaff(hospitalId, id, existing.department);
 
     res.status(200).json({ success: true, message: 'Staff deleted' });
   } catch (error: unknown) {
