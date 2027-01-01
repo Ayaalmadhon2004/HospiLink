@@ -456,6 +456,15 @@ describe('vitals.controller', () => {
       expect(data.find((r: any) => r.vitalType === 'SPO2')).toMatchObject({ source: 'default', id: null, minCritical: 90 });
     });
 
+    it('getThresholds answers 500 instead of passing the defaults off as the effective rules', async () => {
+      (prismaMock as any).vitalThresholds.findMany.mockRejectedValue(new Error('db down'));
+      const res = mockResponse();
+
+      await getThresholds(mockRequest({ query: { department: 'ICU' } }), res);
+
+      expect(res.status).toHaveBeenCalledWith(500);
+    });
+
     it('getThresholds without a department lists the custom rows of this hospital only', async () => {
       (prismaMock as any).vitalThresholds.findMany.mockResolvedValue([]);
       const res = mockResponse();
