@@ -4,13 +4,33 @@ import { api } from '../../services/api';
 import type { PatientReport } from '../../types/patient';
 import { formatDate } from '../../utils/datetime';
 
-// /uploads is protected: fetch the file with auth (Bearer/cookie) and open it as a blob URL
-const openReportFile = async (fileUrl: string): Promise<void> => {
-  const base = String(api.defaults.baseURL ?? '').replace(/\/api\/?$/, '');
-  const res = await api.get(`${base}${fileUrl}`, { responseType: 'blob' });
-  const blobUrl = URL.createObjectURL(res.data as Blob);
-  window.open(blobUrl, '_blank', 'noopener');
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+const BLOB_LIFETIME_MS = 60_000;
+
+const saveBlob = (blobUrl: string, fileName: string): void => {
+  const link = document.createElement('a');
+  link.href = blobUrl;
+  link.download = fileName;
+  link.click();
+};
+
+// /uploads is protected: fetch the file with auth (Bearer/cookie) and show it as a blob URL.
+const openReportFile = async ({ fileUrl, fileName }: PatientReport): Promise<void> => {
+  // Opened before the first await: a window opened after one is no longer "the click" and gets blocked.
+  const tab = window.open('', '_blank');
+  if (tab) tab.opener = null;
+  try {
+    // Trailing "/api" or "/api/" is dropped: "https://h/api" -> "https://h"; "https://h/apis" is unchanged.
+    // https://regex101.com/?flavor=javascript&regex=%5C%2Fapi%5C%2F%3F%24&flags=gm&testString=https%3A%2F%2Fh%2Fapi%0Ahttps%3A%2F%2Fh%2Fapi%2F%0Ahttps%3A%2F%2Fh%2Fapis
+    const base = String(api.defaults.baseURL ?? '').replace(/\/api\/?$/, '');
+    const res = await api.get(`${base}${fileUrl}`, { responseType: 'blob' });
+    const blobUrl = URL.createObjectURL(res.data as Blob);
+    if (tab) tab.location.replace(blobUrl);
+    else saveBlob(blobUrl, fileName); // pop-ups blocked outright: hand the file over as a download
+    setTimeout(() => URL.revokeObjectURL(blobUrl), BLOB_LIFETIME_MS);
+  } catch (error: unknown) {
+    tab?.close();
+    throw error;
+  }
 };
 
 interface Props {
@@ -52,7 +72,7 @@ export const ReportsSection = ({ reports, loading, failed, onOpenError }: Props)
               </div>
               <button
                 type="button"
-                onClick={() => { openReportFile(report.fileUrl).catch(() => onOpenError(t('patientDetail.openReportError'))); }}
+                onClick={() => { openReportFile(report).catch(() => onOpenError(t('patientDetail.openReportError'))); }}
                 className="text-medical-teal hover:underline text-sm flex items-center gap-1"
                 aria-label={t('patientDetail.viewReport', { name: report.fileName })}
               >
