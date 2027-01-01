@@ -5,6 +5,10 @@ export const SUPPORTED_LANGUAGES = ['en', 'ar'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
 
 export const LANGUAGE_STORAGE_KEY = 'hospilink_lang';
+/** Only a language the person picked themselves; LANGUAGE_STORAGE_KEY holds whatever was shown last. */
+export const LANGUAGE_CHOICE_KEY = 'hospilink_lang_choice';
+/** What an account says until somebody changes it (UserSettings.language), so it may not be a choice at all. */
+const ACCOUNT_DEFAULT_LANGUAGE: Language = 'en';
 const LANGUAGE_CODE_LENGTH = 2; // "ar-JO" -> "ar"
 const RTL_LANGUAGES: readonly string[] = ['ar'];
 const NAMESPACE = 'translation';
@@ -20,22 +24,43 @@ export const isSupported = (lng: string | null | undefined): lng is Language =>
 
 export const isRtl = (lng: string): boolean => RTL_LANGUAGES.includes(lng);
 
-/** Saved choice -> browser language -> English. Storage may be blocked, so every access is guarded. */
-export const detectLanguage = (): Language => {
+const storedLanguage = (key: string): Language | undefined => {
   try {
-    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (isSupported(saved)) return saved;
+    const value = localStorage.getItem(key);
+    return isSupported(value) ? value : undefined;
   } catch {
-    /* storage unavailable (private mode, blocked cookies) */
+    return undefined; // storage unavailable (private mode, blocked cookies)
   }
-  const browser = typeof navigator !== 'undefined' ? navigator.language?.slice(0, LANGUAGE_CODE_LENGTH) : undefined;
-  return isSupported(browser) ? browser : 'en';
 };
+
+const browserLanguage = (): Language | undefined => {
+  const browser = typeof navigator !== 'undefined' ? navigator.language?.slice(0, LANGUAGE_CODE_LENGTH) : undefined;
+  return isSupported(browser) ? browser : undefined;
+};
+
+/** Last shown -> browser language -> English. */
+export const detectLanguage = (): Language => storedLanguage(LANGUAGE_STORAGE_KEY) ?? browserLanguage() ?? 'en';
+
+/** Records a language the person asked for on this device. */
+export const rememberLanguageChoice = (lng: Language): void => {
+  try {
+    localStorage.setItem(LANGUAGE_CHOICE_KEY, lng);
+  } catch {
+    /* storage unavailable: the choice just will not persist */
+  }
+};
+
+/** The language to show a signed-in user: an untouched account keeps what this device asked for (picked, else browser). */
+export const accountLanguage = (stored: string): string =>
+  stored === ACCOUNT_DEFAULT_LANGUAGE
+    ? (storedLanguage(LANGUAGE_CHOICE_KEY) ?? browserLanguage() ?? ACCOUNT_DEFAULT_LANGUAGE)
+    : stored;
 
 const LANGUAGE_PICK_KEY = 'hospilink_lang_pick';
 
 /** A choice made on a signed-out page. It must outlive sign-in, where the account's stored language is applied. */
 export const rememberLanguagePick = (lng: Language): void => {
+  rememberLanguageChoice(lng);
   try {
     sessionStorage.setItem(LANGUAGE_PICK_KEY, lng);
   } catch {

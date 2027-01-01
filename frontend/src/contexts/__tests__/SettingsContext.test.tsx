@@ -153,4 +153,33 @@ describe('SettingsProvider', () => {
     expect(() => render(<Probe />)).toThrow();
     spy.mockRestore();
   });
+  describe('an Arabic browser', () => {
+    beforeEach(() => {
+      vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('ar-JO');
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('keeps Arabic after sign-in while the account still has the default language', async () => {
+      await i18n.changeLanguage('ar');
+      const { result } = setup();
+      await waitFor(() => expect(result.current.settings).not.toBeNull());
+      expect(result.current.settings?.display.language).toBe('ar');
+      expect(i18n.language).toBe('ar');
+      expect(apiPut).not.toHaveBeenCalled();
+    });
+
+    it('switches to English when the person chooses it in Settings', async () => {
+      vi.mocked(apiPut).mockResolvedValue({ success: true });
+      const { result } = setup();
+      await waitFor(() => expect(result.current.settings?.display.language).toBe('ar'));
+      await act(async () => {
+        await result.current.updateDisplay({ language: 'en' });
+      });
+      await waitFor(() => expect(result.current.settings?.display.language).toBe('en'));
+      await waitFor(() => expect(i18n.language).toBe('en'));
+    });
+  });
+
 });

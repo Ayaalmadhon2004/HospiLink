@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import i18n, { isSupported, takeLanguagePick } from '../i18n';
+import i18n, { accountLanguage, isSupported, rememberLanguageChoice, takeLanguagePick } from '../i18n';
 import { apiGet, apiPut } from '../services/api';
 import { logout } from '../services/authService';
 import { getErrorMessage } from '../types/api';
@@ -47,7 +47,14 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
       return body;
     },
   });
-  const settings = user ? query.data ?? null : null;
+  const data = user ? query.data : undefined;
+  // `en` is also the never-touched default, so it does not override an Arabic browser (see accountLanguage).
+  const storedLanguage = data?.display.language;
+  const language = storedLanguage && accountLanguage(storedLanguage);
+  const settings = useMemo(
+    () => (data ? { ...data, display: { ...data.display, language: language ?? data.display.language } } : null),
+    [data, language],
+  );
 
   const mutation = useMutation<
     { data?: Partial<ProfileSettings> },
@@ -85,6 +92,8 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
   const { mutateAsync } = mutation;
   const update = useCallback(
     async (section: Section, data: object): Promise<UpdateResult> => {
+      const chosen = section === 'display' ? (data as { language?: string }).language : undefined;
+      if (isSupported(chosen)) rememberLanguageChoice(chosen);
       try {
         await mutateAsync({ section, data: data as Record<string, unknown> });
         return { success: true };
@@ -125,12 +134,11 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
   }, [theme, compact, settings]);
 
   // ── Language (lang/dir are set by the i18n languageChanged handler) and timezone ──
-  const language = settings?.display.language;
   useEffect(() => {
-    if (!language) return;
+    if (!storedLanguage || !language) return;
     // Someone who just chose a language on the sign-in page keeps it, and it becomes the account's choice.
     const picked = takeLanguagePick();
-    if (picked && picked !== language) {
+    if (picked && picked !== storedLanguage) {
       queryClient.setQueryData<UserSettings>(SETTINGS_QUERY_KEY, (prev) =>
         prev ? { ...prev, display: { ...prev.display, language: picked } } : prev,
       );
@@ -138,7 +146,7 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
       return;
     }
     if (isSupported(language) && i18n.language !== language) void i18n.changeLanguage(language);
-  }, [language, queryClient]);
+  }, [storedLanguage, language, queryClient]);
 
   const timezone = settings?.display.timezone;
   useEffect(() => {
