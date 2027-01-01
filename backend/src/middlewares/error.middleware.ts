@@ -23,5 +23,5 @@ export const errorHandler = (err: HttpError, req: Request, res: Response, _next:
   const fallback = 'Unexpected server error';
 
   // لا نكشف رسائل الأخطاء الداخلية للعميل (5xx)؛ رسائل 4xx آمنة
-  fail(res, status, status >= 500 ? 'INTERNAL_ERROR' : (err.name !== 'MulterError' && err.code) || codeForStatus(status), status >= 500 ? fallback : err.message || fallback);
+  fail(res, status, status >= 500 ? 'INTERNAL_ERROR' : err.name === 'MulterError' ? (err.code === 'LIMIT_FILE_SIZE' ? 'FILE_TOO_LARGE' : codeForStatus(status)) : err.code || codeForStatus(status), status >= 500 ? fallback : err.message || fallback);
 };

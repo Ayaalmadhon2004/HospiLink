@@ -12,7 +12,7 @@ const NOT_ACTIVE_MESSAGE = 'Only an active prescription can be dispensed';
 class PrescriptionClosedError extends Error {}
 
 const stockErrors = (res: Response, error: unknown): Response | null => {
-  if (error instanceof PrescriptionClosedError) return fail(res, 409, 'CONFLICT', NOT_ACTIVE_MESSAGE);
+  if (error instanceof PrescriptionClosedError) return fail(res, 409, 'PRESCRIPTION_NOT_ACTIVE', NOT_ACTIVE_MESSAGE);
   if (error instanceof InsufficientStockError) return fail(res, 409, 'INSUFFICIENT_STOCK', 'Not enough stock on hand');
   if (error instanceof MedicationMissingError) return fail(res, 404, 'NOT_FOUND', 'Medication not found');
   return null;
@@ -71,8 +71,8 @@ export const dispense = async (req: Request, res: Response) => {
       select: { id: true, prescriptionId: true, medicationId: true, prescription: { select: { patientId: true, status: true } }, medication: { select: { name: true, active: true } } },
     });
     if (!item) return fail(res, 404, 'NOT_FOUND', 'Prescription item not found');
-    if (item.prescription.status !== 'ACTIVE') return fail(res, 409, 'CONFLICT', NOT_ACTIVE_MESSAGE);
-    if (!item.medication.active) return fail(res, 409, 'CONFLICT', 'This medication has been retired');
+    if (item.prescription.status !== 'ACTIVE') return fail(res, 409, 'PRESCRIPTION_NOT_ACTIVE', NOT_ACTIVE_MESSAGE);
+    if (!item.medication.active) return fail(res, 409, 'MEDICATION_RETIRED', 'This medication has been retired');
 
     const user = await actorOf(req);
     const dispensation = await prisma.$transaction(async (tx) => {

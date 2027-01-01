@@ -33,7 +33,7 @@ export const createWard = async (req: Request, res: Response) => {
   try {
     const hospitalId = hospitalIdOf(req);
     const { name, floor } = req.body as { name: string; floor?: number };
-    if (await nameTaken(hospitalId, name)) return fail(res, 409, 'CONFLICT', 'A ward with this name already exists');
+    if (await nameTaken(hospitalId, name)) return fail(res, 409, 'WARD_NAME_TAKEN', 'A ward with this name already exists');
     const ward = await prisma.ward.create({ data: { name, floor: floor ?? null, hospitalId }, include: WITH_BED_COUNT });
     return ok(res, ward, {}, 201);
   } catch (error: unknown) {
@@ -50,7 +50,7 @@ export const updateWard = async (req: Request, res: Response) => {
     const existing = await prisma.ward.findFirst({ where: { id, hospitalId }, select: { id: true } });
     if (!existing) return fail(res, 404, 'WARD_NOT_FOUND', 'Ward not found');
     const { name, floor } = req.body as { name?: string; floor?: number | null };
-    if (name !== undefined && (await nameTaken(hospitalId, name, id))) return fail(res, 409, 'CONFLICT', 'A ward with this name already exists');
+    if (name !== undefined && (await nameTaken(hospitalId, name, id))) return fail(res, 409, 'WARD_NAME_TAKEN', 'A ward with this name already exists');
     const ward = await prisma.ward.update({
       where: { id },
       data: { ...(name !== undefined ? { name } : {}), ...(floor !== undefined ? { floor } : {}) },

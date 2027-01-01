@@ -13,7 +13,7 @@ class BillingError extends Error {
 }
 // Money columns are PostgreSQL int4: a larger amount is refused, not sent to the database to fail.
 const MAX_AMOUNT_MINOR = 2_147_483_647;
-const tooLarge = () => new BillingError(400, 'VALIDATION_ERROR', 'The invoice amount is too large');
+const tooLarge = () => new BillingError(400, 'AMOUNT_TOO_LARGE', 'The invoice amount is too large');
 
 const notEditable = () => new BillingError(409, 'INVOICE_NOT_EDITABLE', 'Only a draft invoice can be changed');
 
@@ -81,7 +81,7 @@ export const createInvoice = async (req: Request, res: Response) => {
         });
         // Claim the dispensation: if another draft grabbed it meanwhile, abort instead of billing it twice.
         const { count } = await tx.dispensation.updateMany({ where: { id: d.id, invoiceLineId: null }, data: { invoiceLineId: line.id } });
-        if (count === 0) throw new BillingError(409, 'CONFLICT', 'A dispensation was billed by another invoice, please retry');
+        if (count === 0) throw new BillingError(409, 'CONCURRENT_CHANGE', 'A dispensation was billed by another invoice, please retry');
         total += lineTotal;
       }
       if (total > MAX_AMOUNT_MINOR) throw tooLarge();
@@ -133,7 +133,7 @@ export const removeLine = async (req: Request, res: Response) => {
       const { count } = await tx.invoice.updateMany({ where: { id, hospitalId, status: 'DRAFT', totalMinor: { gte: line.totalMinor } }, data: { totalMinor: { decrement: line.totalMinor } } });
       if (count === 0) {
         const inv = await tx.invoice.findFirst({ where: { id, hospitalId }, select: { status: true } });
-        throw inv?.status === 'DRAFT' ? new BillingError(409, 'CONFLICT', 'Lower the discount before removing this line') : notEditable();
+        throw inv?.status === 'DRAFT' ? new BillingError(409, 'DISCOUNT_TOO_HIGH', 'Lower the discount before removing this line') : notEditable();
       }
       await tx.invoiceLine.delete({ where: { id: lineId } });
     });
@@ -153,13 +153,13 @@ export const setDiscount = async (req: Request, res: Response) => {
     if (!inv) return fail(res, 404, 'NOT_FOUND', 'Invoice not found');
     if (inv.status !== 'DRAFT') throw notEditable();
     const subtotal = inv.totalMinor + inv.discountMinor;
-    if (discountMinor > subtotal) return fail(res, 400, 'VALIDATION_ERROR', 'The discount cannot exceed the invoice subtotal');
+    if (discountMinor > subtotal) return fail(res, 400, 'DISCOUNT_TOO_HIGH', 'The discount cannot exceed the invoice subtotal');
     // Optimistic: only applies if nobody changed the draft since we read it.
     const { count } = await prisma.invoice.updateMany({
       where: { id, hospitalId, status: 'DRAFT', discountMinor: inv.discountMinor, totalMinor: inv.totalMinor },
       data: { discountMinor, totalMinor: subtotal - discountMinor },
     });
-    if (count === 0) return fail(res, 409, 'CONFLICT', 'The invoice changed meanwhile, please retry');
+    if (count === 0) return fail(res, 409, 'CONCURRENT_CHANGE', 'The invoice changed meanwhile, please retry');
     return ok(res, await loadInvoice(id, hospitalId));
   } catch (error: unknown) {
     return handle(res, error, 'set discount');
@@ -222,7 +222,7 @@ export const voidInvoice = async (req: Request, res: Response) => {
     if (!(await loadInvoice(id, hospitalId))) return fail(res, 404, 'NOT_FOUND', 'Invoice not found');
     await prisma.$transaction(async (tx) => {
       const { count } = await tx.invoice.updateMany({ where: { id, hospitalId, status: { in: ['DRAFT', 'ISSUED'] }, paidMinor: 0 }, data: { status: 'VOID', voidedAt: new Date() } });
-      if (count === 0) throw new BillingError(409, 'CONFLICT', 'Only an unpaid draft or issued invoice can be voided');
+      if (count === 0) throw new BillingError(409, 'INVOICE_NOT_VOIDABLE', 'Only an unpaid draft or issued invoice can be voided');
       await tx.dispensation.updateMany({ where: { invoiceLine: { invoiceId: id } }, data: { invoiceLineId: null } });
     });
     return ok(res, await loadInvoice(id, hospitalId));
