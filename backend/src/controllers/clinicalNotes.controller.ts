@@ -46,6 +46,7 @@ export const noteHistory = async (req: Request, res: Response) => {
       nextId = row.supersedesId;
     }
     if (chain.length === 0) return fail(res, 404, 'NOT_FOUND', 'Note not found');
+    res.locals.auditEntityId = chain[0].patientId;
     return ok(res, chain);
   } catch (error: unknown) {
     logger.error({ err: error }, 'Note history error:');

@@ -21,7 +21,7 @@ export function mockRequest(overrides: Partial<Request> = {}): Request {
 }
 
 export function mockResponse(): Response {
-  const res: Partial<Response> = {};
+  const res: Partial<Response> = { locals: {} };
   res.status = jest.fn().mockReturnValue(res);
   res.json = jest.fn().mockReturnValue(res);
   res.cookie = jest.fn().mockReturnValue(res);
