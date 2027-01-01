@@ -34,30 +34,34 @@ export const DEFAULT_THRESHOLDS: ThresholdRule[] = [
 
 const defaults = (): EffectiveThreshold[] => DEFAULT_THRESHOLDS.map((d) => ({ ...d, source: 'default', id: null as string | null }));
 
+/** The thresholds that apply to a department of a hospital: its own rows, completed with the defaults. Throws. */
+export const readEffectiveThresholds = async (hospitalId: string, department: string): Promise<EffectiveThreshold[]> => {
+  const rows = await prisma.vitalThresholds.findMany({ where: { hospitalId, department } });
+  const byType = new Map(rows.map((r) => [r.vitalType, r]));
+  return VITAL_TYPES.map((vitalType): EffectiveThreshold => {
+    const row = byType.get(vitalType);
+    if (!row) return { ...DEFAULT_THRESHOLDS.find((d) => d.vitalType === vitalType)!, source: 'default', id: null };
+    return {
+      vitalType,
+      minNormal: row.minNormal,
+      maxNormal: row.maxNormal,
+      minCritical: row.minCritical,
+      maxCritical: row.maxCritical,
+      alertEnabled: row.alertEnabled,
+      autoNotify: row.autoNotify,
+      source: 'custom',
+      id: row.id,
+    };
+  });
+};
+
 /**
- * The thresholds that apply to a department of a hospital: its own rows, completed with the defaults for the vital
- * types it has no row for. If the database cannot be read, the defaults are used and the failure is logged as an
- * error: a reading must never be judged "not critical" just because the lookup failed.
+ * `readEffectiveThresholds` for judging a reading: if the database cannot be read, the defaults are used and the
+ * failure is logged as an error. A reading must never be judged "not critical" just because the lookup failed.
  */
 export const loadEffectiveThresholds = async (hospitalId: string, department: string): Promise<EffectiveThreshold[]> => {
   try {
-    const rows = await prisma.vitalThresholds.findMany({ where: { hospitalId, department } });
-    const byType = new Map(rows.map((r) => [r.vitalType, r]));
-    return VITAL_TYPES.map((vitalType): EffectiveThreshold => {
-      const row = byType.get(vitalType);
-      if (!row) return { ...DEFAULT_THRESHOLDS.find((d) => d.vitalType === vitalType)!, source: 'default', id: null };
-      return {
-        vitalType,
-        minNormal: row.minNormal,
-        maxNormal: row.maxNormal,
-        minCritical: row.minCritical,
-        maxCritical: row.maxCritical,
-        alertEnabled: row.alertEnabled,
-        autoNotify: row.autoNotify,
-        source: 'custom',
-        id: row.id,
-      };
-    });
+    return await readEffectiveThresholds(hospitalId, department);
   } catch (err) {
     logger.error({ err, hospitalId, department }, 'Could not load vital thresholds; using the built-in defaults');
     return defaults();
