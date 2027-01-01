@@ -31,9 +31,9 @@ export const getUserSettings = async (req: Request, res: Response) => {
     });
 
     if (!settings) {
-      settings = await prisma.userSettings.create({
-        data: { userId }
-      });
+      // Two first visits at once both see no row: ON CONFLICT DO NOTHING lets the loser read the winner's.
+      await prisma.userSettings.createMany({ data: [{ userId }], skipDuplicates: true });
+      settings = await prisma.userSettings.findUniqueOrThrow({ where: { userId } });
     }
 
     const user = await prisma.user.findUnique({

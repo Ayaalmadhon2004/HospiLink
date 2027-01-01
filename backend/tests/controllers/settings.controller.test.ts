@@ -30,7 +30,7 @@ describe('settings.controller', () => {
 
     it('ينشئ إعدادات افتراضية لو المستخدم ما عنده إعدادات محفوظة أصلاً', async () => {
       prismaMock.userSettings.findUnique.mockResolvedValue(null);
-      prismaMock.userSettings.create.mockResolvedValue({
+      prismaMock.userSettings.findUniqueOrThrow.mockResolvedValue({
         userId: 'u1',
         criticalVitalsAlerts: true,
         incidentEscalations: true,
@@ -51,7 +51,7 @@ describe('settings.controller', () => {
 
       await getUserSettings(req, res);
 
-      expect(prismaMock.userSettings.create).toHaveBeenCalledWith({ data: { userId: 'u1' } });
+      expect(prismaMock.userSettings.createMany).toHaveBeenCalledWith({ data: [{ userId: 'u1' }], skipDuplicates: true });
       expect(res.status).toHaveBeenCalledWith(200);
     });
 
@@ -83,7 +83,7 @@ describe('settings.controller', () => {
       expect(jsonArg.data.security.twoFactorAuth).toBe(true);
       expect(jsonArg.data.profile).not.toHaveProperty('twoFactorEnabledAt');
       expect(jsonArg.data.display.theme).toBe('dark');
-      expect(prismaMock.userSettings.create).not.toHaveBeenCalled();
+      expect(prismaMock.userSettings.createMany).not.toHaveBeenCalled();
     });
   });
 
