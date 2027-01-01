@@ -10,31 +10,32 @@ interface ThresholdRowProps {
   onReset: () => void;
 }
 
-const criticalText = ({ minCritical, maxCritical }: EffectiveThreshold): string | null => {
-  const parts = [minCritical !== null ? `< ${minCritical}` : null, maxCritical !== null ? `> ${maxCritical}` : null].filter(Boolean);
-  return parts.length ? parts.join(' , ') : null;
-};
-
 export const ThresholdRow = ({ rule, canEdit, onEdit, onReset }: ThresholdRowProps) => {
   const { t } = useTranslation();
   const meta = VITAL_META[rule.vitalType];
   const name = t(meta.labelKey);
   const none = t('vitals.thresholds.none');
+  const normal = formatRange(rule.minNormal, rule.maxNormal);
+  // Words, not "<" and ">": the signs read backwards inside Arabic text.
+  const critical = [
+    rule.minCritical !== null ? t('vitals.thresholds.below', { value: rule.minCritical }) : null,
+    rule.maxCritical !== null ? t('vitals.thresholds.above', { value: rule.maxCritical }) : null,
+  ].filter(Boolean).join(' · ');
   const ranges = [
-    { labelKey: 'vitals.thresholds.normal', text: formatRange(rule.minNormal, rule.maxNormal) },
-    { labelKey: 'vitals.thresholds.critical', text: criticalText(rule) },
+    { labelKey: 'vitals.thresholds.normal', text: normal, dir: 'ltr' },
+    { labelKey: 'vitals.thresholds.critical', text: critical, dir: undefined },
   ];
   return (
     <li className="py-3 flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
         <p className="font-medium text-gray-900">
-          {name} <span className="text-xs text-gray-500">{meta.unitKey ? t(meta.unitKey) : meta.unit}</span>
+          {name} <span dir="auto" className="text-xs text-gray-500">{meta.unitKey ? t(meta.unitKey) : <bdi dir="ltr">{meta.unit}</bdi>}</span>
         </p>
         <dl className="text-sm text-gray-700">
           {ranges.map((range) => (
             <div key={range.labelKey} className="flex gap-2">
               <dt className="text-gray-500">{t(range.labelKey)}</dt>
-              <dd dir={range.text ? 'ltr' : undefined}>{range.text ?? none}</dd>
+              <dd dir={range.text ? range.dir : undefined}>{range.text || none}</dd>
             </div>
           ))}
         </dl>
