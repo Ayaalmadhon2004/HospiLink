@@ -1,4 +1,5 @@
-import type { RecordVitalsInput } from '../types/vitals';
+import type { EffectiveThreshold, RecordVitalsInput, VitalType } from '../types/vitals';
+import { formatRange } from './vitalThresholds';
 
 export type Metric = 'heartRate' | 'systolicBP' | 'diastolicBP' | 'spO2' | 'temperature' | 'respiratoryRate';
 export type Reading = Omit<RecordVitalsInput, 'patientId'>;
@@ -7,8 +8,9 @@ export interface MetricField {
   name: Metric;
   id: string;
   labelKey: string;
-  /** Normal range / unit shown next to the label. */
-  hint: string;
+  /** Rule whose normal range is shown next to the label. */
+  vitalType: VitalType;
+  unit?: string;
   min: number;
   max: number;
   step?: number;
@@ -17,14 +19,20 @@ export interface MetricField {
 }
 
 export const METRIC_FIELDS: readonly MetricField[] = [
-  { name: 'heartRate', id: 'heart-rate', labelKey: 'vitals.heartRate', hint: '(60-100)', min: 0, max: 300, placeholder: '72' },
-  { name: 'systolicBP', id: 'systolic-bp', labelKey: 'vitals.page.systolic', hint: '(90-140)', min: 0, max: 300, placeholder: '120' },
-  { name: 'diastolicBP', id: 'diastolic-bp', labelKey: 'vitals.page.diastolic', hint: '(60-90)', min: 0, max: 200, placeholder: '80' },
-  { name: 'spO2', id: 'spo2', labelKey: 'vitals.spO2', hint: '(%)', min: 0, max: 100, step: 0.1, placeholder: '98', decimal: true },
-  { name: 'temperature', id: 'temperature', labelKey: 'vitals.temperature', hint: '(°C)', min: 30, max: 45, step: 0.1, placeholder: '36.5', decimal: true },
-  { name: 'respiratoryRate', id: 'respiratory-rate', labelKey: 'vitals.respiratoryRate', hint: '(12-20)', min: 0, max: 60, placeholder: '16' },
+  { name: 'heartRate', id: 'heart-rate', labelKey: 'vitals.heartRate', vitalType: 'HEART_RATE', min: 0, max: 300, placeholder: '72' },
+  { name: 'systolicBP', id: 'systolic-bp', labelKey: 'vitals.page.systolic', vitalType: 'BP_SYSTOLIC', min: 0, max: 300, placeholder: '120' },
+  { name: 'diastolicBP', id: 'diastolic-bp', labelKey: 'vitals.page.diastolic', vitalType: 'BP_DIASTOLIC', min: 0, max: 200, placeholder: '80' },
+  { name: 'spO2', id: 'spo2', labelKey: 'vitals.spO2', vitalType: 'SPO2', unit: '%', min: 0, max: 100, step: 0.1, placeholder: '98', decimal: true },
+  { name: 'temperature', id: 'temperature', labelKey: 'vitals.temperature', vitalType: 'TEMPERATURE', unit: '°C', min: 30, max: 45, step: 0.1, placeholder: '36.5', decimal: true },
+  { name: 'respiratoryRate', id: 'respiratory-rate', labelKey: 'vitals.respiratoryRate', vitalType: 'RESPIRATORY_RATE', min: 0, max: 60, placeholder: '16' },
 ];
 
+/** "(%, ≥ 95)": the unit and the department's normal range; no range while the rules are unknown. */
+export const fieldHint = (field: MetricField, rules: readonly EffectiveThreshold[] | undefined): string => {
+  const rule = rules?.find((r) => r.vitalType === field.vitalType);
+  const parts = [field.unit, rule ? formatRange(rule.minNormal, rule.maxNormal) : null].filter(Boolean);
+  return parts.length ? `(${parts.join(', ')})` : '';
+};
 
 export type FormValues = Record<Metric | 'notes', string>;
 
