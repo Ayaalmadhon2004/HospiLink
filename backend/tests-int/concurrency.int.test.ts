@@ -32,6 +32,14 @@ describe('admitting patients', () => {
     const codes = results.map((r) => r.body.data.patientCode as string);
     expect(new Set(codes).size).toBe(12);
   });
+
+  it('codes keep counting up after PT-9999, with gaps (compared as numbers, not text)', async () => {
+    const { admin, hospital } = await makeWorld();
+    for (const patientCode of ['PT-9999', 'PT-10000', 'PT-LEGACY']) await makePatient(hospital.id, { patientCode });
+    const admit = () => call('post', '/api/patients/admit', bearer(admin.id), { name: 'Next', age: 20, gender: 'FEMALE', department: 'ER', diagnosis: 'x' });
+    expect((await admit()).body.data.patientCode).toBe('PT-10001');
+    expect((await admit()).body.data.patientCode).toBe('PT-10002');
+  });
 });
 
 describe('pharmacy stock', () => {
@@ -213,3 +221,12 @@ describe('accounts', () => {
 
 // keeps the unused-factory import honest if a test above is edited
 void [makeWard, makeBed, makePatient];
+
+describe('first visit to settings', () => {
+  it('two requests at once both succeed and leave one row', async () => {
+    const { nurse } = await makeWorld();
+    const results = await Promise.all(Array.from({ length: 6 }, () => call('get', '/api/settings', bearer(nurse.id))));
+    expect(statuses(results)).toEqual(Array(6).fill(200));
+    expect(await prisma.userSettings.count({ where: { userId: nurse.id } })).toBe(1);
+  });
+});

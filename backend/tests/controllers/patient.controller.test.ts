@@ -239,7 +239,7 @@ describe('patient.controller', () => {
       });
       const res = mockResponse();
       prismaMock.patient.count.mockResolvedValue(10);
-      prismaMock.patient.aggregate.mockResolvedValue({ _max: { patientCode: null } } as any);
+      prismaMock.$queryRaw.mockResolvedValue([{ highest: null }]);
       prismaMock.bed.updateMany.mockResolvedValue({ count: 1 } as any);
       prismaMock.patient.create.mockResolvedValue({ id: 'new-patient', patientCode: 'PT-2051' } as any);
 
@@ -290,7 +290,7 @@ describe('patient.controller', () => {
 
     it('يبدأ بعد أعلى كود موجود لما العدد أقل منه (seed)', async () => {
       prismaMock.patient.count.mockResolvedValue(8);
-      prismaMock.patient.aggregate.mockResolvedValue({ _max: { patientCode: 'PT-2051' } } as any);
+      prismaMock.$queryRaw.mockResolvedValue([{ highest: 2051n }]);
       prismaMock.patient.create.mockResolvedValue({ id: 'p' } as any);
       const res = mockResponse();
 
@@ -305,9 +305,7 @@ describe('patient.controller', () => {
     it('يعيد المحاولة بالكود التالي لما يصير تعارض P2002 على patientCode', async () => {
       prismaMock.patient.count.mockResolvedValue(0);
       // The number is read again inside every attempt: the second read sees the row that won the race (PT-2041).
-      prismaMock.patient.aggregate
-        .mockResolvedValueOnce({ _max: { patientCode: null } } as any)
-        .mockResolvedValue({ _max: { patientCode: 'PT-2041' } } as any);
+      prismaMock.$queryRaw.mockResolvedValueOnce([{ highest: null }]).mockResolvedValue([{ highest: 2041n }]);
       prismaMock.patient.create
         .mockRejectedValueOnce({ code: 'P2002', meta: { target: ['patientCode'] } })
         .mockResolvedValueOnce({ id: 'p' } as any);
@@ -325,7 +323,7 @@ describe('patient.controller', () => {
 
     it('يرجع 500 بعد استنفاد المحاولات ولا يسرّب الخطأ', async () => {
       prismaMock.patient.count.mockResolvedValue(0);
-      prismaMock.patient.aggregate.mockResolvedValue({ _max: { patientCode: null } } as any);
+      prismaMock.$queryRaw.mockResolvedValue([{ highest: null }]);
       prismaMock.patient.create.mockRejectedValue({ code: 'P2002', meta: { target: ['patientCode'] } });
       const res = mockResponse();
 
